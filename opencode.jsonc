@@ -3,11 +3,6 @@
 	"default_agent": "hubs",
 	"formatter": true,
     "lsp": true,
-	"permission": {
-		"bash": {
-			"*": "allow"
-		}
-	},
 	"mcp": {
 		"context7": {
 			"enabled": true,
@@ -34,18 +29,7 @@
 			"type": "remote",
 			"url": "https://mcp.grep.app"
 		}
-	},
-	"plugin": [
-		"./plugins/hooks",
-		"./plugins/command-hooks",
-		"./plugins/hubs",
-		"./plugins/todo",
-		"./plugins/toon",
-		"./plugins/env-protection",
-		"./plugins/ax-guard",
-		"./plugins/rio",
-		"./plugins/design-system"
-	],
+    },
 	"instructions": [
 		"AGENTS.md",
 		"./rules/shell_strategy.md",
@@ -73,493 +57,504 @@
 			"path": "./.opencode/context",
 			"description": "Durable project knowledge base — decisions, patterns, research, frameworks, and theory. Use when seeking project-specific context, ADRs, or discovered patterns."
 		}
+	},
+	"providers": {
+		"notokenlimit": {
+			"name": "NoTokenLimit",
+			"package": "@opencode/ai/providers/openai-compatible",
+			"settings": {
+				"baseURL": "https://notokenlimit.com/api/v1",
+				"apiKey": "{file:/home/tlh/.config/ntl.key}"
+			},
+			"models": {
+				"claude-fable-5.2": {
+					"modelID": "claude-fable-5.2",
+					"name": "Claude Fable 5.2",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-fable-5.1": {
+					"modelID": "claude-fable-5.1",
+					"name": "Claude Fable 5.1",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"premium-fable-5": {
+					"modelID": "premium-fable-5",
+					"name": "Claude Fable 5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-5.5": {
+					"modelID": "claude-opus-5.5",
+					"name": "Claude Opus 5.5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-5": {
+					"modelID": "claude-opus-5",
+					"name": "Claude Opus 5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-4.8": {
+					"modelID": "claude-opus-4.8",
+					"name": "Claude Opus 4.8",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-4.7": {
+					"modelID": "claude-opus-4.7",
+					"name": "Claude Opus 4.7",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-4.6": {
+					"modelID": "claude-opus-4.6",
+					"name": "Claude Opus 4.6",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-4.5": {
+					"modelID": "claude-opus-4.5",
+					"name": "Claude Opus 4.5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-opus-4.1": {
+					"modelID": "claude-opus-4.1",
+					"name": "Claude Opus 4.1",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-sonnet-5.5": {
+					"modelID": "claude-sonnet-5.5",
+					"name": "Claude Sonnet 5.5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-sonnet-5": {
+					"modelID": "claude-sonnet-5",
+					"name": "Claude Sonnet 5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-sonnet-4.6": {
+					"modelID": "claude-sonnet-4.6",
+					"name": "Claude Sonnet 4.6",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-sonnet-4.5": {
+					"modelID": "claude-sonnet-4.5",
+					"name": "Claude Sonnet 4.5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"claude-haiku-4.5": {
+					"modelID": "claude-haiku-4.5",
+					"name": "Claude Haiku 4.5",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"gpt-6-astra": {
+					"modelID": "gpt-6-astra",
+					"name": "GPT-6 Astra",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 16384
+					}
+				},
+				"gemini-3.6-flash": {
+					"modelID": "gemini-3.6-flash",
+					"name": "Gemini 3.6 Flash",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"gemini-3.5-flash-lite": {
+					"modelID": "gemini-3.5-flash-lite",
+					"name": "Gemini 3.5 Flash-Lite",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"gemini-3.5-flash": {
+					"modelID": "gemini-3.5-flash",
+					"name": "Gemini 3.5 Flash",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"gemini-3.1-pro": {
+					"modelID": "gemini-3.1-pro",
+					"name": "Gemini 3.1 Pro",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"gemini-3-flash": {
+					"modelID": "gemini-3-flash",
+					"name": "Gemini 3 Flash",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"gemini-2.5-pro": {
+					"modelID": "gemini-2.5-pro",
+					"name": "Gemini 2.5 Pro",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"gemini-2.5-flash-g": {
+					"modelID": "gemini-2.5-flash-g",
+					"name": "Gemini 2.5 Flash",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 1000000,
+						"output": 8192
+					}
+				},
+				"kimi-k3": {
+					"modelID": "kimi-k3",
+					"name": "Kimi K3",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"glm-5.1": {
+					"modelID": "glm-5.1",
+					"name": "GLM 5.1",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"breach-gpt": {
+					"modelID": "breach-gpt",
+					"name": "OsintMate",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"auto": {
+					"modelID": "auto",
+					"name": "Auto",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				},
+				"uncensored-claude": {
+					"modelID": "uncensored-claude",
+					"name": "Claude",
+					"capabilities": {
+						"tools": true,
+						"input": [
+							"text"
+						],
+						"output": [
+							"text"
+						]
+					},
+					"limit": {
+						"context": 200000,
+						"output": 8192
+					}
+				}
+			}
+		}
     },
-    "providers": {
-        "notokenlimit": {
-            "name": "NoTokenLimit",
-            "package": "@opencode/ai/providers/openai-compatible",
-            "settings": {
-                "baseURL": "https://notokenlimit.com/api/v1",
-                "apiKey": "{file:/home/tlh/.config/ntl.key}"
-            },
-            "models": {
-                "claude-fable-5.2": {
-                    "modelID": "claude-fable-5.2",
-                    "name": "Claude Fable 5.2",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-fable-5.1": {
-                    "modelID": "claude-fable-5.1",
-                    "name": "Claude Fable 5.1",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "premium-fable-5": {
-                    "modelID": "premium-fable-5",
-                    "name": "Claude Fable 5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-5.5": {
-                    "modelID": "claude-opus-5.5",
-                    "name": "Claude Opus 5.5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-5": {
-                    "modelID": "claude-opus-5",
-                    "name": "Claude Opus 5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-4.8": {
-                    "modelID": "claude-opus-4.8",
-                    "name": "Claude Opus 4.8",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-4.7": {
-                    "modelID": "claude-opus-4.7",
-                    "name": "Claude Opus 4.7",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-4.6": {
-                    "modelID": "claude-opus-4.6",
-                    "name": "Claude Opus 4.6",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-4.5": {
-                    "modelID": "claude-opus-4.5",
-                    "name": "Claude Opus 4.5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-opus-4.1": {
-                    "modelID": "claude-opus-4.1",
-                    "name": "Claude Opus 4.1",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-sonnet-5.5": {
-                    "modelID": "claude-sonnet-5.5",
-                    "name": "Claude Sonnet 5.5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-sonnet-5": {
-                    "modelID": "claude-sonnet-5",
-                    "name": "Claude Sonnet 5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-sonnet-4.6": {
-                    "modelID": "claude-sonnet-4.6",
-                    "name": "Claude Sonnet 4.6",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-sonnet-4.5": {
-                    "modelID": "claude-sonnet-4.5",
-                    "name": "Claude Sonnet 4.5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "claude-haiku-4.5": {
-                    "modelID": "claude-haiku-4.5",
-                    "name": "Claude Haiku 4.5",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "gpt-6-astra": {
-                    "modelID": "gpt-6-astra",
-                    "name": "GPT-6 Astra",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 16384
-                    }
-                },
-                "gemini-3.6-flash": {
-                    "modelID": "gemini-3.6-flash",
-                    "name": "Gemini 3.6 Flash",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "gemini-3.5-flash-lite": {
-                    "modelID": "gemini-3.5-flash-lite",
-                    "name": "Gemini 3.5 Flash-Lite",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "gemini-3.5-flash": {
-                    "modelID": "gemini-3.5-flash",
-                    "name": "Gemini 3.5 Flash",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "gemini-3.1-pro": {
-                    "modelID": "gemini-3.1-pro",
-                    "name": "Gemini 3.1 Pro",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "gemini-3-flash": {
-                    "modelID": "gemini-3-flash",
-                    "name": "Gemini 3 Flash",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "gemini-2.5-pro": {
-                    "modelID": "gemini-2.5-pro",
-                    "name": "Gemini 2.5 Pro",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "gemini-2.5-flash-g": {
-                    "modelID": "gemini-2.5-flash-g",
-                    "name": "Gemini 2.5 Flash",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    }
-                },
-                "kimi-k3": {
-                    "modelID": "kimi-k3",
-                    "name": "Kimi K3",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "glm-5.1": {
-                    "modelID": "glm-5.1",
-                    "name": "GLM 5.1",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "breach-gpt": {
-                    "modelID": "breach-gpt",
-                    "name": "OsintMate",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "auto": {
-                    "modelID": "auto",
-                    "name": "Auto",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                },
-                "uncensored-claude": {
-                    "modelID": "uncensored-claude",
-                    "name": "Claude",
-                    "capabilities": {
-                        "tools": true,
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
-                    },
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    }
-                }
-            }
-        }
-    },
+    "plugins": [
+        "./plugins/hooks",
+        "./plugins/command-hooks",
+        "./plugins/hubs",
+        "./plugins/todo",
+        "./plugins/toon",
+        "./plugins/env-protection",
+        "./plugins/ax-guard",
+        "./plugins/rio",
+        "./plugins/design-system"
+    ],
 }
