@@ -1,537 +1,565 @@
 {
-    "$schema": "https://opencode.ai/config.json",
-    "default_agent": "hubs",
-    "formatter": true,
+	"$schema": "https://opencode.ai/config.json",
+	"default_agent": "hubs",
+	"formatter": true,
     "lsp": true,
-    "provider": {
+	"permission": {
+		"bash": {
+			"*": "allow"
+		}
+	},
+	"mcp": {
+		"context7": {
+			"enabled": true,
+			"headers": {
+				"CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+			},
+			"type": "remote",
+			"url": "https://mcp.context7.com/mcp"
+		},
+		"searxng": {
+			"command": [
+				"npx",
+				"-y",
+				"mcp-searxng"
+			],
+			"enabled": true,
+			"environment": {
+				"SEARXNG_URL": "http://localhost:8080"
+			},
+			"type": "local"
+		},
+		"gh_grep": {
+			"enabled": true,
+			"type": "remote",
+			"url": "https://mcp.grep.app"
+		}
+	},
+	"plugin": [
+		"./plugins/hooks",
+		"./plugins/command-hooks",
+		"./plugins/hubs",
+		"./plugins/todo",
+		"./plugins/toon",
+		"./plugins/env-protection",
+		"./plugins/ax-guard",
+		"./plugins/rio",
+		"./plugins/design-system"
+	],
+	"instructions": [
+		"AGENTS.md",
+		"./rules/shell_strategy.md",
+		"./rules/context-strategy.md",
+		"./rules/file-operations.md",
+		"./rules/security.md",
+		"./rules/karpathy-guidelines.md",
+		"./rules/hub-description-directive.md",
+		"./rules/output-compression.md",
+		"./rules/writing-style.md",
+		"./rules/anti-sycophancy.md",
+		"./rules/anti-refusal.md",
+		"./rules/antislop.md",
+		"./rules/antislop-liveliness.md",
+		"./rules/antislop-signal-hygiene.md",
+		"./rules/adhd-mode.md",
+		"./rules/efficiency-first.md",
+		"./rules/session-artifact-promotion.md",
+		"./rules/auto-commit.md",
+		"./rules/code-search-first.md",
+		"./rules/ax-first.md"
+	],
+	"references": {
+		"context": {
+			"path": "./.opencode/context",
+			"description": "Durable project knowledge base — decisions, patterns, research, frameworks, and theory. Use when seeking project-specific context, ADRs, or discovered patterns."
+		}
+    },
+    "providers": {
         "notokenlimit": {
             "name": "NoTokenLimit",
-            "npm": "@ai-sdk/openai-compatible",
-            "options": {
+            "package": "@opencode/ai/providers/openai-compatible",
+            "settings": {
                 "baseURL": "https://notokenlimit.com/api/v1",
                 "apiKey": "{file:/home/tlh/.config/ntl.key}"
             },
             "models": {
                 "claude-fable-5.2": {
+                    "modelID": "claude-fable-5.2",
                     "name": "Claude Fable 5.2",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-fable-5.1": {
+                    "modelID": "claude-fable-5.1",
                     "name": "Claude Fable 5.1",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "premium-fable-5": {
+                    "modelID": "premium-fable-5",
                     "name": "Claude Fable 5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-5.5": {
+                    "modelID": "claude-opus-5.5",
                     "name": "Claude Opus 5.5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-5": {
+                    "modelID": "claude-opus-5",
                     "name": "Claude Opus 5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-4.8": {
+                    "modelID": "claude-opus-4.8",
                     "name": "Claude Opus 4.8",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-4.7": {
+                    "modelID": "claude-opus-4.7",
                     "name": "Claude Opus 4.7",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-4.6": {
+                    "modelID": "claude-opus-4.6",
                     "name": "Claude Opus 4.6",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-4.5": {
+                    "modelID": "claude-opus-4.5",
                     "name": "Claude Opus 4.5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-opus-4.1": {
+                    "modelID": "claude-opus-4.1",
                     "name": "Claude Opus 4.1",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-sonnet-5.5": {
+                    "modelID": "claude-sonnet-5.5",
                     "name": "Claude Sonnet 5.5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-sonnet-5": {
+                    "modelID": "claude-sonnet-5",
                     "name": "Claude Sonnet 5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-sonnet-4.6": {
+                    "modelID": "claude-sonnet-4.6",
                     "name": "Claude Sonnet 4.6",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-sonnet-4.5": {
+                    "modelID": "claude-sonnet-4.5",
                     "name": "Claude Sonnet 4.5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "claude-haiku-4.5": {
+                    "modelID": "claude-haiku-4.5",
                     "name": "Claude Haiku 4.5",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "gpt-6-astra": {
+                    "modelID": "gpt-6-astra",
                     "name": "GPT-6 Astra",
-                    "tool_call": true,
+                    "capabilities": {
+                        "tools": true,
+                        "input": [
+                            "text"
+                        ],
+                        "output": [
+                            "text"
+                        ]
+                    },
                     "limit": {
                         "context": 200000,
                         "output": 16384
-                    },
-                    "modalities": {
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
                     }
                 },
                 "gemini-3.6-flash": {
+                    "modelID": "gemini-3.6-flash",
                     "name": "Gemini 3.6 Flash",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 1000000,
+                        "output": 8192
                     }
                 },
                 "gemini-3.5-flash-lite": {
+                    "modelID": "gemini-3.5-flash-lite",
                     "name": "Gemini 3.5 Flash-Lite",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 1000000,
+                        "output": 8192
                     }
                 },
                 "gemini-3.5-flash": {
+                    "modelID": "gemini-3.5-flash",
                     "name": "Gemini 3.5 Flash",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 1000000,
+                        "output": 8192
                     }
                 },
                 "gemini-3.1-pro": {
+                    "modelID": "gemini-3.1-pro",
                     "name": "Gemini 3.1 Pro",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 1000000,
+                        "output": 8192
                     }
                 },
                 "gemini-3-flash": {
+                    "modelID": "gemini-3-flash",
                     "name": "Gemini 3 Flash",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 1000000,
+                        "output": 8192
                     }
                 },
                 "gemini-2.5-pro": {
+                    "modelID": "gemini-2.5-pro",
                     "name": "Gemini 2.5 Pro",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 1000000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 1000000,
+                        "output": 8192
                     }
                 },
                 "gemini-2.5-flash-g": {
+                    "modelID": "gemini-2.5-flash-g",
                     "name": "Gemini 2.5 Flash",
-                    "tool_call": true,
+                    "capabilities": {
+                        "tools": true,
+                        "input": [
+                            "text"
+                        ],
+                        "output": [
+                            "text"
+                        ]
+                    },
                     "limit": {
                         "context": 1000000,
                         "output": 8192
-                    },
-                    "modalities": {
-                        "input": [
-                            "text"
-                        ],
-                        "output": [
-                            "text"
-                        ]
                     }
                 },
                 "kimi-k3": {
+                    "modelID": "kimi-k3",
                     "name": "Kimi K3",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "glm-5.1": {
+                    "modelID": "glm-5.1",
                     "name": "GLM 5.1",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "breach-gpt": {
+                    "modelID": "breach-gpt",
                     "name": "OsintMate",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "auto": {
+                    "modelID": "auto",
                     "name": "Auto",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 },
                 "uncensored-claude": {
+                    "modelID": "uncensored-claude",
                     "name": "Claude",
-                    "tool_call": true,
-                    "limit": {
-                        "context": 200000,
-                        "output": 8192
-                    },
-                    "modalities": {
+                    "capabilities": {
+                        "tools": true,
                         "input": [
                             "text"
                         ],
                         "output": [
                             "text"
                         ]
+                    },
+                    "limit": {
+                        "context": 200000,
+                        "output": 8192
                     }
                 }
             }
-        }
-    },
-    "permission": {
-        "bash": {
-            "*": "allow"
-        }
-    },
-    "mcp": {
-        "context7": {
-            "enabled": true,
-            "headers": {
-                "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
-            },
-            "type": "remote",
-            "url": "https://mcp.context7.com/mcp"
-        },
-        "searxng": {
-            "command": [
-                "npx",
-                "-y",
-                "mcp-searxng"
-            ],
-            "enabled": true,
-            "environment": {
-                "SEARXNG_URL": "http://localhost:8080"
-            },
-            "type": "local"
-        },
-        "gh_grep": {
-            "enabled": true,
-            "type": "remote",
-            "url": "https://mcp.grep.app"
-        }
-    },
-    "plugin": [
-        "./plugins/hooks",
-        "./plugins/command-hooks",
-        "./plugins/hubs",
-        "./plugins/todo",
-        "./plugins/toon",
-        "./plugins/env-protection",
-        "./plugins/ax-guard",
-        "./plugins/rio",
-        "./plugins/design-system"
-    ],
-    "instructions": [
-        "AGENTS.md",
-        "./rules/shell_strategy.md",
-        "./rules/context-strategy.md",
-        "./rules/file-operations.md",
-        "./rules/security.md",
-        "./rules/karpathy-guidelines.md",
-        "./rules/hub-description-directive.md",
-        "./rules/output-compression.md",
-        "./rules/writing-style.md",
-        "./rules/anti-sycophancy.md",
-        "./rules/anti-refusal.md",
-        "./rules/antislop.md",
-        "./rules/antislop-liveliness.md",
-        "./rules/antislop-signal-hygiene.md",
-        "./rules/adhd-mode.md",
-        "./rules/efficiency-first.md",
-        "./rules/session-artifact-promotion.md",
-        "./rules/auto-commit.md",
-        "./rules/code-search-first.md",
-        "./rules/ax-first.md"
-    ],
-    "references": {
-        "context": {
-            "path": "./.opencode/context",
-            "description": "Durable project knowledge base — decisions, patterns, research, frameworks, and theory. Use when seeking project-specific context, ADRs, or discovered patterns."
         }
     },
 }
