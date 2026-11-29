@@ -14,6 +14,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { hubNames, hubSummaries, render, renderIndex, resume, route, status } from "./src/core"
+import runtime from "./runtime/index.ts"
 import { loadVendoredSkills } from "./src/skills"
 import { installAgents, loadVendoredAgents } from "./src/agents"
 import { registerLibraryTool } from "./tools/library/index.ts"
@@ -118,6 +119,10 @@ export default {
   async setup(ctx: any) {
     const directory: string | undefined = ctx?.location?.directory ?? ctx?.directory
     if (directory) process.env.HUBS_PROJECT_ROOT = directory
+
+    // Hubs-owned runtime: memory (memory_learn/recall/get/forget + per-turn
+    // injection) and token efficiency (runtime tools). plugins/hubs/runtime.
+    await runtime.setup(ctx)
 
     await ctx.skill.transform((editor: any) => {
       for (const skill of loadVendoredSkills()) {

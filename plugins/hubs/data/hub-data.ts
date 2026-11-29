@@ -408,9 +408,9 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "resource-hub/find-skills": "hub-setup/find",  "resource-hub/find-tools": "hub-setup/find",
 }
 
-// ─── rio menu retirement aliases ──────────────────────────────────────
-// The /rio menu is retired; its commands live in the hubs menus now. Old
-// /rio <sub> invocations resolve to the new homes.
+// ─── retired runtime menu aliases ──────────────────────────────────────
+// The standalone runtime menu is retired; its commands live in the hubs menus now. Old
+// runtime-menu invocations resolve to the new homes.
 Object.assign(LEGACY_ROUTE_MAP, {
   "rio/status": "runtime-hub/runtime-status",
   "rio/config": "runtime-hub/runtime-flags",

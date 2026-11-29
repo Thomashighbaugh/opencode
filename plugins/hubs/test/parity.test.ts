@@ -1,7 +1,7 @@
 /**
- * Rio -> hubs parity.
+ * Retired runtime menu -> hubs parity.
  *
- * The rio menu is retired; every rio command must resolve to exactly one hub
+ * The standalone runtime menu is retired; every retired runtime command must resolve to exactly one hub
  * subcommand, the renamed resume labels must be unambiguous, and no label may
  * appear in two menus.
  */
@@ -10,7 +10,7 @@ import { describe, expect, test } from "bun:test"
 
 import { hub, hubNames, route } from "../src/core"
 
-describe("rio command parity", () => {
+describe("retired runtime command parity", () => {
   const legacy: Array<[string, string]> = [
     ["rio/status", "runtime-status"],
     ["rio/config", "runtime-flags"],

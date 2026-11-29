@@ -63,31 +63,14 @@
         "baseURL": "https://notokenlimit.com/api/v1",
         "apiKey": "{file:/home/tlh/.config/ntl.key}"
       },
-      // Enumerated from GET /v1/models (28 models). The endpoint does not report
-      // limits, so context/output below are durations by family: Claude 200k,
-      // Gemini 1M, everything else 200k. Tool calling is supported and enabled.
+      // Enumerated from GET /v1/models, then probed per key with a 4-token
+      // completion. 22 of the 28 catalog entries are allowed for this key:
+      // claude-fable-5.2, claude-fable-5.1, premium-fable-5 and gpt-6-astra
+      // return model_not_allowed, while breach-gpt and uncensored-claude need
+      // the API Scale plan (model_scale_required), so all six are omitted.
+      // The endpoint does not report limits, so context/output below are by
+      // family: Claude 200k, Gemini 1M, everything else 200k.
       "models": {
-        "claude-fable-5.2": {
-          "modelID": "claude-fable-5.2",
-          "name": "Claude Fable 5.2",
-          "type": "chat",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 8192 }
-        },
-        "claude-fable-5.1": {
-          "modelID": "claude-fable-5.1",
-          "name": "Claude Fable 5.1",
-          "type": "chat",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 8192 }
-        },
-        "premium-fable-5": {
-          "modelID": "premium-fable-5",
-          "name": "Claude Fable 5",
-          "type": "chat",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 8192 }
-        },
         "claude-opus-5.5": {
           "modelID": "claude-opus-5.5",
           "name": "Claude Opus 5.5",
@@ -172,13 +155,6 @@
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
           "limit": { "context": 200000, "output": 8192 }
         },
-        "gpt-6-astra": {
-          "modelID": "gpt-6-astra",
-          "name": "GPT-6 Astra",
-          "type": "chat",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 16384 }
-        },
         "gemini-3.6-flash": {
           "modelID": "gemini-3.6-flash",
           "name": "Gemini 3.6 Flash",
@@ -242,23 +218,9 @@
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
           "limit": { "context": 200000, "output": 8192 }
         },
-        "breach-gpt": {
-          "modelID": "breach-gpt",
-          "name": "OsintMate",
-          "type": "chat",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 8192 }
-        },
         "auto": {
           "modelID": "auto",
           "name": "Auto",
-          "type": "chat",
-          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 200000, "output": 8192 }
-        },
-        "uncensored-claude": {
-          "modelID": "uncensored-claude",
-          "name": "Claude",
           "type": "chat",
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
           "limit": { "context": 200000, "output": 8192 }
@@ -268,6 +230,9 @@
   },
 
   "plugins": [
+    // V2 tool registrar for tools/*.ts. Hubs are self-contained; reconsider this entry
+    // if auto-discovery or hub-owned registration makes it redundant.
+    "./plugins/tools",
     "./plugins/hooks",
     "./plugins/command-hooks",
     "./plugins/hubs",
@@ -275,7 +240,6 @@
     "./plugins/toon",
     "./plugins/env-protection",
     "./plugins/ax-guard",
-    "./plugins/rio",
     "./plugins/design-system"
   ]
 }

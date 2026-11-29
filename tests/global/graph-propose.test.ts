@@ -18,7 +18,7 @@ const CONFIG_DIR = path.resolve(__dirname, "..", "..")
 
 let g: any
 beforeAll(async () => {
-  g = await import(path.join(CONFIG_DIR, "skills", "graph-context", "scripts", "graphlib.ts"))
+  g = await import(path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills", "graph-context", "scripts", "graphlib.ts"))
 }, 60_000)
 
 function tmpProject(): string {

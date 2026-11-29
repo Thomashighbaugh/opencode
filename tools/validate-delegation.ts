@@ -52,26 +52,25 @@ export function validateTarget(
     return base
   }
 
-  // Build the relative path under user config or project .opencode/
-  let relativePath: string
+  // Build candidate relative paths. Plugin-bundled skills live inside their
+  // plugin (rules/drift-guard.md), so a skill target resolves in skills/ first
+  // and then in the plugin that owns it.
+  let relativePaths: string[]
   switch (delegationType) {
     case 'skill':
-      relativePath = path.join('skills', target, 'SKILL.md')
+      relativePaths = [
+        path.join('skills', target, 'SKILL.md'),
+        path.join('plugins', 'hubs', 'data', 'skills', target, 'SKILL.md'),
+        path.join('plugins', 'command-hooks', 'skills', target, 'SKILL.md'),
+        path.join('plugins', 'hooks', 'skills', target, 'SKILL.md'),
+        path.join('plugins', 'design-system', 'skills', target, 'SKILL.md'),
+      ]
       break
     case 'agent':
-      // Agent targets may be written bare (`analyst`) or in the dispatch
-      // convention the agent prompt uses (`@analyst`). Both name the same file,
-      // so the `@` is stripped here — otherwise every `@`-prefixed spec probes
-      // for `agents/@analyst.md` and reports missing, a false failure on a
-      // route that dispatches correctly.
-      //
-      // Scoped to `agent` on purpose: `@skill` is not a convention anywhere, so
-      // stripping it there would resolve a typo into a real skill and hide the
-      // mistake. An unresolved target is the honest answer.
-      relativePath = path.join('agents', `${target.replace(/^@/, '')}.md`)
+      relativePaths = [path.join('agents', `${target.replace(/^@/, '')}.md`)]
       break
     case 'command':
-      relativePath = path.join('commands', `${target}.md`)
+      relativePaths = [path.join('commands', `${target}.md`)]
       break
     default:
       base.status = 'empty'
@@ -80,20 +79,25 @@ export function validateTarget(
   }
 
   // Check project-level .opencode/ first, then user config dir
-  const projectPath = path.join(projectRoot, '.opencode', relativePath)
-  const userConfigPath = path.join(USER_CONFIG_DIR, relativePath)
-
-  if (fs.existsSync(projectPath)) {
-    base.status = 'ok'
-    base.resolvedPath = projectPath
-  } else if (fs.existsSync(userConfigPath)) {
-    base.status = 'ok'
-    base.resolvedPath = userConfigPath
-  } else {
-    base.status = 'missing'
-    base.error = `Not found at project path ${projectPath} or user config path ${userConfigPath}`
+  const tried: string[] = []
+  for (const rel of relativePaths) {
+    const projectPath = path.join(projectRoot, '.opencode', rel)
+    const userConfigPath = path.join(USER_CONFIG_DIR, rel)
+    tried.push(projectPath, userConfigPath)
+    if (fs.existsSync(projectPath)) {
+      base.status = 'ok'
+      base.resolvedPath = projectPath
+      return base
+    }
+    if (fs.existsSync(userConfigPath)) {
+      base.status = 'ok'
+      base.resolvedPath = userConfigPath
+      return base
+    }
   }
 
+  base.status = 'missing'
+  base.error = `Not found. Tried:\n${tried.join('\n')}`
   return base
 }
 

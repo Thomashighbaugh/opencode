@@ -69,10 +69,10 @@ describe("project config resolution", () => {
       expect(resolved).toContain("hubs.md")
     })
 
-    it("resolves global skill (verify) from fixture", () => {
-      const resolved = resolveRef("skill", "verify", FIXTURE_DIR)
+    it("resolves global skill (skill-creator) from fixture", () => {
+      const resolved = resolveRef("skill", "skill-creator", FIXTURE_DIR)
       expect(resolved).toBeTruthy()
-      expect(resolved).toContain("verify")
+      expect(resolved).toContain("skill-creator")
       expect(resolved).toContain("SKILL.md")
     })
 

@@ -1058,7 +1058,7 @@ describe("end-to-end: the plugin as OpenCode loads it", () => {
   })
 
   it("the skill is discoverable and documents the surface it exposes", () => {
-    const skill = path.join(CONFIG_DIR, "skills", "command-hooks", "SKILL.md")
+    const skill = path.join(CONFIG_DIR, "plugins", "command-hooks", "skills", "command-hooks", "SKILL.md")
     expect(fs.existsSync(skill)).toBe(true)
     const text = fs.readFileSync(skill, "utf-8")
     expect(text).toMatch(/^---\nname: command-hooks\ndescription: .+/m)

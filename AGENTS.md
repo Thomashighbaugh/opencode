@@ -5,8 +5,11 @@
 ## Overview
 
 - **1 primary agent** (`hubs`), the only entry point, plus **31 subagents** (`mode: subagent`).
-- **137 workflow skills**, **30 TypeScript tools** (`tools/`, registered by `plugins/tools/`),
-  and **190 hub subcommand specs** across **10 hub menus**.
+- **74 global skills** in `skills/`, plus plugin-bundled skills (hubs, command-hooks, hooks,
+  design-system) registered by their plugins via `ctx.skill.transform`; **30 TypeScript tools**
+  (`tools/`, registered by `plugins/tools/`); **190 hub subcommand specs** across **10 hub menus**.
+- A skill owned by a plugin lives only inside that plugin. `skills/` is for unowned skills.
+  See `rules/drift-guard.md`.
 - **V2 config only** in `opencode.jsonc`: `providers`, `agents`, `plugins`, `mcp.servers`,
   `compaction`, `tool_output`.
 - Hooks handle modes, state, caching, and per-turn context injection. Durable knowledge lives in
@@ -134,10 +137,10 @@ The complete delegation table is `rules/hub-routing.md`.
 ├── opencode.jsonc       # V2 config
 ├── AGENTS.md            # this file
 ├── agents/              # hubs.md + 31 subagents
-├── skills/              # 137 skills
+├── skills/              # 74 global skills; plugin-owned skills live in their plugin
 ├── tools/               # 30 TypeScript tools
 ├── rules/               # always-on and on-demand rules
-├── plugins/             # hubs, hooks, rio, toon, todo, tools, ax-guard, ...
+├── plugins/             # hubs (memory + token efficiency), hooks, command-hooks, design-system, toon, todo, tools, ax-guard
 ├── templates/           # agents, rules, tools, project archetypes
 └── .opencode/           # state (ignored), context (committed), cache (ignored), docs
 ```

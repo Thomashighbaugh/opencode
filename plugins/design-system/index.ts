@@ -15,6 +15,9 @@
  *   DESIGN_SKILL_DELEGATION
  */
 
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { config } from "./src/config.ts"
 import {
   buildMenuItems,
@@ -25,9 +28,24 @@ import { executeSubcommand, listMenuItems, setProjectRoot } from "./src/actions.
 
 const sessionResults = new Map<string, string>()
 
+/** Register a skill bundled with this plugin (never from the global skills/ dir). */
+function registerBundledSkill(ctx: any, id: string) {
+  if (!ctx?.skill?.transform) return Promise.resolve()
+  const file = join(__dirname, "skills", id, "SKILL.md")
+  if (!existsSync(file)) return Promise.resolve()
+  const content = readFileSync(file, "utf-8")
+  const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ""
+  const name = frontmatter.match(/^name:\s*(.+)$/m)?.[1]?.trim() ?? id
+  const description = frontmatter.match(/^description:\s*(.+)$/m)?.[1]?.trim() ?? ""
+  return ctx.skill.transform((editor: any) => {
+    editor.add({ id: name, name, description, path: file, content, autoinvoke: true })
+  })
+}
+
 export default {
   id: "design-system",
   async setup(ctx: any) {
+    await registerBundledSkill(ctx, "antislop-ui")
     const directory: string = ctx?.location?.directory ?? ctx?.directory ?? process.cwd()
     setProjectRoot(directory)
     const cfg = config()

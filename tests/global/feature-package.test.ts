@@ -124,7 +124,8 @@ describe("feature package: hubs", () => {
       "context-strategy.md",
       "output-compression.md",
       "session-artifact-promotion.md",
-      "hub-description-directive.md"
+      "hub-description-directive.md",
+      "drift-guard.md"
     ]
     // Referrers live in more than skills: the on-demand hub rules are named from
     // the hub specs and from rules/AGENTS.md, and `hub-state`/`resource-tags` are
@@ -239,7 +240,7 @@ describe("feature package: hubs", () => {
 describe("feature package: skills", () => {
   const skillDirs = fs
     .readdirSync(path.join(CONFIG_DIR, "skills"), { withFileTypes: true })
-    .filter((d) => d.isDirectory())
+    .filter((d) => d.isDirectory() || (d.isSymbolicLink() && fs.statSync(path.join(CONFIG_DIR, "skills", d.name)).isDirectory()))
     .map((d) => d.name)
     .sort()
 
@@ -365,6 +366,51 @@ describe("feature package: skills", () => {
     }
     expect(empty, `empty scripts/ dirs: ${empty.join(", ")}`).toEqual([])
   })
+
+  it("plugin-owned skills are not duplicated in the global skills/ dir", () => {
+    const pluginSkillRoots = [
+      path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills"),
+      path.join(CONFIG_DIR, "plugins", "command-hooks", "skills"),
+      path.join(CONFIG_DIR, "plugins", "hooks", "skills"),
+      path.join(CONFIG_DIR, "plugins", "design-system", "skills"),
+    ]
+    // Cross-plugin copies are allowed only when declared in rules/drift-guard.md.
+    const driftPairs = new Set(["antislop-ui"])
+    const global = new Set(skillDirs)
+    const bad: string[] = []
+    for (const root of pluginSkillRoots) {
+      if (!fs.existsSync(root)) continue
+      for (const d of fs.readdirSync(root, { withFileTypes: true })) {
+        if (!d.isDirectory()) continue
+        if (!fs.existsSync(path.join(root, d.name, "SKILL.md"))) continue
+        if (global.has(d.name) && !driftPairs.has(d.name)) {
+          bad.push(`${d.name}: also in skills/ (plugin-owned skills must not be copied there)`)
+        }
+      }
+    }
+    for (const name of skillDirs) {
+      const p = path.join(CONFIG_DIR, "skills", name)
+      if (fs.lstatSync(p).isSymbolicLink()) bad.push(`${name}: symlinks are not allowed under skills/`)
+    }
+    // Declared cross-plugin copies must be identical.
+    const a = path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills", "antislop-ui")
+    const b = path.join(CONFIG_DIR, "plugins", "design-system", "skills", "antislop-ui")
+    if (fs.existsSync(a) && fs.existsSync(b)) {
+      const walk = (d: string): string[] => fs.readdirSync(d).flatMap((f) => {
+        const p = path.join(d, f)
+        return fs.statSync(p).isDirectory() ? walk(p) : [p]
+      })
+      const fa = walk(a).map((p) => path.relative(a, p)).sort()
+      const fb = walk(b).map((p) => path.relative(b, p)).sort()
+      if (JSON.stringify(fa) !== JSON.stringify(fb)) bad.push("drift: antislop-ui file sets differ")
+      else for (const rel of fa) {
+        if (fs.readFileSync(path.join(a, rel), "utf-8") !== fs.readFileSync(path.join(b, rel), "utf-8")) {
+          bad.push(`drift: antislop-ui/${rel}`)
+        }
+      }
+    }
+    expect(bad, bad.join("\n")).toEqual([])
+  })
 })
 
 describe("feature package: agents, rules, tools", () => {
@@ -437,7 +483,8 @@ describe("feature package: agents, rules, tools", () => {
       "context-strategy.md",
       "output-compression.md",
       "session-artifact-promotion.md",
-      "hub-description-directive.md"
+      "hub-description-directive.md",
+      "drift-guard.md"
     ]
     const real = unregistered.filter((f) => !onDemand.includes(f))
     expect(real, `rule files not in instructions and not known on-demand: ${real.join(", ")}`).toEqual([])

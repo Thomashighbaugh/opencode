@@ -25,7 +25,7 @@ const sql = (file: string) => new (req("better-sqlite3"))(file, { readonly: true
 let graphlib: any
 let veclib: any
 beforeAll(async () => {
-  graphlib = await import(path.join(CONFIG_DIR, "skills", "graph-context", "scripts", "graphlib.ts"))
+  graphlib = await import(path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills", "graph-context", "scripts", "graphlib.ts"))
   veclib = await import(path.join(CONFIG_DIR, "skills", "vectorize-context", "scripts", "veclib.ts"))
 }, 60_000)
 
@@ -181,7 +181,7 @@ describe("knowledge plane: rebuilds are gated, partial, and reproducible", () =>
 
   it("fan-out caps are not binding (a binding cap makes rebuilds irreproducible)", () => {
     if (!hasGraph) return
-    const src = fs.readFileSync(path.join(CONFIG_DIR, "skills", "graph-context", "scripts", "graphlib.ts"), "utf-8")
+    const src = fs.readFileSync(path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills", "graph-context", "scripts", "graphlib.ts"), "utf-8")
     const d = sql(GRAPH)
     for (const [type, name] of [
       ["related_to", "MAX_BRIDGES_PER_NODE"],

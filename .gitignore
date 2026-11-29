@@ -2,14 +2,11 @@ node_modules/
 dist/
 *.log
 .DS_Store
-pnpm-workspace.yaml 
 pnpm-lock.yaml 
-bun.lock
 service.json
 
 # Runtime-generated state files
 .session-stats.json
-env.d.ts
 opencode-notifier-state.json
 opencode-notifier.json
 

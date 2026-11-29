@@ -28,7 +28,7 @@ export const DECISIONS: string[] = [
   "Approved: archive items after 30 days.",
   "The plan is to ship the decisions model behind a flag.",
   "We're keeping the threshold at 0.82 and revisiting after a week of real data.",
-  "Decided against a second plugin; rio absorbs both.",
+  "Decided against a second plugin; the hubs runtime absorbs both.",
   "From now on the gate consults the model only as a tightening signal.",
   "Use bun, not npm, as the test runner.",
   "Switching the store over to sqlite.",
@@ -43,7 +43,7 @@ export const DECISIONS: string[] = [
   "The decision is to keep the pure function pure and put the model in `decide`.",
   "Let's commit to the native API and delete the custom JSX.",
   "Renaming the subcommand to `decide` instead of `classify`.",
-  "Right, so: rio owns memory, knowledge-hub reads the same DB."
+  "Right, so: the hubs memory system owns memory, knowledge-hub reads the same DB."
 ]
 
 export const NON_DECISIONS: string[] = [

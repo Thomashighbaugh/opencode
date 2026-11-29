@@ -1,5 +1,5 @@
 /**
- * decisions.test.ts — the local decision engine and rio's extractor.
+ * decisions.test.ts — the local decision engine and runtime's extractor.
  *
  * Three things are worth testing here, and only the third needs a model:
  *
@@ -28,8 +28,8 @@ const CONFIG_DIR = path.resolve(__dirname, "..", "..")
 const engine: typeof import("../../skills/vectorize-context/scripts/decisions") = await import(
   path.join(CONFIG_DIR, "skills", "vectorize-context", "scripts", "decisions.ts")
 )
-const rio: typeof import("../../plugins/rio/src/decisions") = await import(
-  path.join(CONFIG_DIR, "plugins", "rio", "src", "decisions.ts")
+const decisions: typeof import("../../plugins/hubs/runtime/src/decisions") = await import(
+  path.join(CONFIG_DIR, "plugins", "hubs", "runtime", "src", "decisions.ts")
 )
 const rt: typeof import("../../skills/vectorize-context/scripts/onnx-runtime") = await import(
   path.join(CONFIG_DIR, "skills", "vectorize-context", "scripts", "onnx-runtime.ts")
@@ -111,13 +111,13 @@ describe("decisions: precedence", () => {
   it("the extractor rejects a question that contains a commitment cue", async () => {
     // The exact sentence the old one-line regex got wrong: "stick with" is a
     // commitment cue and this is a question. Measured with no model at all.
-    const r = await rio.extractDecisions("Should we stick with Postgres for the audit log?", { noModel: true })
+    const r = await decisions.extractDecisions("Should we stick with Postgres for the audit log?", { noModel: true })
     expect(r.decisions).toEqual([])
     expect(r.vetoed).toBe(1)
   })
 
   it("the extractor keeps an option-free commitment", async () => {
-    const r = await rio.extractDecisions("We settled on SQLite for the audit log.", { noModel: true })
+    const r = await decisions.extractDecisions("We settled on SQLite for the audit log.", { noModel: true })
     expect(r.decisions).toEqual(["We settled on SQLite for the audit log."])
     expect(r.cues).toBe(1)
   })
@@ -131,12 +131,12 @@ describe("decisions: extraction corpus", () => {
 
     const fn: string[] = []
     for (const text of corpus.DECISIONS) {
-      const r = await rio.extractDecisions(text, opts)
+      const r = await decisions.extractDecisions(text, opts)
       if (!r.decisions.length) fn.push(text)
     }
     const fp: string[] = []
     for (const text of corpus.NON_DECISIONS) {
-      const r = await rio.extractDecisions(text, opts)
+      const r = await decisions.extractDecisions(text, opts)
       if (r.decisions.length) fp.push(text)
     }
 
@@ -149,7 +149,7 @@ describe("decisions: extraction corpus", () => {
     expect(fp, `false positives: ${fp.join(" | ")}`).toEqual([])
     expect(recall).toBeGreaterThanOrEqual(0.9)
     expect(tp).toBe(corpus.DECISIONS.length - 1) // one documented miss, below
-    expect(fn).toEqual(["Right, so: rio owns memory, knowledge-hub reads the same DB."])
+    expect(fn).toEqual(["Right, so: the hubs memory system owns memory, knowledge-hub reads the same DB."])
   }, 60_000)
 
   it("the ask veto does not remove a real decision", async () => {
@@ -157,10 +157,10 @@ describe("decisions: extraction corpus", () => {
     // corpus decision is one. This guards the gate: if it widened, recall would
     // drop and this fails before the corpus test above (which skips the model)
     // would notice.
-    const documented = new Set(["Right, so: rio owns memory, knowledge-hub reads the same DB."])
+    const documented = new Set(["Right, so: the hubs memory system owns memory, knowledge-hub reads the same DB."])
     for (const text of corpus.DECISIONS) {
       if (documented.has(text)) continue
-      const r = await rio.extractDecisions(text, { limit: 99 })
+      const r = await decisions.extractDecisions(text, { limit: 99 })
       expect(r.decisions.length, text).toBeGreaterThan(0)
     }
   }, 120_000)
@@ -177,7 +177,7 @@ describe("decisions: extraction corpus", () => {
       "Final call: no new dependency, use the existing embedder."
     ].join(" ")
 
-    const r = await rio.extractDecisions(turn, { noModel: true })
+    const r = await decisions.extractDecisions(turn, { noModel: true })
     expect(r.considered).toBe(8)
     expect(r.decisions).toEqual([
       "We settled on the native dialog.select API for this menu.",
@@ -196,11 +196,11 @@ describe("decisions: sentence segmentation", () => {
     // Splitting on /[.!?]+/ used to shred these into fragments, each of which
     // could match a cue by accident.
     const one = "Edit tui.tsx and keep 0.82 for the threshold, then write .opencode/state/keep.json now."
-    expect(rio.sentences(one)).toEqual([one])
+    expect(decisions.sentences(one)).toEqual([one])
   })
 
   it("does split two real sentences", () => {
-    const out = rio.sentences("We shipped the rewrite. All 47 tests pass.")
+    const out = decisions.sentences("We shipped the rewrite. All 47 tests pass.")
     expect(out).toHaveLength(2)
     expect(out[0]).toBe("We shipped the rewrite.")
     expect(out[1]).toBe("All 47 tests pass.")
@@ -208,7 +208,7 @@ describe("decisions: sentence segmentation", () => {
 
   it("drops short fragments and fenced code", () => {
     // A heading or a code block is not a sentence, and scoring one is noise.
-    const out = rio.sentences("### Notes\n\n```\nwe decided to ship it\n```\n\nWe settled on the native API.")
+    const out = decisions.sentences("### Notes\n\n```\nwe decided to ship it\n```\n\nWe settled on the native API.")
     expect(out).toEqual(["We settled on the native API."])
   })
 })
@@ -277,13 +277,13 @@ describe("decisions: model-backed calibration", () => {
   })
 })
 
-// ─── integration with rio ──────────────────────────────────────────────────
+// ─── integration with runtime ──────────────────────────────────────────────────
 
-describe("decisions: rio integration", () => {
+describe("decisions: runtime integration", () => {
   it("the extractor returns the accounting the caller logs", async () => {
     // `index.ts` writes `considered` / `vetoed` into the savings log; a mismatch
     // between what it reports and what happened makes the log useless.
-    const r = await rio.extractDecisions("We could switch. Should we switch? We settled on q8.", {
+    const r = await decisions.extractDecisions("We could switch. Should we switch? We settled on q8.", {
       noModel: true
     })
     expect(r.decisions).toEqual(["We settled on q8."])
@@ -299,7 +299,7 @@ describe("decisions: rio integration", () => {
     const many = Array.from({ length: 8 }, (_, i) => `We decided that you should keep option ${i} as the plan.`).join(
       " "
     )
-    const r = await rio.extractDecisions(many, { modelBudget: 0 })
+    const r = await decisions.extractDecisions(many, { modelBudget: 0 })
     expect(r.askConsulted).toBe(false)
     expect(r.decisions.length).toBeGreaterThan(0)
   }, 60_000)

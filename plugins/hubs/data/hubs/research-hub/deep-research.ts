@@ -20,7 +20,7 @@ Phase 2 - Deep Research (/research-deep equivalent). Fetch every source with ax 
 1. Locate outline.yaml and read items + execution config (batch_size, items_per_agent)
 2. Check for completed results to support resume
 3. For each item, dispatch web-search-agent (can run in parallel batches) with strict prompt enforcing JSON output per fields.yaml schema
-4. Store every source it fetched with hubDocs action "ingest" before returning; validation runs on the remaining JSON output (validate_json.py)
+4. Store every source it fetched with hubDocs action "ingest" before returning; validation runs on the remaining JSON output (skills/research/scripts/validate-json.ts)
 5. Track progress, handle retries
 
 Phase 3 - Report Generation (/research-report equivalent):
@@ -40,7 +40,7 @@ Key features:
 Use for academic research, benchmark comparisons, technology evaluations, market analysis, due diligence. For quick single-fact lookups, use websearch/webfetch directly.`,
 
   tools: TOOLS_BASH,
-  relatedSkills: ["research-deep-workflow", "wiki"],
+  relatedSkills: ["research-deep", "wiki"],
   rules: ["efficiency-first"],
 }
 

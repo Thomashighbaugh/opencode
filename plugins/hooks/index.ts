@@ -16,6 +16,9 @@
  * telemetry all live inside the V1 modules and keep running through this map.
  */
 
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { createHooksRuntime } from "./hooks.ts"
 import { queueContextMessage } from "./session.ts"
 import { blockGoal, clearGoal, completeGoal, formatGoalStatus, pauseGoal, resumeGoal, setGoal } from "./goal.ts"
@@ -72,9 +75,24 @@ WebSocket/streaming or curl-only flags. Full rule: rules/ax-first.md.
 </ax-fetch>`
 
 
+/** Register a skill bundled with this plugin (never from the global skills/ dir). */
+function registerBundledSkill(ctx: any, id: string) {
+  if (!ctx?.skill?.transform) return Promise.resolve()
+  const file = join(__dirname, "skills", id, "SKILL.md")
+  if (!existsSync(file)) return Promise.resolve()
+  const content = readFileSync(file, "utf-8")
+  const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ""
+  const name = frontmatter.match(/^name:\s*(.+)$/m)?.[1]?.trim() ?? id
+  const description = frontmatter.match(/^description:\s*(.+)$/m)?.[1]?.trim() ?? ""
+  return ctx.skill.transform((editor: any) => {
+    editor.add({ id: name, name, description, path: file, content, autoinvoke: true })
+  })
+}
+
 export default {
   id: "hooks",
   async setup(ctx: any) {
+    await registerBundledSkill(ctx, "hooks")
     const directory: string = ctx.location?.directory ?? process.cwd()
     let hooks: any
     try {
