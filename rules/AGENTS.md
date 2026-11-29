@@ -50,6 +50,17 @@ them name them explicitly. A rule with no referrer is a dead file, and
 | `git-workflow.md` | Committing, branching, or writing a PR | `conventional-commit`, `github-ops`, `git-master` agent |
 | `performance.md` | Choosing a model tier, weighing cost vs quality | `insights`, `scientist` agent |
 | `testing.md` | Writing tests or deciding coverage is enough | `tdd`, `test-coverage-improver` |
+| `shell_strategy.md` | Command tables, banned-command lookup, prompt piping | `operating-essentials` (this directory) |
+| `file-operations.md` | Choosing between the edit tools, artifact placement | `operating-essentials`, `code-simplification` |
+| `context-strategy.md` | State vs context model, hub state paths | `operating-essentials`, `hub-state` |
+| `output-compression.md` | Compression rules, preservation list, artifact pool | `operating-essentials` |
+| `session-artifact-promotion.md` | Promoting a /tmp artifact into `.opencode/`, cleanup | `operating-essentials` |
+| `hub-description-directive.md` | Writing or reviewing a hub subcommand description | `hub-routing` (this directory) |
+
+> These seven moved out of always-on on 2026-11-29: their combined 43 KB of tables
+> left too little room for conversation under a 200,000-character `messages` cap.
+> `rules/operating-essentials.md` — always-on — carries the parts that must hold on
+> every turn; the files above hold the lookup tables for when the detail is needed.
 
 To add one, give it a referrer above. Do not add it to `instructions` unless it
 should apply to every turn in every project.

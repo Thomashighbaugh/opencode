@@ -117,7 +117,14 @@ describe("feature package: hubs", () => {
       "hub-state.md",
       "resource-tags.md",
       "antislop.md",
-      "antislop-liveliness.md"
+      "antislop-liveliness.md",
+      "shell_strategy.md",
+      "file-operations.md",
+      "efficiency-first.md",
+      "context-strategy.md",
+      "output-compression.md",
+      "session-artifact-promotion.md",
+      "hub-description-directive.md"
     ]
     // Referrers live in more than skills: the on-demand hub rules are named from
     // the hub specs and from rules/AGENTS.md, and `hub-state`/`resource-tags` are
@@ -423,7 +430,14 @@ describe("feature package: agents, rules, tools", () => {
       "performance.md",
       "testing.md",
       "antislop.md",
-      "antislop-liveliness.md"
+      "antislop-liveliness.md",
+      "shell_strategy.md",
+      "file-operations.md",
+      "efficiency-first.md",
+      "context-strategy.md",
+      "output-compression.md",
+      "session-artifact-promotion.md",
+      "hub-description-directive.md"
     ]
     const real = unregistered.filter((f) => !onDemand.includes(f))
     expect(real, `rule files not in instructions and not known on-demand: ${real.join(", ")}`).toEqual([])

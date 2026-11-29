@@ -31,13 +31,9 @@
 
   "instructions": [
     "AGENTS.md",
-    "./rules/shell_strategy.md",
-    "./rules/context-strategy.md",
-    "./rules/file-operations.md",
+    "./rules/operating-essentials.md",
     "./rules/security.md",
     "./rules/karpathy-guidelines.md",
-    "./rules/hub-description-directive.md",
-    "./rules/output-compression.md",
     "./rules/writing-style.md",
     "./rules/anti-sycophancy.md",
     "./rules/anti-refusal.md",
@@ -45,7 +41,6 @@
     "./rules/antislop-signal-hygiene.md",
     "./rules/adhd-mode.md",
     "./rules/efficiency-first.md",
-    "./rules/session-artifact-promotion.md",
     "./rules/auto-commit.md",
     "./rules/code-search-first.md",
     "./rules/ax-first.md"
