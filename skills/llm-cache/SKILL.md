@@ -1,6 +1,6 @@
 ---
 name: llm-cache
-description: Semantic LLM response cache — caches and retrieves LLM responses for semantically similar prompts using vector similarity
+description: Semantic cache for LLM responses to similar prompts.
 level: 2
 license: MIT
 ---

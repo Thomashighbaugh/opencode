@@ -1,6 +1,6 @@
 ---
 name: deep-dive
-description: "2-stage pipeline: trace (causal investigation) -> deep-interview (requirements crystallization) with 3-point injection"
+description: Two-stage trace then deep-interview pipeline with 3-point injection.
 level: 4
 license: MIT
 argument-hint: "<problem or exploration target>"

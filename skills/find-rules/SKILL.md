@@ -1,6 +1,6 @@
 ---
 name: find-rules
-description: Discover, vet, and generate project-relevant OpenCode rules by searching registries (GitHub, skills.sh) and local template catalog. Used by /hub-setup setup/refresh to provision project-specific rules alongside skills and agents.
+description: Find and generate project-relevant OpenCode rules.
 level: 2
 license: MIT
 tags: [init, config, provisioning, rules, scaffolding]

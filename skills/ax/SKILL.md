@@ -1,6 +1,6 @@
 ---
 name: ax
-description: The AI-era curl — fetch, discover, extract in one command. Use instead of curl for any web/API fetch, page-to-markdown conversion, or structured extraction from HTML. Installed via `nix profile install github:yusukebe/ax`.
+description: Fetch, discover and extract in one command; replaces curl and ad-hoc parsers.
 ---
 
 # ax — fetch, discover, extract

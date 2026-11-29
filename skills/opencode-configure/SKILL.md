@@ -1,6 +1,6 @@
 ---
 name: opencode-configure
-description: Manage all OpenCode configuration surfaces — opencode.jsonc, agents, skills, commands, tools, plugins, rules, MCP, and project-scoped .opencode/ config. Use when adding, modifying, validating, or inspecting any part of the config stack.
+description: Manage opencode.jsonc, agents, skills, commands, tools, plugins and MCP.
 level: 3
 license: MIT
 ---

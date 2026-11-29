@@ -1,6 +1,6 @@
 ---
 name: tag-resources
-description: Scan, validate, and auto-tag global OpenCode resources (skills, agents, rules, archetypes) for resource_tags filtering. Used by /init-project, config maintenance, and by stack-recommender for accurate mapping.
+description: Tag OpenCode skills, agents, rules and archetypes for filtering.
 level: 2
 license: MIT
 tags: [meta, config, skills-management, automation]

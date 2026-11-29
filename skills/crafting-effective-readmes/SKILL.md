@@ -1,6 +1,6 @@
 ---
 name: crafting-effective-readmes
-description: Use when writing or improving README files. Provides templates and guidance matched to your audience and project type.
+description: Write or improve README files with audience-matched templates.
 level: 2
 license: MIT
 ---

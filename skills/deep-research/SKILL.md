@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: "Deep research on any topic — serial subagent dispatch with multi-source validation, confidence tracking, and a cited Markdown report. Use when the deliverable is a thorough sourced report rather than a quick answer: 'research <topic>', 'deep dive on X', 'analyze the landscape', 'competitive analysis', 'compare these options', 'who are the players in Z', 'literature review', 'background on Y', 'what papers exist on X', 'product teardown', 'regulatory overview', 'funding landscape', 'trends in X', 'patent landscape', 'community health', 'look into X', 'what's the deal with Y', 'dig into Z', 'I need to understand the space', 'catch me up on X'. Do NOT use for single-fact lookups or one-off web questions — use websearch or web-fetch for those."
+description: Thorough sourced research report with subagents and citations.
 user-invocable: true
 metadata:
   version: "2.0.0"

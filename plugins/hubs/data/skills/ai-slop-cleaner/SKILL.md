@@ -1,6 +1,6 @@
 ---
 name: ai-slop-cleaner
-description: Clean AI-generated code slop with a regression-safe, deletion-first workflow and optional reviewer-only mode
+description: Remove AI code slop with a regression-safe, deletion-first workflow.
 level: 3
 license: MIT
 ---

@@ -1,6 +1,6 @@
 ---
 name: compact
-description: Compact session context — save work artifacts to state and update CHANGELOG with recent changes. Use when session context is full or before switching tasks.
+description: Compact session context, saving artifacts and updating CHANGELOG.
 level: 2
 license: MIT
 ---

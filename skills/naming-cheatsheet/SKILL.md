@@ -1,6 +1,6 @@
 ---
 name: naming-cheatsheet
-description: Apply language-agnostic naming conventions using the A/HC/LC pattern. Use when naming variables, functions, or reviewing code for naming consistency.
+description: Language-agnostic naming conventions using the A/HC/LC pattern.
 level: 2
 license: MIT
 ---

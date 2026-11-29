@@ -1,6 +1,6 @@
 ---
 name: file-organizer
-description: Intelligently organizes files and folders by understanding context, finding duplicates, suggesting better structures, and automating cleanup tasks.
+description: Organize files and folders, find duplicates and propose structure.
 level: 2
 license: MIT
 ---

@@ -1,6 +1,6 @@
 ---
 name: vibe-code
-description: Conversational rapid prototyping — describe app in natural language, generate full-stack, iterate with feedback through conversational rounds
+description: Describe an app in natural language and iterate full-stack.
 level: 2
 license: MIT
 ---

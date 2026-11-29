@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: Guide for creating effective skills. Use when users want to create a new skill or update an existing skill that extends capabilities with specialized knowledge, workflows, or tool integrations.
+description: Create or update skills with specialized knowledge and workflows.
 relatedSkills: learner, tool-creator, opencode-command-creator
 level: 3
 license: MIT

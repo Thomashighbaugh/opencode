@@ -1,6 +1,6 @@
 ---
 name: stack-recommender
-description: Maps a stack fingerprint (from @stack-detector or direct input) to recommended global OpenCode resources — skills, agents, rules, commands — and a hint pack. Hint packs are starting points; provisioning researches the codebase. Used by /hub-setup setup and refresh to provision per-project configs.
+description: Map a stack fingerprint to recommended OpenCode resources.
 level: 2
 license: MIT
 tags: [init, config, detection, stack, provisioning]

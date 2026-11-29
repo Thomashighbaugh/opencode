@@ -1,6 +1,6 @@
 ---
 name: find-commands
-description: Discover, vet, and generate project-relevant OpenCode slash commands by searching registries (GitHub, skills.sh) and local command packs. Used by /hub-setup setup/refresh to provision project-specific commands alongside skills and agents.
+description: Find and generate project-relevant OpenCode slash commands.
 level: 2
 license: MIT
 tags: [init, config, provisioning, commands, scaffolding]

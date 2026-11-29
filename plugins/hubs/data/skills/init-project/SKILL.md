@@ -1,6 +1,6 @@
 ---
 name: init-project
-description: Project initialization and scaffolding — detect stack, provision per-project agents, skills, tools, and rules. Use when setting up a new project or re-running setup for an existing one.
+description: Detect a project's stack and scaffold its .opencode configuration.
 ---
 
 # Init Project

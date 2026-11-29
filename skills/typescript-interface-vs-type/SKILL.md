@@ -1,6 +1,6 @@
 ---
 name: typescript-interface-vs-type
-description: TypeScript best practices covering interface vs type, utility types, discriminated unions, generics, and strict mode configuration. Use when reviewing TypeScript code, designing types, or configuring tsconfig.
+description: TypeScript interface vs type, unions, generics and strict mode.
 level: 2
 license: MIT
 ---

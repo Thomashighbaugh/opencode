@@ -1,6 +1,6 @@
 ---
 name: opencode-plugin-creator
-description: Guide for creating OpenCode 2 plugins — local plugin directories, npm packages, tool plugins, and TUI plugins. Covers the V2 plugin context, discovery rules, and the full procedural workflow. Use when building, updating, or packaging OpenCode plugins.
+description: Build OpenCode 2 plugins as local dirs, npm packages, tools or TUI.
 level: 3
 license: MIT
 version: 2.0.0

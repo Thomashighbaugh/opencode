@@ -1,6 +1,6 @@
 ---
 name: opencode-agent-creator
-description: Create specialized OpenCode agents with proper configuration for primary agents and subagents. Use when creating reusable agent profiles.
+description: Create reusable OpenCode primary agents and subagents.
 level: 3
 license: MIT
 ---

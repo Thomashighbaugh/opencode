@@ -1,6 +1,6 @@
 ---
 name: document-processor
-description: Convert documents (PDF, EPUB, HTML, DOCX, MD) to clean Markdown using pandoc and pdftotext for ingestion into project context
+description: Convert PDF, EPUB, DOCX, HTML or Markdown to clean Markdown.
 level: 1
 license: MIT
 ---

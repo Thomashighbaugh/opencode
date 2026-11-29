@@ -1,6 +1,6 @@
 ---
 name: graph-context
-description: Per-project knowledge graph — entity/relationship store for retrieval, expertise compounding, and config-asset navigation. Hybrid retrieval (vector recall → graph refine). Use when retrieval precision matters, when mapping what touches what, or when checking what breaks if an asset changes.
+description: Knowledge graph for retrieval, impact and config-asset navigation.
 relatedSkills: vectorize-context, self-improvement, graph-thinking, wiki
 level: 3
 license: MIT

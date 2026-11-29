@@ -1,6 +1,6 @@
 ---
 name: react-key-prop
-description: React best practices covering key prop reconciliation, component patterns, performance optimization, and hooks rules. Use when reviewing React code, troubleshooting rendering bugs, or writing new components.
+description: React key reconciliation, component patterns, performance and hooks.
 level: 2
 license: MIT
 ---

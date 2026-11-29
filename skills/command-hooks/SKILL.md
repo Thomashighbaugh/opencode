@@ -1,6 +1,6 @@
 ---
 name: command-hooks
-description: Run shell commands automatically on tool and session events, and inject their output into the agent's context. Use when configuring validation (typecheck, lint, tests) that should run after a subagent finishes, when setting up a new project, or when a hook should fire on a specific tool, tool argument, or session event. Covers command-hooks.jsonc, agent frontmatter hooks, matchers, overrideGlobal, and injectOn.
+description: Run shell commands on tool and session events and inject the output.
 ---
 
 # Command Hooks

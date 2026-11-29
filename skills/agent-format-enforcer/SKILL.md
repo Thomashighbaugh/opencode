@@ -1,6 +1,6 @@
 ---
 name: agent-format-enforcer
-description: Enforce the <Agent_Prompt> XML wrapper convention across all agent definition files. Scan, validate, and auto-fix non-compliant agents.
+description: Enforce the <Agent_Prompt> XML wrapper on all agent definition files.
 level: 2
 license: MIT
 ---

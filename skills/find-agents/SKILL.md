@@ -1,6 +1,6 @@
 ---
 name: find-agents
-description: Discover, vet, and install AI agents by searching across agent registries and GitHub. Use when setting up a project (/hub-setup), when the user asks "find an agent for X", or when you need to extend agent capabilities with specialized subagents. Searches multiple sources simultaneously instead of trusting a single registry.
+description: Find, vet and install AI agents from registries and GitHub.
 level: 2
 license: MIT
 ---

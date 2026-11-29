@@ -1,6 +1,6 @@
 ---
 name: vectorize-context
-description: Vector DB for semantic retrieval over context, rules, docs, AGENTS.md AND project source code — local ONNX embeddings + ONNX rerank, no daemon, injected via hooks, maintained by /knowledge-hub vectorize
+description: Semantic vector retrieval over context, rules, docs and source code.
 relatedSkills: graph-context, self-improvement, wiki, harvest-context
 level: 2
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: design-system-starter
-description: Create and evolve design systems with design tokens, component architecture, accessibility guidelines, and documentation templates. Ensures consistent, scalable, and accessible UI across products.
+description: Create design systems with tokens, components, accessibility and docs.
 level: 2
 license: MIT
 metadata:

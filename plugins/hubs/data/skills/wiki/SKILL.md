@@ -1,6 +1,6 @@
 ---
 name: wiki
-description: LLM Wiki compliance layer — index, log, frontmatter, and cross-references for .opencode/context/ (Karpathy model)
+description: Index, log and cross-reference .opencode/context with frontmatter.
 relatedSkills: harvest-context, vectorize-context, remember
 level: 4
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: graph-thinking
-description: Apply graph-based thinking to visualize complex relationships and solve problems non-linearly. Use when mapping dependencies, analyzing systems, exploring interconnected concepts, or designing architectures.
+description: Use graph-based thinking to map dependencies and relationships.
 level: 3
 license: MIT
 ---

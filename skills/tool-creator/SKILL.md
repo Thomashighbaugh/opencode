@@ -1,6 +1,6 @@
 ---
 name: tool-creator
-description: Create valid, type-safe OpenCode 2 tool plugins — generates correct boilerplate, JSON Schema arguments, and handler stubs. Use when building new tools for the global config or a per-project .opencode/plugins/ tree.
+description: Create type-safe OpenCode 2 tool plugins with JSON Schema arguments.
 level: 2
 license: MIT
 tags: [opencode, tool, typescript, scaffold, automation]

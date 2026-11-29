@@ -1,6 +1,6 @@
 ---
 name: icon-generator
-description: Generate web UI/UX icon assets (favicon.ico, apple-touch-icon, PWA icons) and optionally Unreal Engine packaging icons from a single source SVG/PNG.
+description: Generate favicons, PWA icons and app icons from one source image.
 level: 2
 license: MIT
 ---

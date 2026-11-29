@@ -1,6 +1,6 @@
 ---
 name: project-config-composer
-description: Synthesize a minimal, codebase-tailored per-project .opencode/ configuration from a stack fingerprint + recommendations + research. Creates opencode.jsonc, project agents, rules, tools, and instructions that reference global resources; never copies archetypes. Used by /hub-setup provision.
+description: Compose a minimal per-project .opencode config from a stack fingerprint.
 level: 2
 license: MIT
 tags: [init, config, provisioning, scaffolding, per-project]

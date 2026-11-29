@@ -1,6 +1,6 @@
 ---
 name: opencode-sdk-development
-description: This skill should be used when the user asks to "create an OpenCode tool", "build an OpenCode plugin", "write a custom tool for OpenCode", "use the OpenCode client", "integrate with OpenCode", "create OpenCode hooks", "define tool schema", "work with OpenCode sessions", or needs guidance on OpenCode 2 SDK patterns, plugin development, or custom tool creation.
+description: Build OpenCode tools, plugins, hooks and SDK integrations.
 level: 2
 license: MIT
 version: 2.0.0

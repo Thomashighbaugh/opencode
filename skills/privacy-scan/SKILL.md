@@ -1,6 +1,6 @@
 ---
 name: privacy-scan
-description: Dynamically scan files and content for secrets, PII, API keys, tokens, credentials, and privacy-compromising content before committing to version control or saving as durable context. Used by init-project and harvest-context hubs.
+description: Scan for secrets, PII, keys and credentials before committing.
 level: 2
 license: MIT
 ---

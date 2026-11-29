@@ -1,6 +1,6 @@
 ---
 name: trace
-description: Evidence-driven tracing lane that orchestrates competing tracer hypotheses in OpenCode built-in team mode
+description: Trace competing hypotheses to a cause with evidence.
 argument-hint: "<observation to trace>"
 agent: tracer
 level: 2

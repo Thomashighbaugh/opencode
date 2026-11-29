@@ -1,6 +1,6 @@
 ---
 name: github-ops
-description: GitHub operations via gh CLI for pull requests/PRs, GitHub code search, and drafting exact gh commands. Always use instead of WebFetch for github.com.
+description: GitHub PRs, code search and exact gh commands; use over WebFetch.
 level: 2
 license: MIT
 allowed-tools: Bash(gh:*) Bash(git:*) Bash(./scripts/*) Read Glob Grep Task

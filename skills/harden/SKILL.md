@@ -1,6 +1,6 @@
 ---
 name: harden
-description: Composable robustness — safeTask (error+deviation tracking), circuitBreaker (halt on failure rate), verificationGate (block downstream until verified)
+description: Composable robustness with safeTask, circuitBreaker and verificationGate.
 level: 2
 license: MIT
 ---

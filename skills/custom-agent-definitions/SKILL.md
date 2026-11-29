@@ -1,6 +1,6 @@
 ---
 name: custom-agent-definitions
-description: Write and configure custom agent definitions in Claude Code agents/ directory. Use when creating an agent .md file, defining a specialized agent, or configuring agent tools.
+description: Write and configure custom agent definition .md files.
 level: 2
 license: MIT
 user-invocable: false

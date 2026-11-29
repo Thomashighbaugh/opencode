@@ -1,6 +1,6 @@
 ---
 name: tree-of-thoughts
-description: Explore multiple solution branches in parallel, evaluate each, and recommend the best path. Use when the user explicitly invokes /think-hub tree-of-thoughts or asks for "tree of thought" / "branching exploration".
+description: Explore parallel solution branches, evaluate them and recommend one.
 level: 2
 license: MIT
 ---

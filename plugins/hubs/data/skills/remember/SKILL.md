@@ -1,6 +1,6 @@
 ---
 name: remember
-description: Review reusable project knowledge and decide what belongs in project memory, notepad, or durable docs
+description: Decide what project knowledge belongs in memory, notepad or docs.
 relatedSkills: self-improvement, learner, wiki
 level: 2
 license: MIT

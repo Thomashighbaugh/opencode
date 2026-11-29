@@ -1,6 +1,6 @@
 ---
 name: dependency-updater
-description: Smart dependency management for any language. Auto-detects project type, applies safe updates automatically, prompts for major versions, diagnoses and fixes dependency issues.
+description: Detect project type, apply safe dependency updates, fix breakage.
 level: 2
 license: MIT
 metadata:

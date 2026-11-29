@@ -1,6 +1,6 @@
 ---
 name: insights
-description: Generate a session-history analysis report from local OpenCode history — work patterns, tool usage, friction points, and strategic recommendations. Use when the user asks for insights, productivity analysis, retrospective of recent work, "what have I been working on", friction analysis, or "what should I improve". Complements session-memory (browse) with analysis (synthesize).
+description: Analyze session history for work patterns and improvement advice.
 license: MIT
 compatibility: Requires sqlite3 CLI and the same DB discovery as the session-memory skill.
 ---

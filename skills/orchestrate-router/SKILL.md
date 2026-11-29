@@ -1,6 +1,6 @@
 ---
 name: orchestrate-router
-description: Natural language intent router — takes amorphous user requests and routes to the correct /orchestrate, /ideation, or /harvest-context subcommand
+description: Route vague requests to the right orchestrate, ideation or harvest command.
 level: 3
 license: MIT
 ---

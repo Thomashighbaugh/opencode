@@ -1,6 +1,6 @@
 ---
 name: ask
-description: Process-first advisor routing for multi-model consultation via ask commands, with artifact capture and no raw CLI assembly
+description: Route multi-model consultation through ask commands, capturing artifacts.
 level: 3
 license: MIT
 ---

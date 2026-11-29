@@ -1,6 +1,6 @@
 ---
 name: pair
-description: Pair programming — two agents on one task: Driver writes code, Navigator reviews in real-time, catching mistakes early
+description: Pair programming with a driver writing and a navigator reviewing live.
 level: 2
 license: MIT
 ---

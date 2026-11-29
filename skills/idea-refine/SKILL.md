@@ -1,6 +1,6 @@
 ---
 name: idea-refine
-description: Refines ideas iteratively through structured divergent and convergent thinking. Use to transform raw ideas into actionable concepts.
+description: Refine raw ideas into actionable concepts with divergent thinking.
 level: 3
 license: MIT
 ---

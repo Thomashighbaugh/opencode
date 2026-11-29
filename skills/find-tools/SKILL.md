@@ -1,6 +1,6 @@
 ---
 name: find-tools
-description: Discover, vet, and generate project-relevant OpenCode tools by searching registries (GitHub, npm) and local template catalog. Used by /hub-setup setup/refresh to provision project-specific tools alongside skills and agents.
+description: Find and generate project-relevant OpenCode tools.
 level: 2
 license: MIT
 tags: [init, config, provisioning, tools, scaffolding]

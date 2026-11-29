@@ -1,6 +1,6 @@
 ---
 name: planning-and-task-breakdown
-description: Break work into ordered tasks with explicit acceptance criteria. Use when you have requirements and need to break them into implementable units.
+description: Break requirements into ordered tasks with acceptance criteria.
 level: 3
 license: MIT
 ---

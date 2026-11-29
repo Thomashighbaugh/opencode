@@ -1,6 +1,6 @@
 ---
 name: opro
-description: Optimization by PROmpting — generate candidate prompt variations, test each against a benchmark, and report the best performer. Use when the user invokes /think-hub opro or asks for "prompt optimization" / "OPRO".
+description: Optimize prompts by generating candidates and benchmarking them.
 level: 2
 license: MIT
 ---

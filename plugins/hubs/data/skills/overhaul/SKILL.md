@@ -1,6 +1,6 @@
 ---
 name: overhaul
-description: Analyze an existing project across multiple dimensions and produce a prioritized implementation plan for targeted refinement
+description: Audit a project across dimensions and produce a prioritized plan.
 level: 3
 license: MIT
 ---

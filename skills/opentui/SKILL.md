@@ -1,6 +1,6 @@
 ---
 name: opentui
-description: OpenTUI skill for building terminal user interfaces with the Core, React, or Solid APIs. Use for any TUI task including components, layout, keyboard and keymap handling, animations, and testing.
+description: Build terminal UIs with OpenTUI Core, React or Solid APIs.
 level: 2
 license: MIT
 metadata:

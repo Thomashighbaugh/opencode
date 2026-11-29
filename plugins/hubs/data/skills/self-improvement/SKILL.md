@@ -1,6 +1,6 @@
 ---
 name: self-improvement
-description: Per-project self-optimization loop — capture learnings, triage failures, promote recurring fixes into the project's own .opencode/ config (rules, skills, AGENTS.md). Use when a tool failed, the user corrected an agent, a capability was missing, knowledge went stale, or a better approach emerged for a recurring task.
+description: Turn failures and corrections into project rules and skills.
 relatedSkills: remember, learner, self-improve, graph-context
 level: 3
 license: MIT
