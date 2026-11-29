@@ -9,11 +9,14 @@ import type { ToolDefinition } from "./types"
 // into .opencode/skills/), fall back to the global config install.
 const PROJECT_REL = path.join(".opencode", "skills", "graph-context", "scripts", "graphlib.ts")
 const GLOBAL_REL = path.join(".config", "opencode", "skills", "graph-context", "scripts", "graphlib.ts")
+const HUB_REL = path.join("plugins", "hubs", "data", "skills", "graph-context", "scripts", "graphlib.ts")
 
 function resolveGraphlib(projectRoot: string): string | null {
   const candidates = [
     path.join(projectRoot, PROJECT_REL),
+    path.join(projectRoot, HUB_REL),
     path.join(os.homedir(), GLOBAL_REL),
+    path.join(os.homedir(), ".config", "opencode", HUB_REL),
   ]
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate
