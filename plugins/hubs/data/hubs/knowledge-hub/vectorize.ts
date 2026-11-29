@@ -5,7 +5,7 @@ import { TOOLS_BASH } from "../shared-spec-fragments"
 const spec: HubSubcommandSpec = {
   label: "vectorize",
   description: "Embed codebase + context into local vector DB for semantic retrieval",
-  reminder: "Run vectorization over project code and context. Asks: scope.",
+  reminder: "Run vectorization over project code and context (--all by default).",
   inline: true,
 
   detailedDescription: `Vectorize the project for semantic retrieval. Two local vector stores are maintained under .opencode/state/vector/ (gitignored):
@@ -16,7 +16,7 @@ const spec: HubSubcommandSpec = {
 Both stores embed with a local in-process ONNX model (Xenova/bge-small-en-v1.5, q8, 384-dim CLS pooling) and rerank with an in-process cross-encoder (Xenova/bge-reranker-base, sigmoid scoring). No daemon, no network, zero provider API requests. Fetch the weights once with "npx tsx skills/vectorize-context/scripts/prefetch-models.ts"; Ollama remains available as an explicit EMBED_BACKEND=ollama escape hatch for recall comparisons.
 
 Command (run from the project root, or set OPCODE_DIR):
-  node <skill-dir>/scripts/vectorize.ts --all      # context + code
+  node <skill-dir>/scripts/vectorize.ts --all      # context + code (DEFAULT)
   node <skill-dir>/scripts/vectorize.ts --code     # code store only
 
 where <skill-dir> is skills/vectorize-context (global or project-local .opencode/skills/vectorize-context).
@@ -29,15 +29,10 @@ The vectorize hook (plugins/hooks/vectorize-hook.ts) keeps both stores fresh as 
 
 Stats: node <skill-dir>/scripts/vectorize.ts prints scanned/indexed/skipped/chunks/elapsed per store.
 
-## Gatekeeping Question
+## Default scope
 
-Before indexing, ask (passing the flag skips the question — non-interactive path):
-
-> **Question — vectorize scope?**
-> 1. Context + code — both stores (default)
-> 2. Code store only
-
-Resolved answer maps to \`--all\` / \`--code\`.`,
+Run \`--all\` (context + code). Do not ask a scope question. Only use \`--code\` when the user
+explicitly asks for the code store alone, and \`--context\` when they ask for context only.`,
 
   tools: TOOLS_BASH,
   rules: [],
