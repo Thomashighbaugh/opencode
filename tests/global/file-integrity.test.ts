@@ -26,7 +26,7 @@ describe("file integrity", () => {
   })
 
   describe("plugin paths", () => {
-    const plugins = (config.plugin as string[]) ?? []
+    const plugins = (config.plugins as string[]) ?? (config.plugin as string[]) ?? []
 
     it("has at least one plugin", () => {
       expect(plugins.length).toBeGreaterThan(0)

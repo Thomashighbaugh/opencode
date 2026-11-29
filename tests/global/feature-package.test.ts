@@ -115,7 +115,9 @@ describe("feature package: hubs", () => {
       "global-reference.md",
       "hub-routing.md",
       "hub-state.md",
-      "resource-tags.md"
+      "resource-tags.md",
+      "antislop.md",
+      "antislop-liveliness.md"
     ]
     // Referrers live in more than skills: the on-demand hub rules are named from
     // the hub specs and from rules/AGENTS.md, and `hub-state`/`resource-tags` are
