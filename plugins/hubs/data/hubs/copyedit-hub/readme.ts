@@ -17,10 +17,13 @@ When documenting archetypes, note that each contains four subdirectories (agents
 
 Preserves the existing tone, links, and structure — it updates content, doesn't rewrite from scratch. Output is SEO-optimized and technically proficient.
 
-Use when the codebase has changed significantly and the README is stale. Not for creating a README from scratch (use /hub-setup create command or writing skills for that).`,
+Use when the codebase has changed significantly and the README is stale. For a README with no existing structure to preserve, use \`readme-craft\` instead.`,
 
   tools: TOOLS_LOADSKILL_BASH,
   relatedSkills: ["crafting-effective-readmes"],
+  examples: [
+    { input: "/copyedit-hub readme", approach: "Scans the repo, diffs the README against current state, updates stale sections in place while keeping tone and anchors." },
+  ],
 }
 
 export default spec

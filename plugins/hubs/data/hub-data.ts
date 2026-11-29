@@ -200,6 +200,7 @@ export const HUB_FILE_MAP: Record<string, string> = {
   "verify-hub": "./hub-verify-hub",
   "orchestrate-hub": "./hub-orchestrate-hub",
   "git-hub": "./hub-git-hub",
+  "copyedit-hub": "./hub-copyedit-hub",
   "runtime-hub": "./hub-runtime-hub",
 }
 
@@ -239,6 +240,7 @@ const SUBCOMMAND_DIR_MAP: Record<string, string> = {
   "verify-hub": "verify-hub",
   "orchestrate-hub": "orchestrate-hub",
   "git-hub": "git-hub",
+  "copyedit-hub": "copyedit-hub",
   "runtime-hub": "runtime-hub",
 }
 
@@ -257,6 +259,16 @@ const SUBCOMMAND_DIR_MAP: Record<string, string> = {
 // testable. A rename that leaves a route aimed at a deleted hub otherwise fails
 // only when a user types the old name.
 export const LEGACY_ROUTE_MAP: Record<string, string> = {
+  // 2026-11-29: writing split out of knowledge-hub and git-hub into copyedit-hub.
+  // "Writing" is a different job from retrieving durable context or operating git,
+  // so the prose-producing subcommands moved; the old keys keep resolving.
+  "knowledge-hub/writer": "copyedit-hub/writer",
+  "knowledge-hub/readme": "copyedit-hub/readme",
+  "knowledge-hub/docs": "copyedit-hub/docs",
+  "knowledge-hub/agents-md": "copyedit-hub/agents-md",
+  "git-hub/changelog": "copyedit-hub/changelog",
+  "design-hub/docs": "copyedit-hub/docs",
+  "design-hub/readme": "copyedit-hub/readme",
   "init-project/config": "hub-setup/config",  "init-project/detect": "hub-setup/detect",
   "init-project/doctor": "hub-setup/doctor",  "init-project/map-codebase": "hub-setup/map-codebase",
   "init-project/provision": "hub-setup/provision",  "init-project/recommend": "hub-setup/recommend",
@@ -266,7 +278,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "init-project/config-orchestrator": "hub-setup/config-orchestrator",  "init-project/find-agents": "hub-setup/find-agents",
   "init-project/find-rules": "hub-setup/find-rules",  "init-project/find-skills": "hub-setup/find-skills",
   "init-project/find-tools": "hub-setup/find-tools",  "init-project/context": "knowledge-hub/capture",
-  "init-project/convention-extractor": "research-hub/convention-extractor",  "init-project/docs": "knowledge-hub/docs",
+  "init-project/convention-extractor": "research-hub/convention-extractor",  "init-project/docs": "copyedit-hub/docs",
   // scaffold-hub was erased into hub-setup. Its subcommands were identical, so
   // every one of them routes straight across — no dropped entries.
   "scaffold-hub/config": "hub-setup/config",  "scaffold-hub/detect": "hub-setup/detect",
@@ -318,7 +330,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "orchestrate/pipeline": "build-hub/pipeline",  "orchestrate/vibe-code": "build-hub/vibe-code",
   "orchestrate/tdd": "verify-hub/tdd",  "harvest-context/agent": "hub-setup/agent",
   "harvest-context/command": "hub-setup/command",  "harvest-context/rule": "hub-setup/rule",
-  "harvest-context/skill": "hub-setup/skill",  "harvest-context/codebase": "knowledge-hub/docs",
+  "harvest-context/skill": "hub-setup/skill",  "harvest-context/codebase": "copyedit-hub/docs",
   "harvest-context/compare": "research-hub/compare",  "harvest-context/compress": "knowledge-hub/compress",
   "harvest-context/consume": "knowledge-hub/consume",  "harvest-context/context": "knowledge-hub/context",
   "harvest-context/decompose": "think-hub/decomposition",  "harvest-context/diff": "knowledge-hub/diff",
@@ -331,7 +343,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "project/commit-drafter": "git-hub/commit-drafter",  "project/git-stage-thread": "git-hub/git-stage-thread",
   "project/git-cleanup": "git-hub/git-cleanup",  "project/git-master": "git-hub/git-master",
   "project/pr": "git-hub/pr",  "project/gh": "git-hub/gh",
-  "project/release": "git-hub/release",  "project/changelog": "git-hub/changelog",
+  "project/release": "git-hub/release",  "project/changelog": "copyedit-hub/changelog",
   "project/archive": "git-hub/archive",  "project/executor": "build-hub/executor",
   "project/cleanup": "build-hub/cleanup",  "project/modernize": "build-hub/modernize",
   "project/optimize": "build-hub/optimize",  "project/refactor": "build-hub/refactor",
@@ -340,7 +352,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "project/review": "verify-hub/review",  "project/audit": "verify-hub/audit",
   "project/create-tests": "verify-hub/create-tests",  "project/test-engineer": "verify-hub/test-engineer",
   "project/qa-tester": "verify-hub/qa-tester",  "project/debugger": "verify-hub/debugger",
-  "project/deep-bug-hunt": "verify-hub/deep-bug-hunt",  "project/readme": "knowledge-hub/readme",  "project/writer": "knowledge-hub/writer",
+  "project/deep-bug-hunt": "verify-hub/deep-bug-hunt",  "project/readme": "copyedit-hub/readme",  "project/writer": "copyedit-hub/writer",
   "project/explore": "research-hub/explore",
   "project/document-specialist": "research-hub/document-specialist",  "project/graph": "knowledge-hub/graph",
   "project/consolidate-telemetry": "knowledge-hub/consolidate-telemetry",  "project/insights": "verify-hub/insights",
@@ -364,7 +376,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "memory-hub/sweep": "verify-hub/sweep",  "memory-hub/compare": "research-hub/compare",
   "memory-hub/decompose": "think-hub/decomposition",
   "memory-hub/web-research": "research-hub/web-research",
-  "memory-hub/codebase": "knowledge-hub/docs",
+  "memory-hub/codebase": "copyedit-hub/docs",
   "maintain-hub/scan": "verify-hub/sec-scan",
   "maintain-hub/vectorize": "knowledge-hub/vectorize",
   "maintain-hub/consolidate-telemetry": "knowledge-hub/consolidate-telemetry",

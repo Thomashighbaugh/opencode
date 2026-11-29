@@ -3,7 +3,7 @@ import { HubSubcommandSpec } from "../../hub-data"
 import { TOOLS_LOADSKILL_BASH } from "../shared-spec-fragments"
 const spec: HubSubcommandSpec = {
   label: "changelog",
-  description: "Generate user-facing changelog from git commits",
+  description: "Turn git commits into user-facing release notes",
   reminder: "Generate changelog from git commits.",
   skill: "changelog-generator",
 

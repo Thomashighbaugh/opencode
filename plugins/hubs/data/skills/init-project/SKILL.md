@@ -182,7 +182,7 @@ Init state lives in `.opencode/state/init/` (gitignored).
 ### Cross-Hub Hand-Off
 
 - `/hub-setup setup` (full mode) completion can trigger a `/knowledge-hub` offer
-- `/design-hub docs` output feeds into `/think-hub` as project context
+- `/copyedit-hub docs` output feeds into `/think-hub` as project context
 - `/hub-setup verify` results can inform `/project` operations
 - `/think-hub` final plans may reference `/hub-setup` detection results
 
@@ -274,7 +274,7 @@ Run phases sequentially, saving checkpoints after each phase:
 Save checkpoint after each phase to `.opencode/state/init/init-checkpoint.json`.
 
 On completion, display summary and offer next step:
-- If minimal mode: offer `/design-hub docs`
+- If minimal mode: offer `/copyedit-hub docs`
 - If default: Offer `/knowledge-hub capture` to add deep context, or `/hub-setup verify` to validate
 - If full mode: offer `/knowledge-hub` to extract more context, or `/verify-hub workspace` to manage the new setup
 
@@ -305,7 +305,7 @@ Delegate Phase 1 to `explore` agent. See `phases/01-detection.md` for full detec
 }
 ```
 
-On completion, offer next step: `/hub-setup setup` or `/design-hub docs`
+On completion, offer next step: `/hub-setup setup` or `/copyedit-hub docs`
 
 ## Subcommand: docs
 

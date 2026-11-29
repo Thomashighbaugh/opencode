@@ -80,7 +80,7 @@ of `design-hub` — where "design" ambiguously spanned visual UI/UX and project 
 Every vacated `<hub>/<sub>` key was added to `LEGACY_ROUTE_MAP`, so a saved `/knowledge-hub resume`
 prompt still resolves.
 
-## Delegation Table (184 subcommands)
+## Delegation Table (190 subcommands)
 
 | Menu | Subcommand | Delegation |
 |------|-----------|------------|
@@ -113,29 +113,25 @@ prompt still resolves.
 | `hub-setup` | `update` | inline |
 | `hub-setup` | `validate` | inline |
 | `hub-setup` | `verify` | verify |
-| `knowledge-hub` | `agents-md` | deepinit |
 | `knowledge-hub` | `capture` | remember |
 | `knowledge-hub` | `compact` | inline |
 | `knowledge-hub` | `compress` | inline |
 | `knowledge-hub` | `consolidate-telemetry` | inline |
 | `knowledge-hub` | `consume` | inline |
-| `knowledge-hub` | `context-audit` | inline |
 | `knowledge-hub` | `context` | inline |
+| `knowledge-hub` | `context-audit` | inline |
 | `knowledge-hub` | `diff` | inline |
-| `knowledge-hub` | `docs` | deepinit |
 | `knowledge-hub` | `expand` | inline |
 | `knowledge-hub` | `export` | inline |
 | `knowledge-hub` | `graph` | graph-thinking |
 | `knowledge-hub` | `memory` | remember |
 | `knowledge-hub` | `prune` | inline |
-| `knowledge-hub` | `readme` | readme-updater |
 | `knowledge-hub` | `recall` | inline |
-| `knowledge-hub` | `resume-memory-lean` | inline |
 | `knowledge-hub` | `resume-memory` | inline |
+| `knowledge-hub` | `resume-memory-lean` | inline |
 | `knowledge-hub` | `secondbrain` | inline |
 | `knowledge-hub` | `session` | inline |
 | `knowledge-hub` | `vectorize` | inline |
-| `knowledge-hub` | `writer` | @writer |
 | `knowledge-hub` | `yt-transcript` | wiki |
 | `research-hub` | `analyst` | @analyst |
 | `research-hub` | `analyze-patterns` | inline |
@@ -251,15 +247,25 @@ prompt still resolves.
 | `orchestrate-hub` | `team` | team |
 | `orchestrate-hub` | `ultrawork` | ultrawork |
 | `git-hub` | `archive` | inline |
-| `git-hub` | `changelog` | changelog-generator |
-| `git-hub` | `commit-drafter` | @commit-drafter |
 | `git-hub` | `commit` | conventional-commit |
+| `git-hub` | `commit-drafter` | @commit-drafter |
 | `git-hub` | `gh` | github-ops |
 | `git-hub` | `git-cleanup` | inline |
 | `git-hub` | `git-master` | @git-master |
 | `git-hub` | `git-stage-thread` | inline |
 | `git-hub` | `pr` | github-ops |
 | `git-hub` | `release` | inline |
+| `copyedit-hub` | `agents-md` | deepinit |
+| `copyedit-hub` | `changelog` | changelog-generator |
+| `copyedit-hub` | `comms` | professional-communication |
+| `copyedit-hub` | `copywrite` | antislop-copywriting |
+| `copyedit-hub` | `docs` | deepinit |
+| `copyedit-hub` | `humanize` | humanizer |
+| `copyedit-hub` | `naming` | naming-cheatsheet |
+| `copyedit-hub` | `readme` | readme-updater |
+| `copyedit-hub` | `readme-craft` | crafting-effective-readmes |
+| `copyedit-hub` | `voice` | writer-memory |
+| `copyedit-hub` | `writer` | @writer |
 | `runtime-hub` | `runtime-doctor` | inline |
 | `runtime-hub` | `runtime-flags` | inline |
 | `runtime-hub` | `runtime-status` | inline |

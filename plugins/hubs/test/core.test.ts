@@ -4,7 +4,7 @@ import { hubNames, hubSummaries, render, renderIndex, resume, route, status } fr
 
 describe("registry", () => {
   test("exposes all 9 hubs", () => {
-    expect(hubNames()).toHaveLength(9)
+    expect(hubNames()).toHaveLength(10)
     expect(hubNames()).toContain("git-hub")
     expect(hubNames()).toContain("hub-setup")
     expect(hubNames()).toContain("knowledge-hub")
@@ -12,7 +12,7 @@ describe("registry", () => {
 
   test("summaries carry subcommand lists", () => {
     const summaries = hubSummaries()
-    expect(summaries).toHaveLength(9)
+    expect(summaries).toHaveLength(10)
     const git = summaries.find((entry) => entry.name === "git-hub")
     expect(git?.subcommands).toContain("commit")
   })
@@ -67,7 +67,7 @@ describe("route", () => {
   test("render is parseable JSON", () => {
     const text = render(route("git-hub", "commit"))
     expect(typeof JSON.parse(text)).toBe("object")
-    expect(JSON.parse(renderIndex()).hubs).toHaveLength(9)
+    expect(JSON.parse(renderIndex()).hubs).toHaveLength(10)
   })
 })
 

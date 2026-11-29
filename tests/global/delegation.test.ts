@@ -15,6 +15,7 @@ import verifyHub from "../../plugins/hubs/data/hub-verify-hub"
 import orchestrateHub from "../../plugins/hubs/data/hub-orchestrate-hub"
 import gitHub from "../../plugins/hubs/data/hub-git-hub"
 import runtimeHub from "../../plugins/hubs/data/hub-runtime-hub"
+import copyeditHub from "../../plugins/hubs/data/hub-copyedit-hub"
 
 const GLOBAL_DIR = getGlobalConfigDir()
 
@@ -27,7 +28,8 @@ const hubs = [
   verifyHub,
   orchestrateHub,
   gitHub,
-  runtimeHub
+  runtimeHub,
+  copyeditHub
 ]
 
 function checkDelegation(
@@ -65,12 +67,13 @@ function checkDelegation(
 }
 
 describe("hub subcommand delegation", () => {
-  it("loads all 9 hub definitions", () => {
-    expect(hubs.length).toBe(9)
+  it("loads all 10 hub definitions", () => {
+    expect(hubs.length).toBe(10)
     const names = hubs.map((h) => h.name).sort()
     expect(names).toEqual(
       [
         "build-hub",
+        "copyedit-hub",
         "git-hub",
         "hub-setup",
         "knowledge-hub",

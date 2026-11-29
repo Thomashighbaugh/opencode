@@ -219,6 +219,227 @@
       }
     ]
   },
+  "copyedit-hub/agents-md": {
+    "label": "agents-md",
+    "description": "Update root AGENTS.md and write one per directory explaining what is there",
+    "reminder": "Recursively writes AGENTS.md for the project root and every meaningful subdirectory.",
+    "skill": "deepinit",
+    "detailedDescription": "Updates the project's root AGENTS.md and recursively ensures every meaningful directory has its own AGENTS.md file that explains what lives there and why — the same role a README plays for a directory, but for the agent's navigation of the codebase.\n\nProcess:\n1. Scan the project root for meaningful directories (source, config, tests, scripts, tools, skills, agents, rules, plugins, etc.).\n2. Write or update the root AGENTS.md to describe the project as a whole and list top-level directories.\n3. For each meaningful subdirectory, write an AGENTS.md that documents:\n   - What the directory/module does\n   - Key files and their purposes\n   - Patterns and conventions used there\n   - Dependencies and relationships\n   - Testing approach (if applicable)\n4. Parent AGENTS.md files summarize; child AGENTS.md files detail. An agent reading any AGENTS.md gets context for that directory without needing to read the code.\n\nEach directory AGENTS.md serves the same purpose as a README in that location: it explains what is there and why, so anyone (human or agent) entering the directory understands its role in the project.\n\nUse when the codebase has grown enough that navigating it requires documentation at every level, or when onboarding new agents to a brownfield codebase.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "rules": [
+      "context-strategy",
+      "file-operations"
+    ],
+    "relatedSkills": [
+      "deepinit",
+      "readme-updater"
+    ]
+  },
+  "copyedit-hub/changelog": {
+    "label": "changelog",
+    "description": "Turn git commits into user-facing release notes",
+    "reminder": "Generate changelog from git commits.",
+    "skill": "changelog-generator",
+    "detailedDescription": "Generates a user-facing changelog from git commit history. The changelog-generator skill:\n\n1. Analyzes commit history (conventional commits or free-form).\n2. Categorizes changes: features, fixes, breaking changes, improvements, etc.\n3. Transforms technical commit messages into clear, customer-friendly release notes.\n4. Groups by version or date range.\n\nOutput: a markdown changelog ready for release. Use before a release to produce the release notes, or periodically to document progress.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "relatedSkills": []
+  },
+  "copyedit-hub/comms": {
+    "label": "comms",
+    "description": "Draft emails, team messages, and meeting agendas for developers",
+    "reminder": "Draft professional communication.",
+    "skill": "professional-communication",
+    "detailedDescription": "Drafts messages a developer actually has to send, using the professional-communication skill:\n\n- **Email** — subject line, one-paragraph ask, context, deadline, sign-off. Written conclusion-first so the reader knows what is wanted before the second sentence.\n- **Team chat** — short, specific, one topic per message; no \"quick question\" preamble.\n- **Meeting agendas** — decision to be made, items, time boxes, who decides.\n- **Audience adaptation** — the same content for an engineer (mechanism, trade-offs) and for a non-technical stakeholder (impact, cost, timeline), without condescending to either.\n\nIt writes in plain language and keeps the reader's need to act in view. It does not invent commitments, dates, or approvals you did not state; a missing detail is marked rather than guessed.\n\nUse when you owe someone a message and want it clear on the first read.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "rules": [
+      "writing-style"
+    ],
+    "relatedSkills": [
+      "crafting-effective-readmes",
+      "humanizer"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub comms email the team about a delayed release",
+        "approach": "Subject names the delay and the new date; first line states the new date and the reason in one sentence; then impact, what is unaffected, and the one action needed."
+      }
+    ]
+  },
+  "copyedit-hub/copywrite": {
+    "label": "copywrite",
+    "description": "Audit marketing copy — headlines, CTAs, tone, unsourced stats",
+    "reminder": "Copy and text slop audit.",
+    "skill": "antislop-copywriting",
+    "detailedDescription": "Audits and rewrites copy against the antislop copywriting rules: headlines, calls to action, tone, and markdown hygiene.\n\nChecks:\n- **Headlines and CTAs** — vague promises (\"Get Started\", \"Learn More\", \"Unlock potential\") replaced with what the product actually does.\n- **Invented numbers** — any statistic without a real source, the most common and most damaging slop.\n- **Testimonials** — fabricated names, roles, or avatars.\n- **Tone** — buzzword density (\"seamless\", \"cutting-edge\", \"next-generation\"), adverb padding, business jargon (\"circle back\", \"deep dive\").\n- **Em dashes** — banned in authored text; replaced with a comma, colon, or period.\n- **Markdown hygiene** — stray headings, inconsistent list markers, broken emphasis.\n\nFor prose that already exists and only needs its AI tells removed, use `humanize`. This subcommand also judges whether the copy should exist at all: an unsourced stat section is deleted, not reworded.\n\nRelated: `/verify-hub antislop-audit` runs the full 40-rule UI and code sweep.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "rules": [
+      "antislop",
+      "writing-style"
+    ],
+    "relatedSkills": [
+      "humanizer",
+      "antislop-audit"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub copywrite src/pages/landing.tsx",
+        "approach": "Finds a three-column fake-stat block with no source, a 'Trusted by' logo bar with no logos, and five 'Learn More' CTAs. Deletes the stats, drops the bar, rewrites each CTA to the actual destination."
+      }
+    ],
+    "warnings": [
+      "Deleting fabricated content is the correct fix. Do not replace an invented number with a different invented number."
+    ]
+  },
+  "copyedit-hub/docs": {
+    "label": "docs",
+    "description": "Generate hierarchical AGENTS.md documentation across the codebase",
+    "reminder": "Generate hierarchical AGENTS.md documentation.",
+    "skill": "deepinit",
+    "phases": "4",
+    "detailedDescription": "Generates hierarchical AGENTS.md documentation across the codebase using the deepinit skill. Scans each meaningful directory and writes an AGENTS.md with:\n\n- What the directory/module does\n- Key files and their purposes\n- Patterns and conventions\n- Dependencies\n- Testing approach\n\nParent AGENTS.md files summarize; child files detail. An agent reading any AGENTS.md gets context for that directory.\n\nUse to create AI-navigable documentation. Especially valuable before large refactoring or for onboarding new agents to a brownfield codebase.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "relatedSkills": []
+  },
+  "copyedit-hub/humanize": {
+    "label": "humanize",
+    "description": "Strip AI tells from existing text so it reads human-written",
+    "reminder": "Remove AI writing signals from text.",
+    "skill": "humanizer",
+    "detailedDescription": "Rewrites text that reads machine-made so it reads human-written, using the humanizer skill. Built on Wikipedia's \"Signs of AI writing\" catalogue, it finds and removes:\n\n- Throat-clearing openers and meta-commentary (\"Here's the thing\", \"Let me walk you through\").\n- Binary contrasts and negative listings (\"Not X, but Y\", \"It isn't A. It's B.\").\n- Dramatic fragmentation and one-line punch paragraphs.\n- Inflated vocabulary (delve, tapestry, robust, seamless, pivotal) and clustered intensifiers.\n- Narrator-from-a-distance voice, false agency, and passive constructions that hide the actor.\n- Uniform sentence rhythm that survives every rule above.\n\nIt removes; it does not restructure your argument or invent specifics. If a claim needs a number the source does not supply, it flags the gap rather than filling it.\n\nUse on a draft that has already been generated, or on any prose that reads generic. For copy and UI text specifically, use `copywrite`.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "rules": [
+      "writing-style"
+    ],
+    "relatedSkills": [
+      "antislop-copywriting",
+      "writing-style"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub humanize the draft in docs/intro.md",
+        "approach": "Rewrites in place: cuts the opener and closer, unpacks the participle stack, replaces 'leverage' with 'use', varies sentence length, keeps every factual claim."
+      }
+    ],
+    "warnings": [
+      "Rewrites prose, not code or config. Review the diff on anything published."
+    ]
+  },
+  "copyedit-hub/naming": {
+    "label": "naming",
+    "description": "Apply A/HC/LC naming conventions to variables, functions, files",
+    "reminder": "Review or fix identifier naming.",
+    "skill": "naming-cheatsheet",
+    "detailedDescription": "Applies the A/HC/LC naming pattern (Action, High Context, Low Context) to identifiers, using the naming-cheatsheet skill. Language-agnostic and applied per-language idiom, not imposed across languages.\n\nThe pattern: `prefix? + action + highContext + lowContext`, e.g. `getUserMessages`, `hasUnreadNotifications`, `isPaymentEnabled`. It covers:\n\n- **Actions** — get/set, create/add, remove/delete, increment, update, refactor.\n- **Predicates** — is/has/should, stated so the name reads true when the value is true.\n- **Boolean traps** — names that read true for a false value.\n- **Abbreviations** — kept only when the team already uses them.\n- **Files and directories** — matched to the repo's existing convention, not renamed to the skill's preference.\n\nUse when naming new symbols, or when reviewing a diff for consistency. It reviews and proposes; it renames only on request, because a rename is a cross-file change with its own risk.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "relatedSkills": [
+      "code-reviewer",
+      "code-simplification"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub naming src/utils/helpers.ts",
+        "approach": "Renames getUserDataInfo to getUser, flags isEnabled = false as a boolean trap, proposes parseInvoice over invoiceParser with a reason per change."
+      }
+    ],
+    "warnings": [
+      "Renames are cross-file edits. Propose first, apply on request, and run tests after."
+    ]
+  },
+  "copyedit-hub/readme": {
+    "label": "readme",
+    "description": "Rewrite README to match the current codebase, keeping its tone",
+    "reminder": "Update README with current codebase state.",
+    "skill": "readme-updater",
+    "detailedDescription": "Updates the README to reflect the current codebase state via the readme-updater skill. Scans:\n\n- Agents, skills, tools, rules, commands, archetypes (each with agents/, rules/, skills/, tools/ subdirs), plugins.\n- Project structure and configuration.\n- Existing README content.\n\nWhen documenting archetypes, note that each contains four subdirectories (agents/, rules/, skills/, tools/) — all four must be provisioned per-project: agents/ and rules/ go in opencode.jsonc, skills/ and tools/ are copied/linked into .opencode/.\n\nPreserves the existing tone, links, and structure — it updates content, doesn't rewrite from scratch. Output is SEO-optimized and technically proficient.\n\nUse when the codebase has changed significantly and the README is stale. For a README with no existing structure to preserve, use `readme-craft` instead.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "relatedSkills": [
+      "crafting-effective-readmes"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub readme",
+        "approach": "Scans the repo, diffs the README against current state, updates stale sections in place while keeping tone and anchors."
+      }
+    ]
+  },
+  "copyedit-hub/readme-craft": {
+    "label": "readme-craft",
+    "description": "Write a README from scratch for a given audience and project type",
+    "reminder": "Author a README from scratch.",
+    "skill": "crafting-effective-readmes",
+    "detailedDescription": "Writes a README from nothing, using the crafting-effective-readmes skill. Where `readme` updates an existing file in place, this selects a structure for the audience and project type:\n\n- **Library / package** — install, quickstart, API surface, compatibility.\n- **Application / service** — what it does, how to run it, configuration, deployment.\n- **Tool / CLI** — usage, flags, examples, exit behaviour.\n- **Internal / monorepo package** — purpose, ownership, how it fits the other packages.\n\nIt matches heading order and depth to the audience (end user vs contributor vs maintainer) and avoids the generic badge-and-bullet template when the project does not warrant one.\n\nUse when there is no README, or the existing one is structural rubble that `readme` would only decorate.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "relatedSkills": [
+      "readme-updater",
+      "writing-style"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub readme-craft for a CLI tool aimed at developers",
+        "approach": "Picks the tool structure: one-line purpose, install, usage with real flags, examples, exit codes. No badge wall."
+      }
+    ]
+  },
+  "copyedit-hub/voice": {
+    "label": "voice",
+    "description": "Track characters, relationships, scenes, and themes across a story",
+    "reminder": "Writer memory for fiction projects.",
+    "skill": "writer-memory",
+    "detailedDescription": "Maintains an agentic memory system for long-form fiction, using the writer-memory skill. It records and recalls:\n\n- **Characters** — names, roles, physical details, voice, what they want.\n- **Relationships** — who knows whom, current state, what changed and when.\n- **Scenes** — what happened, where, in what order.\n- **Themes** — the through-lines a scene is serving.\n\nThe memory lives in a project-scoped store so a later chapter can query \"what does Mara know about the brother\" without re-reading the manuscript. It catches continuity errors: a character spelled two ways, a detail that contradicts an earlier scene, a relationship that regressed without a scene showing it.\n\nUse when a manuscript has outgrown what its author can hold in memory, or before drafting a chapter that depends on earlier events.",
+    "tools": [
+      "loadSkill",
+      "bash"
+    ],
+    "rules": [
+      "context-strategy"
+    ],
+    "relatedSkills": [
+      "writer"
+    ],
+    "examples": [
+      {
+        "input": "/copyedit-hub voice register chapter 3 and check continuity",
+        "approach": "Records the new scenes, then reports: one name spelled two ways, and a scene where a character references a letter that chapter 1 says was burned."
+      }
+    ],
+    "warnings": [
+      "Stores character and plot data in project state. Keep the store out of any publishable manuscript diff."
+    ]
+  },
+  "copyedit-hub/writer": {
+    "label": "writer",
+    "description": "Technical documentation writer — pass instructions to @writer",
+    "reminder": "Delegating to @writer.",
+    "agent": "@writer",
+    "detailedDescription": "Delegates directly to the @writer agent. The remainder of your prompt will be passed as specific instructions to the agent."
+  },
   "git-hub/archive": {
     "label": "archive",
     "description": "Move stale branches and artifacts to a timestamped archive",
@@ -226,18 +447,6 @@
     "inline": true,
     "detailedDescription": "Archives stale items to keep the working tree clean. Moves:\n\n- Stale git branches (merged or abandoned) to an archive ref.\n- Old build artifacts to a timestamped archive directory.\n- Unused config files to an archive folder.\n- Superseded documentation.\n\nArchive is non-destructive — items are moved, not deleted, and can be recovered. Use when the repo accumulates cruft that makes navigation harder.",
     "tools": [
-      "bash"
-    ],
-    "relatedSkills": []
-  },
-  "git-hub/changelog": {
-    "label": "changelog",
-    "description": "Generate user-facing changelog from git commits",
-    "reminder": "Generate changelog from git commits.",
-    "skill": "changelog-generator",
-    "detailedDescription": "Generates a user-facing changelog from git commit history. The changelog-generator skill:\n\n1. Analyzes commit history (conventional commits or free-form).\n2. Categorizes changes: features, fixes, breaking changes, improvements, etc.\n3. Transforms technical commit messages into clear, customer-friendly release notes.\n4. Groups by version or date range.\n\nOutput: a markdown changelog ready for release. Use before a release to produce the release notes, or periodically to document progress.",
-    "tools": [
-      "loadSkill",
       "bash"
     ],
     "relatedSkills": []
@@ -806,25 +1015,6 @@
       "hubs-doctor"
     ]
   },
-  "knowledge-hub/agents-md": {
-    "label": "agents-md",
-    "description": "Update root AGENTS.md and write one per directory explaining what is there",
-    "reminder": "Recursively writes AGENTS.md for the project root and every meaningful subdirectory.",
-    "skill": "deepinit",
-    "detailedDescription": "Updates the project's root AGENTS.md and recursively ensures every meaningful directory has its own AGENTS.md file that explains what lives there and why — the same role a README plays for a directory, but for the agent's navigation of the codebase.\n\nProcess:\n1. Scan the project root for meaningful directories (source, config, tests, scripts, tools, skills, agents, rules, plugins, etc.).\n2. Write or update the root AGENTS.md to describe the project as a whole and list top-level directories.\n3. For each meaningful subdirectory, write an AGENTS.md that documents:\n   - What the directory/module does\n   - Key files and their purposes\n   - Patterns and conventions used there\n   - Dependencies and relationships\n   - Testing approach (if applicable)\n4. Parent AGENTS.md files summarize; child AGENTS.md files detail. An agent reading any AGENTS.md gets context for that directory without needing to read the code.\n\nEach directory AGENTS.md serves the same purpose as a README in that location: it explains what is there and why, so anyone (human or agent) entering the directory understands its role in the project.\n\nUse when the codebase has grown enough that navigating it requires documentation at every level, or when onboarding new agents to a brownfield codebase.",
-    "tools": [
-      "loadSkill",
-      "bash"
-    ],
-    "rules": [
-      "context-strategy",
-      "file-operations"
-    ],
-    "relatedSkills": [
-      "deepinit",
-      "readme-updater"
-    ]
-  },
   "knowledge-hub/capture": {
     "label": "capture",
     "description": "Capture session knowledge, promote insights to project memory and docs",
@@ -951,19 +1141,6 @@
     ],
     "relatedSkills": []
   },
-  "knowledge-hub/docs": {
-    "label": "docs",
-    "description": "Generate hierarchical AGENTS.md documentation across the codebase",
-    "reminder": "Generate hierarchical AGENTS.md documentation.",
-    "skill": "deepinit",
-    "phases": "4",
-    "detailedDescription": "Generates hierarchical AGENTS.md documentation across the codebase using the deepinit skill. Scans each meaningful directory and writes an AGENTS.md with:\n\n- What the directory/module does\n- Key files and their purposes\n- Patterns and conventions\n- Dependencies\n- Testing approach\n\nParent AGENTS.md files summarize; child files detail. An agent reading any AGENTS.md gets context for that directory.\n\nUse to create AI-navigable documentation. Especially valuable before large refactoring or for onboarding new agents to a brownfield codebase.",
-    "tools": [
-      "loadSkill",
-      "bash"
-    ],
-    "relatedSkills": []
-  },
   "knowledge-hub/expand": {
     "label": "expand",
     "description": "Retrieve a compressed or archived tool result on demand",
@@ -1039,20 +1216,6 @@
       "context-strategy"
     ],
     "relatedSkills": []
-  },
-  "knowledge-hub/readme": {
-    "label": "readme",
-    "description": "Rewrite README to match the current codebase, keeping its tone",
-    "reminder": "Update README with current codebase state.",
-    "skill": "readme-updater",
-    "detailedDescription": "Updates the README to reflect the current codebase state via the readme-updater skill. Scans:\n\n- Agents, skills, tools, rules, commands, archetypes (each with agents/, rules/, skills/, tools/ subdirs), plugins.\n- Project structure and configuration.\n- Existing README content.\n\nWhen documenting archetypes, note that each contains four subdirectories (agents/, rules/, skills/, tools/) — all four must be provisioned per-project: agents/ and rules/ go in opencode.jsonc, skills/ and tools/ are copied/linked into .opencode/.\n\nPreserves the existing tone, links, and structure — it updates content, doesn't rewrite from scratch. Output is SEO-optimized and technically proficient.\n\nUse when the codebase has changed significantly and the README is stale. Not for creating a README from scratch (use /hub-setup create command or writing skills for that).",
-    "tools": [
-      "loadSkill",
-      "bash"
-    ],
-    "relatedSkills": [
-      "crafting-effective-readmes"
-    ]
   },
   "knowledge-hub/recall": {
     "label": "recall",
@@ -1146,13 +1309,6 @@
     "relatedSkills": [
       "vectorize-context"
     ]
-  },
-  "knowledge-hub/writer": {
-    "label": "writer",
-    "description": "Technical documentation writer — pass instructions directly to @writer",
-    "reminder": "Delegating to @writer.",
-    "agent": "@writer",
-    "detailedDescription": "Delegates directly to the @writer agent. The remainder of your prompt will be passed as specific instructions to the agent."
   },
   "knowledge-hub/yt-transcript": {
     "label": "yt-transcript",
