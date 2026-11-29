@@ -185,7 +185,7 @@ export function MyHubDialog({ options, onClose }: {
 ```jsonc
 // In opencode.jsonc:
 {
-  "plugin": [
+  "plugins": [
     // Local TypeScript file (recommended for project-specific plugins)
     "./plugins/my-plugin.ts",
     

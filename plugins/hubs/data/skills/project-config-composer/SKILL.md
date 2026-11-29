@@ -95,7 +95,7 @@ The main project config file. It:
 - Selects relevant global skills via filter tags
 - Optionally overrides the default agent for this project
 
-> **⚠️ CRITICAL: Only valid schema keys allowed.** The OpenCode config schema (`https://opencode.ai/config.json`) sets `additionalProperties: false`. Generated files MUST contain ONLY the following valid top-level keys: `$schema`, `shell`, `logLevel`, `server`, `command`, `skills`, `references`, `watcher`, `snapshot`, `plugin`, `share`, `autoupdate`, `disabled_providers`, `enabled_providers`, `model`, `small_model`, `default_agent`, `username`, `agent`, `provider`, `mcp`, `formatter`, `lsp`, `instructions`, `permission`, `tools`, `attachment`, `enterprise`, `tool_output`, `compaction`, `experimental`. Keys like `extends`, `agents` (plural), `project`, `rules`, `state`, `context`, `cache` are NOT valid and will cause validation errors.
+> **⚠️ CRITICAL: Only valid schema keys allowed.** The OpenCode config schema (`https://opencode.ai/config.json`) sets `additionalProperties: false`. Generated files MUST contain ONLY the following valid top-level keys: `$schema`, `shell`, `username`, `timezone`, `model`, `default_agent`, `agents`, `commands`, `skills`, `references`, `watcher`, `snapshots`, `plugins`, `policies`, `share`, `update`, `providers`, `mcp`, `formatter`, `lsp`, `instructions`, `permissions`, `media`, `enterprise`, `tool_output`, `compaction`, `warming`, `websearch`, `worktree`, `automations`, `experimental`. V1 singulars (`agent`, `provider`, `plugin`, `permission`, `command`) and keys like `extends`, `project`, `rules`, `state`, `context`, `cache`, `tools` are NOT valid and will cause validation errors.
 
 ```jsonc
 {
@@ -105,10 +105,8 @@ The main project config file. It:
     "./rules/project-conventions.md",
     "./rules/project-testing.md"
   ],
-  "permission": {
-    "edit": "allow",
-    "bash": "allow"
-  }
+  // No "permissions" key: every agent starts from an allow-all base policy
+  // with ask-guards on .env reads. Add rules only to restrict (deny/ask).
 }
 ```
 

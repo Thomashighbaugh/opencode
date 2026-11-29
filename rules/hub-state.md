@@ -5,8 +5,8 @@ description: Hub state conventions: which menus track state, where it lives, and
 
 # Hub State Conventions
 
-OpenCode Hubs has 14 menus — 13 named `<topic>-hub` plus `/hub-setup`, which keeps the same 12 subcommands and the same `stateDir` that `/scaffold-hub` used. Five track state (`/hub-setup`, `/think-hub` +
-`/think-hub`, `/orchestrate-hub` + `/orchestrate-hub`, `/knowledge-hub`); the rest are stateless. All state lives in `.opencode/state/` and is gitignored. Durable context lives in `.opencode/context/` and is committed. See `rules/context-strategy.md` for the full context model.
+OpenCode Hubs has 9 menus — 8 named `<topic>-hub` plus `/hub-setup`. Four track state (`/hub-setup`,
+`/think-hub`, `/orchestrate-hub`, `/knowledge-hub`); the rest are stateless. All state lives in `.opencode/state/` and is gitignored. Durable context lives in `.opencode/context/` and is committed. See `rules/context-strategy.md` for the full context model.
 
 ## State vs Context Separation
 

@@ -17,41 +17,58 @@ const VALID_KEYS = new Set([
   "skills",
   "references",
   "watcher",
-  "snapshot",
-  "plugin",
+  "snapshots",
+  "plugins",
   "share",
-  "autoupdate",
-  "disabled_providers",
-  "enabled_providers",
+  "update",
   "model",
   "small_model",
   "default_agent",
   "username",
-  "agent",
-  "provider",
+  "timezone",
+  "agents",
+  "commands",
+  "providers",
+  "policies",
   "mcp",
   "formatter",
   "lsp",
   "instructions",
-  "permission",
-  "attachment",
+  "permissions",
+  "media",
   "enterprise",
   "tool_output",
   "compaction",
+  "warming",
+  "websearch",
+  "worktree",
+  "automations",
   "experimental"
 ])
 
-// Keys that are deprecated
+// Keys that are deprecated — V1 names superseded by the V2 schema
 const DEPRECATED_KEYS = new Set([
   "reference", // → references
   "autoshare", // → share
-  "mode", // → agent
+  "autoupdate", // → update
+  "mode", // → agents
   "layout", // deprecated, always stretch
-  "maxSteps" // → steps (inside AgentConfig)
+  "maxSteps", // → steps (inside AgentConfig)
+  "agent", // → agents
+  "command", // → commands
+  "provider", // → providers
+  "plugin", // → plugins
+  "permission", // → permissions (ordered rule array)
+  "snapshot", // → snapshots
+  "attachment", // → media
+  "logLevel", // dropped in V2
+  "server", // dropped in V2
+  "disabled_providers", // dropped in V2
+  "enabled_providers" // dropped in V2
 ])
 
 // Keys that are NOT valid at top level
-const INVALID_KEYS = new Set(["agents", "commands", "rules", "agentPaths", "project"])
+const INVALID_KEYS = new Set(["rules", "agentPaths", "project", "tools", "extends"])
 
 describe("opencode.jsonc schema compliance", () => {
   const configRoot = loadConfig(CONFIG_DIR)
@@ -132,15 +149,69 @@ describe("opencode.jsonc schema compliance", () => {
     })
   })
 
-  describe("permission structure", () => {
-    it("has a permission section", () => {
-      expect(config.permission).toBeDefined()
-      expect(typeof config.permission).toBe("object")
+  describe("permissions structure", () => {
+    // V2 prepends an allow-all base policy plus .env ask-guards to every agent,
+    // so a config-level `permissions` key is optional and only used to restrict.
+    it("uses the V2 permissions array when present", () => {
+      if (config.permissions === undefined) return
+      expect(Array.isArray(config.permissions)).toBe(true)
+      for (const rule of config.permissions as Array<Record<string, unknown>>) {
+        expect(typeof rule.action).toBe("string")
+        expect(typeof rule.resource).toBe("string")
+        expect(["allow", "ask", "deny"]).toContain(rule.effect)
+      }
     })
 
-    it("has bash permission set", () => {
-      const perm = config.permission as Record<string, unknown>
-      expect(perm.bash).toBeDefined()
+    it("does not use the V1 permission object", () => {
+      expect(config.permission).toBeUndefined()
+    })
+  })
+
+  describe("mcp structure (V2)", () => {
+    const mcp = config.mcp as Record<string, unknown> | undefined
+
+    it("nests servers under mcp.servers", () => {
+      expect(mcp).toBeDefined()
+      expect(mcp!.servers).toBeDefined()
+      expect(typeof mcp!.servers).toBe("object")
+    })
+
+    it("has no flat server names at the mcp root", () => {
+      const stray = Object.keys(mcp!).filter((k) => k !== "servers" && k !== "timeout")
+      expect(stray, `servers must live under mcp.servers, not mcp.${stray.join(", mcp.")}`).toEqual([])
+    })
+
+    it("uses disabled, never the V1 enabled key", () => {
+      for (const [name, server] of Object.entries(mcp!.servers as Record<string, Record<string, unknown>>)) {
+        expect(`enabled` in server, `${name} uses V1 "enabled"; omit it or use "disabled"`).toBe(false)
+      }
+    })
+  })
+
+  describe("providers structure (V2)", () => {
+    const providers = config.providers as Record<string, Record<string, unknown>> | undefined
+
+    it("uses package and settings, not npm and options", () => {
+      for (const [id, provider] of Object.entries(providers ?? {})) {
+        expect(provider.npm, `${id} uses V1 "npm"`).toBeUndefined()
+        expect(provider.options, `${id} uses V1 "options"`).toBeUndefined()
+        expect(typeof provider.package).toBe("string")
+        expect(typeof provider.settings).toBe("object")
+      }
+    })
+
+    it("declares modelID on every model", () => {
+      for (const [id, provider] of Object.entries(providers ?? {})) {
+        const models = (provider.models ?? {}) as Record<string, Record<string, unknown>>
+        for (const [alias, model] of Object.entries(models)) {
+          expect(model.modelID, `${id}/${alias} is missing modelID`).toBeDefined()
+        }
+      }
+    })
+
+    it("keeps literal secrets out of the config", () => {
+      const text = fs.readFileSync(configPath, "utf-8")
+      expect(text).not.toMatch(/ntl_live_|sk-[A-Za-z0-9]{20,}|AIzaSy/)
     })
   })
 })

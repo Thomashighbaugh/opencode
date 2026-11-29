@@ -41,7 +41,7 @@ Users simply add the plugin name to their config:
 
 ```jsonc
 {
-  "plugin": [
+  "plugins": [
     "my-plugin@1.0.0", // Pinned version - won't auto-update
     "another-plugin", // No version = "latest" - updates on launch
   ],
@@ -120,7 +120,7 @@ This means the README SHOULD NOT include `npm install` instructions - just tell 
    ```json
    {
      "$schema": "https://opencode.ai/config.json",
-     "plugin": ["<PACKAGE_NAME>"]
+     "plugins": ["<PACKAGE_NAME>"]
    }
    ```
 
@@ -133,7 +133,7 @@ This means the README SHOULD NOT include `npm install` instructions - just tell 
 
    ```json
    {
-     "plugin": ["<PACKAGE_NAME>"]
+     "plugins": ["<PACKAGE_NAME>"]
    }
    ```
 

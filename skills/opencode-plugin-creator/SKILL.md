@@ -63,7 +63,7 @@ The working reference for all of these is `plugins/hooks/index.ts` — it maps e
 |------|----------|-------------|----------|
 | **Local plugin** | `plugins/<name>/index.ts` | none — auto-discovered | Internal hooks, project behavior |
 | **Tool plugin** | `plugins/<name>/index.ts` | none — auto-discovered | One tool per plugin |
-| **NPM plugin** | `node_modules/` | `"plugin": ["@scope/package@version"]` | Reusable, published behavior |
+| **NPM plugin** | `node_modules/` | `"plugins": ["@scope/package@version"]` | Reusable, published behavior |
 | **TUI plugin** | `plugins/<name>/tui.tsx` | none — auto-discovered | Visual dialogs and menus |
 
 Discovery details: OpenCode 2 scans `<config>/plugin` and `<config>/plugins` (and the project equivalents) for directories. A directory contributes a server entrypoint at `index` and a TUI entrypoint at `tui`. A single file (`plugins/foo.ts`) also works as a server entrypoint.
@@ -132,7 +132,7 @@ Local plugins under `plugins/` need no config entry. NPM packages do:
 
 ```jsonc
 {
-  "plugin": [
+  "plugins": [
     "@scope/package@version"
   ]
 }

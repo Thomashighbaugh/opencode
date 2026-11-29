@@ -173,7 +173,7 @@ function writeState<T>(filePath: string, data: T): void {
 
 ```jsonc
 {
-  "plugin": [
+  "plugins": [
     "./plugins/my-plugin.ts",                // Local TypeScript plugin
     "@npm-user/opencode-my-plugin@1.0.0",    // NPM plugin
   ]

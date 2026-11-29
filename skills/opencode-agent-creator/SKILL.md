@@ -81,25 +81,17 @@ Add to `opencode.jsonc`:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "agent": {
+  "agents": {
     "agent-name": {
       "description": "Brief description",
       "mode": "primary",
-      "prompt": "{file:./prompts/agent.txt}",
-      "temperature": 0.3,
-      "maxSteps": 10,
-      "tools": {
-        "write": true,
-        "edit": true,
-        "bash": true
-      },
-      "permission": {
-        "edit": "allow",
-        "bash": {
-          "*": "ask",
-          "git status": "allow"
-        }
-      }
+      "system": "{file:./prompts/agent.txt}",
+      "steps": 10,
+      // Base policy already allows everything; only list rules that restrict.
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "git status", "effect": "allow" }
+      ]
     }
   }
 }
@@ -117,54 +109,61 @@ Add to `opencode.jsonc`:
   - `all`: Can be used as both
 
 ### Optional
-- **`prompt`**: Custom system prompt (inline or `{file:path}`)
+- **`system`**: Custom system prompt (inline or `{file:path}`). V1 called this `prompt`.
 - **`model`**: Override default model (format: `provider/model-id`)
-- **`temperature`**: Control randomness (0.0-1.0)
-  - `0.0-0.2`: Focused/deterministic (code analysis)
-  - `0.3-0.5`: Balanced (general development)
-  - `0.6-1.0`: Creative (brainstorming)
-- **`maxSteps`**: Maximum agentic iterations before text-only response
-- **`disable`**: Set `true` to disable agent
-- **`hidden`**: Hide subagent from @mention autocomplete (subagents only)
+- **`steps`**: Maximum agentic iterations before a text-only response. V1 called this `maxSteps`.
+- **`disabled`**: Set `true` to disable the agent. V1 called this `disable`.
+- **`hidden`**: Hide a subagent from @mention autocomplete (subagents only). Hidden agents stay dispatchable by name.
+- **`color`**: Hex color (`#rrggbb`) for the agent's label
+- **`request`**: Provider passthrough — `headers` and `body`
+- **`permissions`**: Ordered rule array (see below)
 
-### Tools
-Control which tools are available:
-
-```yaml
-tools:
-  write: true
-  edit: false
-  bash: false
-  mymcp_*: false  # Wildcard to disable MCP server tools
-```
+There is no `temperature` and no `tools` key in V2. Capability is controlled with
+`permissions` rules, not a tool allowlist.
 
 ### Permissions
-Control what actions require approval:
+
+An ordered array of `{action, resource, effect}`. **Last match wins**, and every agent
+already starts from this base policy:
 
 ```yaml
-permission:
-  edit: ask          # ask, allow, or deny
-  bash:
-    "*": ask         # Default for all commands
-    "git status": allow
-    "git log*": allow
-    "git push": ask
-  webfetch: deny
-  task:              # Which subagents can be invoked
-    "*": deny
-    "code-*": allow  # Allow code-prefixed subagents
-    "reviewer": ask
+# implicit, prepended to every agent
+- { action: "*", resource: "*", effect: allow }
+- { action: read, resource: "*.env", effect: ask }
+- { action: read, resource: "*.env.*", effect: ask }
+- { action: read, resource: "*.env.example", effect: allow }
 ```
 
-Values: `"allow"` (no approval), `"ask"` (prompt user), `"deny"` (disable)
+So only list rules that **restrict**. An allow-all rule is a no-op, so omit it.
+
+```yaml
+permissions:
+  - { action: edit, resource: "*", effect: ask }
+  - { action: shell, resource: "*", effect: ask }
+  - { action: shell, resource: git status, effect: allow }
+  - { action: shell, resource: "git log*", effect: allow }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: subagent, resource: "code-*", effect: allow }
+```
+
+Effects: `allow` (no approval), `ask` (prompt user), `deny` (block).
+
+V1 action names changed: `bash` to `shell`, `task` to `subagent`, `write`/`patch` to `edit`.
+Common actions: `read`, `edit`, `glob`, `grep`, `shell`, `subagent`, `skill`,
+`webfetch`, `websearch`, `question`, `execute`, and `<server>_<tool>` for MCP tools.
 
 ### Provider-Specific Options
-Any additional options pass through to the provider:
+
+Provider passthrough goes under `request.body`, not at the top level:
 
 ```yaml
-reasoningEffort: high      # OpenAI reasoning models
-textVerbosity: low         # OpenAI reasoning models
+request:
+  body:
+    reasoningEffort: high    # OpenAI reasoning models
+    textVerbosity: low
 ```
+
 
 ## Examples
 
@@ -174,8 +173,8 @@ textVerbosity: low         # OpenAI reasoning models
 ---
 description: Writes and maintains project documentation
 mode: subagent
-tools:
-  bash: false
+permissions:
+  - { action: shell, resource: "*", effect: deny }
 ---
 
 You are a technical writer. Create clear, comprehensive documentation.
@@ -193,12 +192,9 @@ Focus on:
 ---
 description: Performs security audits and identifies vulnerabilities
 mode: subagent
-tools:
-  write: false
-  edit: false
-permission:
-  bash:
-    "*": deny
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: deny }
 ---
 
 You are a security expert. Focus on identifying potential security issues.
@@ -217,15 +213,11 @@ Look for:
 ---
 description: Reviews code for best practices and potential issues
 mode: subagent
-temperature: 0.1
-tools:
-  write: false
-  edit: false
-permission:
-  bash:
-    "*": ask
-    "git diff": allow
-    "git log*": allow
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: ask }
+  - { action: shell, resource: git diff, effect: allow }
+  - { action: shell, resource: "git log*", effect: allow }
 ---
 
 You are a code reviewer. Focus on security, performance, and maintainability.
@@ -245,13 +237,8 @@ Provide constructive feedback without making direct changes.
 ---
 description: Focused debugging with investigation tools
 mode: primary
-temperature: 0.2
-tools:
-  write: false
-permission:
-  bash:
-    "*": allow
-  edit: ask
+permissions:
+  - { action: edit, resource: "*", effect: ask }
 ---
 
 You are a debugging specialist. Systematically investigate issues.
@@ -270,10 +257,11 @@ Approach:
 ---
 description: High-effort reasoning for complex problems
 mode: subagent
-temperature: 0.1
-reasoningEffort: high
-textVerbosity: low
-maxSteps: 20
+steps: 20
+request:
+  body:
+    reasoningEffort: high
+    textVerbosity: low
 ---
 
 You solve complex problems with deep reasoning.
@@ -290,10 +278,9 @@ For each problem:
 
 1. **Clear descriptions**: Help users and agents understand when to invoke
 2. **Appropriate mode**: Choose `primary` for main work, `subagent` for specialized tasks
-3. **Tool restrictions**: Only enable tools the agent needs
-4. **Permission granularity**: Use `ask` for risky operations, `allow` for safe ones
-5. **Temperature tuning**: Lower for analytical tasks, higher for creative ones
-6. **Prompt clarity**: Be specific about agent's role and constraints
+3. **Restrict, don't allowlist**: the base policy allows everything, so write only `deny`/`ask` rules
+4. **Permission granularity**: Use `ask` for risky operations, and re-`allow` the specific safe commands
+5. **Prompt clarity**: Be specific about agent's role and constraints
 7. **File location**:
    - Global: General-purpose agents across projects
    - Project: Project-specific workflows and conventions

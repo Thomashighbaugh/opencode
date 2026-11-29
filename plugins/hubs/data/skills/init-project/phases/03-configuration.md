@@ -55,20 +55,26 @@ generate_opencode_jsonc() {
   "default_agent": "hubs",
   "formatter": true,
   "lsp": true,
-  "provider": {
+  "providers": {
     "ollama": {
       "name": "Ollama",
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
         "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "qwen3-coder": {
+          "modelID": "qwen3-coder",
+          "name": "Qwen3 Coder",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 131072, "output": 16384 }
+        }
       }
     }
   },
-  "permission": {
-    "edit": { ".opencode/**": "allow" }
-  },
+  // No "permissions" key: base policy already allows all, with .env ask-guards.
   "mcp": {},
-  "plugin": ["./plugins/hubs-plugin.ts"],
+  "plugins": ["./plugins/hubs-plugin.ts"],
   "instructions": ["AGENTS.md"],
   "skills": { "paths": ["./.opencode/skills"] }
 }

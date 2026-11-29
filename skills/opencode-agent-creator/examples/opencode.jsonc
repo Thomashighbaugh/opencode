@@ -1,131 +1,104 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  
-  // Example agent configurations
-  "agent": {
-    
-    // Primary agent example
+
+  // Example agent configurations (V2 schema).
+  // Valid per-agent keys: model, request, system, description, mode, hidden,
+  // color, steps, disabled, permissions. There is no "tools" or "temperature"
+  // key in V2 — restrict capability with permissions rules instead.
+  "agents": {
+    // Primary agent example. The base policy already allows every action,
+    // so an unrestricted agent needs no permissions block at all.
     "build": {
       "mode": "primary",
-      "description": "Full development agent with all tools enabled",
-      "temperature": 0.3,
-      "tools": {
-        "write": true,
-        "edit": true,
-        "bash": true
-      }
+      "description": "Full development agent with all tools enabled"
     },
-    
-    // Primary agent with restrictions
+
+    // Primary agent with restrictions. Last match wins, so deny broadly
+    // first and re-allow the specific commands you want.
     "plan": {
       "mode": "primary",
       "description": "Planning and analysis without making changes",
-      "temperature": 0.2,
-      "tools": {
-        "write": false,
-        "edit": false
-      },
-      "permission": {
-        "bash": {
-          "*": "ask",
-          "git status": "allow",
-          "git log*": "allow"
-        }
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "git status", "effect": "allow" },
+        { "action": "shell", "resource": "git log*", "effect": "allow" }
+      ]
     },
-    
-    // Subagent example
+
+    // Subagent example. The system prompt is loaded with {file:...}.
     "code-reviewer": {
       "mode": "subagent",
       "description": "Reviews code for best practices and potential issues",
-      "temperature": 0.1,
-      "prompt": "{file:./prompts/code-review.txt}",
-      "tools": {
-        "write": false,
-        "edit": false
-      },
-      "permission": {
-        "bash": {
-          "*": "ask",
-          "git diff": "allow",
-          "git log*": "allow",
-          "grep *": "allow"
-        }
-      }
+      "system": "{file:./prompts/code-review.txt}",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "git diff", "effect": "allow" },
+        { "action": "shell", "resource": "git log*", "effect": "allow" }
+      ]
     },
-    
-    // Subagent with task permissions
+
+    // Subagent that dispatches other agents: the action is "subagent"
+    // (V1 called it "task") and the resource is the target agent id.
     "orchestrator": {
       "mode": "subagent",
       "description": "Coordinates multiple specialized agents",
-      "maxSteps": 20,
-      "permission": {
-        "task": {
-          "*": "deny",
-          "code-reviewer": "allow",
-          "docs-writer": "allow",
-          "security-auditor": "ask"
-        }
-      }
+      "steps": 20,
+      "permissions": [
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "code-reviewer", "effect": "allow" },
+        { "action": "subagent", "resource": "docs-writer", "effect": "allow" },
+        { "action": "subagent", "resource": "security-auditor", "effect": "ask" }
+      ]
     },
-    
-    // Hidden internal subagent
+
+    // Hidden internal subagent — unlisted in the @ menu, still dispatchable by name.
     "internal-helper": {
       "mode": "subagent",
       "description": "Internal utility agent, not user-facing",
       "hidden": true,
-      "tools": {
-        "write": false,
-        "edit": false,
-        "bash": false
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
     },
-    
-    // Reasoning model example (OpenAI)
+
+    // Provider-specific request options go under "request", not at the top level.
     "deep-thinker": {
       "mode": "subagent",
       "description": "Uses high reasoning effort for complex problems",
-      "temperature": 0.1,
-      "maxSteps": 30,
-      // Provider-specific options passed through
-      "reasoningEffort": "high",
-      "textVerbosity": "low"
+      "steps": 30,
+      "request": {
+        "body": { "reasoningEffort": "high", "textVerbosity": "low" }
+      }
     },
-    
-    // Specialized documentation agent
+
+    // Specialized documentation agent.
     "docs": {
       "mode": "subagent",
       "description": "Writes and maintains project documentation",
-      "temperature": 0.4,
-      "tools": {
-        "bash": false
-      }
+      "permissions": [{ "action": "shell", "resource": "*", "effect": "deny" }]
     },
-    
-    // Security-focused agent
+
+    // Security-focused agent, read-only.
     "security": {
       "mode": "subagent",
       "description": "Performs security audits and identifies vulnerabilities",
-      "temperature": 0.1,
-      "tools": {
-        "write": false,
-        "edit": false
-      },
-      "permission": {
-        "bash": {
-          "*": "deny"
-        }
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
     },
-    
-    // Disabled agent example
+
+    // Disabled agent example — V1 called this key "disable".
     "experimental": {
       "mode": "subagent",
       "description": "Experimental agent (currently disabled)",
-      "disable": true
+      "disabled": true
     }
   },
-  
+
   // Set default agent for new sessions
   "default_agent": "build"
 }

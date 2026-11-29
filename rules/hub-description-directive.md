@@ -59,7 +59,7 @@ This is a **convention, not a hard rule**. The bar for `description` is: if a us
 ## Scope
 
 Applies to:
-- `tools/hubs/<hub>/<subcommand>.ts` `description` field (menu display — SHORT) and `detailedDescription` field (route payload — detailed)
-- `tools/hub-<name>.ts` thin manifests (re-export the identity slice containing `description`)
+- `plugins/hubs/data/hubs/<hub>/<subcommand>.ts` `description` field (menu display — SHORT) and `detailedDescription` field (route payload — detailed)
+- `plugins/hubs/data/hub-<name>.ts` thin manifests (re-export the identity slice containing `description`)
 - SKILL.md subcommand section headers and descriptions (same two-tier pattern)
 - AGENTS.md hub command reference tables (summary only)

@@ -73,19 +73,17 @@ Always read the current state before proposing changes:
   "share": "manual | auto | disabled",
   "autoupdate": true | false | "notify",
   "snapshot": true,
-  "provider": {
+  "providers": {
     "provider-name": {
       "name": "Display Name",
-      "npm": "@ai-sdk/openai-compatible",
-      "options": { "baseURL": "..." },
-      "models": { "model-id": { "name": "...", "limit": { "context": N, "output": N } } }
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "...", "apiKey": "{env:API_KEY}" },
+      "models": { "model-id": { "modelID": "model-id", "name": "...", "capabilities": { "tools": true, "input": ["text"], "output": ["text"] }, "limit": { "context": N, "output": N } } }
     }
   },
-  "disabled_providers": ["openai"],
-  "enabled_providers": ["anthropic"],
-  "permission": { "edit": { "pattern": "allow" } },
+  "permissions": [ { "action": "edit", "resource": "*", "effect": "allow" } ],
   "mcp": { "server-name": { "type": "remote|local", "url": "...", "enabled": true } },
-  "plugin": [ "./plugins/*.ts", "@npm/package" ],
+  "plugins": [ "./plugins/*.ts", "@npm/package" ],
   "instructions": [ "AGENTS.md", "./rules/*" ],
   "skills": { "paths": ["./.opencode/skills"] },
   "command": { "my-cmd": { "template": "...", "description": "..." } },
@@ -190,7 +188,7 @@ Add a new model:
 
 Register a plugin:
 ```jsonc
-"plugin": [
+"plugins": [
   // ...existing plugins...
   "./plugins/my-new-plugin.ts",
 ]
@@ -227,23 +225,33 @@ The main config is JSONC (JSON with Comments). Key sections:
 |---------|----------------|-------|
 | `model` | Provider/model ID string | Default model for new sessions |
 | `default_agent` | Agent name | Default agent for new sessions |
-| `provider` | Provider objects with `name`, `npm`, `models` | Each provider must have at least one model |
-| `provider[].options.baseURL` | URL string | API endpoint for compatible providers |
-| `provider[].models[].limit` | `{context, output}` | Context/output token limits |
-| `permission.edit` | Glob patterns with "allow"/"ask"/"deny" | File permission rules |
+| `providers` | Provider objects with `name`, `package`, `models` | Each provider must have at least one model |
+| `providers[].settings.baseURL` | URL string | API endpoint for compatible providers |
+| `providers[].settings.apiKey` | `{env:VAR}` or `{file:/abs/path}` | Never a literal secret |
+| `providers[].models[].modelID` | Model name as the server reports it | Key is the local alias; `modelID` is what is sent |
+| `providers[].models[].capabilities` | `{tools, input[], output[]}` | Tool support and modalities |
+| `providers[].models[].limit` | `{context, output}` | Context/output token limits |
+| `permissions` | Ordered array of `{action, resource, effect}` | Last match wins; usually omit — see below |
 | `mcp` | Server objects with `type`, `url`/`command`, `enabled` | MCP server configurations |
-| `plugin` | Array of path strings or npm package references | Plugin registrations |
+| `plugins` | Array of path strings or npm package references | Plugin registrations |
 | `instructions` | Array of path globs | Agent instruction files |
 
 **Adding a new OpenAI-compatible provider:**
-1. Add provider entry under `"provider"`
-2. Add model entries under `provider.models`
-3. Optionally set as `"model"` default
+1. Add a provider entry under `"providers"` with `package: "@opencode/ai/providers/openai-compatible"`
+2. Put the endpoint in `settings.baseURL`, and the key in `settings.apiKey` as `{env:VAR}` or `{file:/abs/path}`
+3. Add model entries under `providers.<id>.models`, each with `modelID`, `capabilities`, and `limit`
+4. Optionally set as the `"model"` default
 
 **Adding a new plugin:**
 1. Create the plugin file in `plugins/`
-2. Add path reference to `"plugin"` array
+2. Add path reference to the `"plugins"` array
 3. Restart session to load
+
+**On `permissions`:** every agent already starts with an allow-all base policy
+(`{action:"*", resource:"*", effect:"allow"}`) plus ask-guards on `.env` reads. Add a
+`permissions` entry only to *restrict* something (a `deny`/`ask` rule) or to re-allow a
+path the base policy asks about. An allow-all rule in config is a no-op — omit it.
+V1 action names changed: `bash`→`shell`, `task`→`subagent`, `write`/`patch`→`edit`.
 
 ### Agent Surface
 
@@ -418,7 +426,7 @@ OpenCode supports JSONC (JSON with comments). Comment out unused configs instead
 
 ```jsonc
 {
-  "plugin": [
+  "plugins": [
     "opencode-openai-codex-auth@latest",
     //"@tarquinen/opencode-dcp@latest",     // disabled for now
     //"@howaboua/pickle-thinker@0.4.0",     // only for GLM-4.6
@@ -460,10 +468,10 @@ Common JSONC mistakes:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "permission": {
-    "edit": "ask",
-    "bash": "ask"
-  }
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ]
 }
 ```
 
@@ -472,14 +480,10 @@ Common JSONC mistakes:
 {
   "$schema": "https://opencode.ai/config.json",
   "autoupdate": true,
-  "permission": {
-    "edit": "allow",
-    "bash": {
-      "*": "allow",
-      "rm -rf *": "deny",
-      "sudo *": "ask"
-    }
-  },
+  "permissions": [
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" }
+  ],
   "instructions": ["CONTRIBUTING.md"]
 }
 ```

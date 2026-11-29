@@ -328,12 +328,9 @@ cat > "$GLOBAL_DIR/opencode.jsonc" << 'EOF'
   "default_agent": "hubs",
   "formatter": true,
   "lsp": true,
-  "provider": {},
-  "permission": {
-    "edit": { ".opencode/**": "allow" }
-  },
+  "providers": {},
   "mcp": {},
-  "plugin": ["./plugins/hubs-plugin.ts"],
+  "plugins": ["./plugins/hubs-plugin.ts"],
   "instructions": ["AGENTS.md"],
   "skills": {
     "paths": ["./.opencode/skills", "./skills"]

@@ -205,10 +205,10 @@ The message tells users to update their config, since OpenCode manages installat
 
 ```jsonc
 // Before
-{ "plugin": ["my-plugin@1.0.0"] }
+{ "plugins": ["my-plugin@1.0.0"] }
 
 // After
-{ "plugin": ["my-plugin@1.2.0"] }
+{ "plugins": ["my-plugin@1.2.0"] }
 ```
 
 </examples>

@@ -25,7 +25,7 @@ required at runtime.
 
 - `src/` and `data/` import no OpenCode SDK — usable from a plugin, an MCP process, or a test.
 - `HUBS_PROJECT_ROOT` overrides the project root used for `.opencode/state` lookups; the entrypoints set it from `ctx.location.directory`.
-- Vendor copies mirror `tools/hubs/**`, `rules/{security,context-strategy,karpathy-guidelines}.md`, and the 47 cited skills. Re-copy rather than edit in place.
+- Subcommand specs are canonical here, in `data/hubs/**`. Vendor copies of `rules/{security,context-strategy,karpathy-guidelines}.md` and the 47 cited skills live under `data/` — re-copy rather than edit in place.
 - Payload parity is a hard requirement: `src/core.ts` must emit exactly what V1 `hubMenu route` emitted.
 
 ## V2 API notes

@@ -1898,9 +1898,6 @@ function generateInstall(generated, detection, opts) {
   "default_agent": "hubs",
   "formatter": true,
   "lsp": ${hasLsp ? "true" : "false"},
-  "permission": {
-    "edit": { ".opencode/**": "allow" }
-  },
   "mcp": {},
   "skills": { "paths": ["./.opencode/skills"] },
   "instructions": ["AGENTS.md"]

@@ -56,7 +56,7 @@ should apply to every turn in every project.
 
 ### Testing Requirements
 - Rule consistency validated by Hubs doctor
-- Hub routing table must match `tools/hubMenu.ts` + `tools/hubs/` spec files (validated by `validate-delegation` tool)
+- Hub routing table must match the `hubMenu` tool + `plugins/hubs/data/hubs/` spec files (validated by `validate-delegation` tool)
 
 ### Common Patterns
 - Markdown format with actionable checklists
@@ -67,7 +67,7 @@ should apply to every turn in every project.
 ## Dependencies
 
 ### Internal
-- `tools/hubMenu.ts` + `tools/hubs/` — Must stay in sync with `hub-routing.md` (validated by `validate-delegation`)
+- `hubMenu` tool + `plugins/hubs/data/hubs/` — Must stay in sync with `hub-routing.md` (validated by `validate-delegation`)
 - `AGENTS.md` — Root instructions auto-load these rules
 
 ### External
