@@ -13,8 +13,13 @@
  * only searchable chooser in V2.
  */
 
-import { For, Show, createEffect, createMemo, createSignal } from "solid-js"
+import { For, Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js"
 import type { Plugin } from "@opencode/plugin/tui"
+
+import { Service, config } from "./runtime/src/service.ts"
+import { MemoryService } from "./runtime/src/memory.ts"
+import { readMemoryState } from "./runtime/src/inject.ts"
+import { REQUIRED_MODELS, isCached } from "../../skills/vectorize-context/scripts/onnx-runtime.ts"
 
 import { hub, hubNames, render, renderIndex, route, getDelegation } from "./src/core"
 import { loadSubcommandSpecFull } from "./data/hub-data"
@@ -46,6 +51,17 @@ export default definePlugin({
   setup(ctx) {
     const directory: string | undefined = ctx.location?.directory
     if (directory) process.env.HUBS_PROJECT_ROOT = directory
+
+    // Sidebar runtime rows. Both read local state only: no inference request.
+    const projectID = String((ctx.location as any)?.project?.id ?? "")
+    let runtimeService: any = null
+    let memoryService: any = null
+    try {
+      runtimeService = new Service(directory ?? process.cwd(), projectID, config())
+      memoryService = new MemoryService(directory ?? process.cwd(), projectID)
+    } catch {}
+    const [tokenLine, setTokenLine] = createSignal("token efficiency · —")
+    const [memoryLine, setMemoryLine] = createSignal("memory · —")
 
     const [prefs, mutatePrefs] = ctx.storage.store<Prefs>("prefs", {
       initial: { collapsed: false, scope: "hubs", tokens: true },
@@ -426,6 +442,52 @@ export default definePlugin({
       render: (input: any) => {
         createEffect(() => setLoaded(extractLoadedSkills(ctx.data.session.message.list(input.sessionID))))
 
+        // Token-efficiency and memory rows. The token row reports context fill,
+        // cache hit rate, tool runs, and the resource grade. The memory row
+        // reports how many memories were injected this turn, how many were
+        // auto-created, and whether the three ONNX models are present.
+        createEffect(() => {
+          const sessionID = String(input?.sessionID ?? "")
+          if (!sessionID || !runtimeService) return
+          try {
+            ctx.data.session.message.list(sessionID)
+          } catch {}
+
+          const refresh = async () => {
+            try {
+              runtimeService.invalidate(sessionID)
+              const q = await runtimeService.quality(sessionID)
+              const warn = q.fillWarning?.level ?? q.toolCallWarning?.level ?? ""
+              const compactions = q.compactions ? ` · ${q.compactions} compact` : ""
+              setTokenLine(
+                `token efficiency · fill ${Math.round(q.fillPct * 100)}% · cache ${Math.round(q.cacheHitPct ?? 0)}% · ${q.toolCalls} tools · ${q.resourceHealthGrade}${compactions}${warn ? ` · ${warn}` : ""}`,
+              )
+            } catch {
+              setTokenLine("token efficiency · no data")
+            }
+
+            try {
+              const state = readMemoryState(directory ?? process.cwd(), sessionID)
+              const stats = memoryService?.stats(projectID || null)
+              const total = state?.total ?? stats?.total ?? 0
+              const auto = Number(stats?.byOrigin?.["agent-observation"] ?? 0)
+              const models = [
+                isCached(REQUIRED_MODELS.embedder),
+                isCached(REQUIRED_MODELS.reranker),
+                isCached(REQUIRED_MODELS.classifier),
+              ]
+              const onnx = models.every(Boolean) ? "onnx ok" : `${models.filter(Boolean).length}/3 onnx`
+              setMemoryLine(`memory · ${state?.loaded ?? 0}/${total} injected · ${auto} auto · ${onnx}`)
+            } catch {
+              setMemoryLine("memory · —")
+            }
+          }
+
+          void refresh()
+          const timer = setInterval(() => void refresh(), 3000)
+          onCleanup(() => clearInterval(timer))
+        })
+
         const menus = createMemo(() =>
           hubNames().map((name) => {
             const definition = hub(name)
@@ -463,6 +525,8 @@ export default definePlugin({
                     </box>
                  )}}
               </For>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{tokenLine()}</text>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{memoryLine()}</text>
             </box>
           </Show>
         )

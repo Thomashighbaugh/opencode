@@ -39,6 +39,9 @@ export type Quality = {
   regimeChange: { fillPct: number; message: string } | null
   toolCalls: number
   compactions: number
+  cacheRead: number
+  cacheWrite: number
+  cacheHitPct: number
   recoveryStatus: string | null
   breakdown: Record<string, { score?: number | null; detail: string; [k: string]: unknown }>
 }
@@ -259,6 +262,11 @@ export function computeQuality(
     ? { fillPct: round1(fillPct * 100), message: "Single-concern boundary: context filling with repeated tool calls — prefer one larger request over several small ones" }
     : null
 
+  const cacheRead = usage?.cacheRead ?? 0
+  const cacheWrite = usage?.cacheWrite ?? 0
+  const inputTokens = usage?.input ?? 0
+  const cacheHitPct = inputTokens + cacheRead > 0 ? (cacheRead / (inputTokens + cacheRead)) * 100 : 0
+
   return {
     score: rh,
     grade: grade(Math.round(rh)),
@@ -272,6 +280,9 @@ export function computeQuality(
     regimeChange,
     toolCalls: signals.toolCalls,
     compactions: signals.compactions,
+    cacheRead,
+    cacheWrite,
+    cacheHitPct,
     recoveryStatus: signals.compactions ? "observing" : null,
     breakdown: {
       context_fill_degradation: { score: scores.context_fill_degradation, detail: `${Math.round(fillPct * 100)}% fill`, fillPct: round1(fillPct * 100), modelContextWindow: cw },
