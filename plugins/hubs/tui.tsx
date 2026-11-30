@@ -498,6 +498,10 @@ export default definePlugin({
         return (
           <Show when={!prefs.collapsed}>
             <box flexDirection="column" gap={0}>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{tokenLine()}</text>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{"─".repeat(32)}</text>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{memoryLine()}</text>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{"─".repeat(32)}</text>
               <text fg={themeColor(ctx.theme.current?.text, "#ffffff")}>{`Hubs · ${menus().length} menus · /hubs`}</text>
               <For each={menus()}>
                 {(menu: { name: string; subs: string[] }) => {
@@ -525,8 +529,6 @@ export default definePlugin({
                     </box>
                  )}}
               </For>
-              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{tokenLine()}</text>
-              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{memoryLine()}</text>
             </box>
           </Show>
         )

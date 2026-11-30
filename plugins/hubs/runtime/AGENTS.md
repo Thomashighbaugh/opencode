@@ -16,7 +16,6 @@ plugin and imports nothing back from the hub router.
 | Path | Role |
 | --- | --- |
 | `index.ts` | Memory + token-efficiency entry — tools, hooks, compaction and turn analytics |
-| `tui.tsx` | TUI half — the runtime menu |
 | `src/decisions.ts` | **Decision extractor** — cue/veto/`ask` pipeline over turn output |
 | `src/menu.ts` | Menu item table and dispatch (`buildMenuItems`, `runMenuAction`) |
 | `src/service.ts`, `src/config.ts` | Feature flags and service wiring |
