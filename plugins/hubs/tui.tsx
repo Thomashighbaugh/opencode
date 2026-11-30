@@ -60,7 +60,7 @@ export default definePlugin({
       runtimeService = new Service(directory ?? process.cwd(), projectID, config())
       memoryService = new MemoryService(directory ?? process.cwd(), projectID)
     } catch {}
-    const [tokenLine, setTokenLine] = createSignal("token efficiency · —")
+    const [tokenLine, setTokenLine] = createSignal("token · —")
     const [memoryLine, setMemoryLine] = createSignal("memory · —")
 
     const [prefs, mutatePrefs] = ctx.storage.store<Prefs>("prefs", {
@@ -459,11 +459,20 @@ export default definePlugin({
               const q = await runtimeService.quality(sessionID)
               const warn = q.fillWarning?.level ?? q.toolCallWarning?.level ?? ""
               const compactions = q.compactions ? ` · ${q.compactions} compact` : ""
+              let saved = 0
+              try {
+                const ledger = await runtimeService.savings(1)
+                const compression = new Set(["compression", "delta_compression", "structure_map", "search_compression", "meta-large-output"])
+                saved = (ledger?.events ?? [])
+                  .filter((e: any) => e.sessionID === sessionID && compression.has(e.type))
+                  .reduce((n: number, e: any) => n + Number(e.tokens ?? 0), 0)
+              } catch {}
+              const savedLabel = saved >= 1000 ? `${(saved / 1000).toFixed(1)}k` : String(Math.round(saved))
               setTokenLine(
-                `token efficiency · fill ${Math.round(q.fillPct * 100)}% · cache ${Math.round(q.cacheHitPct ?? 0)}% · ${q.toolCalls} tools · ${q.resourceHealthGrade}${compactions}${warn ? ` · ${warn}` : ""}`,
+                `token · fill ${Math.round(q.fillPct * 100)}% · cache ${Math.round(q.cacheHitPct ?? 0)}% · ${q.toolCalls} tools · ${q.resourceHealthGrade} · saved ${savedLabel} tok${compactions}${warn ? ` · ${warn}` : ""}`,
               )
             } catch {
-              setTokenLine("token efficiency · no data")
+              setTokenLine("token · no data")
             }
 
             try {
