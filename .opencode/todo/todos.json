@@ -2,19 +2,14 @@
   "version": 1,
   "items": [
     {
-      "id": "mwpr73mn-7wxj0",
-      "text": "re-label and re-balance the hubs menus, deduplicating the duplicate options, propose determine a better taxonomy for its categories with a list of which options will go in which menu, no longer packing unrelated options like design and documentation together etc",
-      "createdAt": "2026-11-21T01:53:00.191Z"
-    },
-    {
-      "id": "mx0y4xuq-btv8i",
-      "text": "hub-setup has redundant commands (config-orchestrator+config, update+refresh, etc). The functionality separating them should shift to being in a combined file with conditional or flag driven separation",
-      "createdAt": "2026-11-28T21:52:44.642Z"
-    },
-    {
       "id": "mx251t4v-6pkq4",
       "text": "AGENTS THAT ARE THEMSELVES ONLY USED IN THE HUBS, SHOULD ONLY BE IN THE HUBS PLUGIN NOT DUPLICATED IN THE AGENTS DIRECTORY, SAME FOR THOSE FROM DESIGN SYSTEM",
       "createdAt": "2026-11-29T17:54:02.047Z"
+    },
+    {
+      "id": "mx3s0r76-yvcpq",
+      "text": "hubs sidebar stats for memory should include information about the knowledge graph",
+      "createdAt": "2026-11-30T21:24:50.226Z"
     }
   ]
 }

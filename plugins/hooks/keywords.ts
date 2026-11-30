@@ -241,11 +241,11 @@ export function detectKeywords(prompt: string): KeywordMatch[] {
   }
 
   if (hasActionableKeyword(cleanPrompt, KEYWORD_PATTERNS.commitProject)) {
-    matches.push({ name: '/git-hub commit', args: '' })
+    matches.push({ name: '/hubs-07-ship commit', args: '' })
   }
 
   if (hasActionableKeyword(cleanPrompt, KEYWORD_PATTERNS.harvestSession)) {
-    matches.push({ name: '/knowledge-hub session', args: '' })
+    matches.push({ name: '/hubs-08-remember capture --mode session', args: '' })
   }
 
   return matches
@@ -273,7 +273,7 @@ export function resolveConflicts(matches: KeywordMatch[]): KeywordMatch[] {
     'autopilot', 'ultrawork', 'ralplan',
     'deep-interview', 'ai-slop-cleaner', 'tdd', 'code-review',
     'security-review', 'ultrathink', 'deepsearch', 'analyze', 'new-agent',
-    '/git-hub commit', '/knowledge-hub session'
+    '/hubs-07-ship commit', '/hubs-08-remember capture --mode session'
   ]
 
   const resolved = [...matches]

@@ -11,7 +11,7 @@ Find the right agent for a task by searching across **agent registries** and **G
 
 ## When to Use
 
-- Setting up a project (`/hub-setup setup` or `/hub-setup refresh`)
+- Setting up a project (`/hubs-00-bootstrap setup` or `/hubs-00-bootstrap refresh`)
 - The user asks "find an agent for X" or "is there an agent that does X"
 - You need to extend agent capabilities with specialized subagents
 - You're about to build a new agent from scratch that a published one might already cover
@@ -52,11 +52,11 @@ For GitHub agents, direct the user to the repo for setup instructions.
 
 After installing an agent-related skill package, integrate it into the existing agent ecosystem:
 
-1. **Update /hub-setup create agent spec** — If the package provides agent definition patterns (like `opencode-agent-creator` or `custom-agent-definitions`), add it as a relatedSkill to `/hub-setup create agent` so the agent-creation workflow loads it automatically.
+1. **Update /hubs-01-assets new agent spec** — If the package provides agent definition patterns (like `opencode-agent-creator` or `custom-agent-definitions`), add it as a relatedSkill to `/hubs-01-assets new agent` so the agent-creation workflow loads it automatically.
 
 2. **Update agent-creator skill** — If the package enhances agent creation, update the `opencode-agent-creator` skill's "Best Practices" or "References" section to mention the new package.
 
-3. **Update /hub-setup provision spec** — If the package relates to provisioning (agent wrappers, config generation), add it as a relatedSkill to `/hub-setup provision`.
+3. **Update /hubs-00-bootstrap setup --mode provision spec** — If the package relates to provisioning (agent wrappers, config generation), add it as a relatedSkill to `/hubs-00-bootstrap setup --mode provision`.
 
 4. **Update stack-recommender** — Add the package to the relevant mapping table (e.g. Agent/Tool Development section).
 
@@ -64,7 +64,7 @@ After installing an agent-related skill package, integrate it into the existing 
 
 ## Integration with /init-project
 
-This skill is used by `/hub-setup setup` and `/hub-setup refresh` to:
+This skill is used by `/hubs-00-bootstrap setup` and `/hubs-00-bootstrap refresh` to:
 1. Search for agents relevant to the detected project stack and needs
 2. Present findings for user selection
 3. Install selected agent packages

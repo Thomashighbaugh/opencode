@@ -308,7 +308,7 @@ export async function createHooksRuntime({ directory }: { directory: string }) {
           // Pre-load hub routing table
           const hubToolsDir = join(directory, 'plugins', 'hubs', 'data', 'hubs')
           if (existsSync(hubToolsDir)) {
-            const hubs = ['hub-setup', 'knowledge-hub', 'research-hub', 'think-hub', 'build-hub', 'verify-hub', 'orchestrate-hub', 'git-hub']
+            const hubs = ['hubs-00-bootstrap', 'hubs-01-assets', 'hubs-02-research', 'hubs-03-think', 'hubs-04-build', 'hubs-05-verify', 'hubs-06-run', 'hubs-07-ship', 'hubs-08-remember', 'hubs-09-write', 'hubs-10-observe']
             for (const hub of hubs) {
               const hubDir = join(hubToolsDir, hub)
               if (existsSync(hubDir)) {
@@ -849,7 +849,7 @@ Propose the mode to the user and ask before activating.
     }
 
     // Prompt queue auto-submit REMOVED — manual-only per API call reduction directive.
-    // Queue state is still maintained for manual /orchestrate-hub resume operations.
+    // Queue state is still maintained for manual /hubs-06-run delegate resume operations.
 
     // Only remind on actual failures (not on routine operations)
     const message = generatePostToolMessage(toolName, toolOutput, toolCount)

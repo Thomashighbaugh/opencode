@@ -12,7 +12,7 @@ Find and generate the right OpenCode rules for a project's tech stack by searchi
 
 ## When to Use
 
-- During `/hub-setup setup` or `/hub-setup refresh` to scaffold project rules
+- During `/hubs-00-bootstrap setup` or `/hubs-00-bootstrap refresh` to scaffold project rules
 - When the user asks "find a rule for X" or "is there a rule for X"
 - After `@stack-detector` has produced a stack fingerprint, before `project-config-composer` runs
 - To extend project conventions with stack-specific guidance

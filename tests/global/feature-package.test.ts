@@ -59,8 +59,8 @@ describe("feature package: hubs", () => {
     expect(src).toMatch(/export\s+(const|default)/)
   })
 
-  it.each(HUB_DIRS)("%s thin manifest exists in plugins/hubs/data/hub-<name>.ts", (hub) => {
-    const manifest = path.join(CONFIG_DIR, "plugins", "hubs", "data", `hub-${hub}.ts`)
+  it.each(HUB_DIRS)("%s thin manifest exists in plugins/hubs/data/<hub>.ts", (hub) => {
+    const manifest = path.join(CONFIG_DIR, "plugins", "hubs", "data", `${hub}.ts`)
     expect(fs.existsSync(manifest), `missing ${manifest} for hub dir ${hub}`).toBe(true)
   })
 

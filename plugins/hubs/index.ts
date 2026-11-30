@@ -7,7 +7,6 @@
  * Registers, once:
  *   - the vendored skill corpus (47 skills) via ctx.skill.transform
  *   - the `hubMenu` tool via ctx.tool.transform (native tool list, as in V1)
- *   - the `/hubs` command via ctx.command.transform
  */
 
 import fs from "node:fs"
@@ -205,14 +204,5 @@ export default {
       }
     })
 
-    await ctx.command.transform((editor: any) => {
-      editor.add({
-        name: "hubs",
-        description: "Print the hub index (all hubs and their subcommands)",
-        async execute(invocation: any) {
-          await ctx.session.prompt({ sessionID: invocation.sessionID, text: renderIndex(), resume: true, delivery: "steer" })
-        },
-      })
-    })
   },
 }

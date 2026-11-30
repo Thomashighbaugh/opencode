@@ -10,7 +10,7 @@
 import {
   HUB_FILE_MAP,
   LEGACY_ROUTE_MAP,
-  normalizeRoute,
+  resolveRoute,
   getDelegation,
   getLatestCheckpoint,
   getStateDir,
@@ -53,16 +53,24 @@ export function hub(name: string): HubDefinition | null {
   return HUB_FILE_MAP[name] ? loadHub(name) : null
 }
 
-function resolveLegacy(hubName: string, subcommand: string): [string, string] {
-  const mapped = LEGACY_ROUTE_MAP[`${hubName}/${subcommand}`]
-  if (!mapped) return normalizeRoute(hubName, subcommand)
-  const slash = mapped.indexOf("/")
-  return normalizeRoute(mapped.slice(0, slash), mapped.slice(slash + 1))
+/** Value of `--<name> <value>` in a flags string, or null. */
+export function parseFlag(flags: string | undefined, name: string): string | null {
+  if (!flags) return null
+  const match = flags.match(new RegExp(`--${name}(?:=|\\s+)([\\w-]+)`))
+  return match ? match[1] : null
 }
 
 /** Same payload as the V1 `hubMenu` route action, including state and checkpoint. */
-export function route(hubNameInput: string, subcommandInput: string, flags?: string): RouteResult {
-  const [hubName, subcommand] = resolveLegacy(hubNameInput, subcommandInput)
+export function route(hubNameInput: string, subcommandInput: string, flagsInput?: string): RouteResult {
+  const resolved = resolveRoute(hubNameInput, subcommandInput)
+  const hubName = resolved.hub
+  const subcommand = resolved.sub
+  // An old name preselects its mode (or modifier) unless the caller already chose one.
+  let flags = flagsInput
+  if (resolved.mode && !parseFlag(flags, "mode")) flags = `${flags ? flags + " " : ""}--mode ${resolved.mode}`
+  if (resolved.modifier && !new RegExp(`--${resolved.modifier}(?![\\w-])`).test(flags || "")) {
+    flags = `${flags ? flags + " " : ""}--${resolved.modifier}`
+  }
   const definition = hub(hubName)
   if (!definition) return { ok: false, error: `Unknown hub: ${hubName}`, available: hubNames() }
 
@@ -76,6 +84,9 @@ export function route(hubNameInput: string, subcommandInput: string, flags?: str
   }
 
   const { spec, rulesContent, relatedSkillMeta } = loadSubcommandSpecFull(hubName, subcommand)
+  const modeId = parseFlag(flags, "mode")
+  const chosen = spec?.modes?.find((m) => m.id === modeId)
+  const activeMods = (spec?.modifiers || []).filter((m) => new RegExp(`--${m.id}(?![\\w-])`).test(flags || ""))
   const payload = {
     hub: definition.name,
     description: definition.description,
@@ -96,6 +107,12 @@ export function route(hubNameInput: string, subcommandInput: string, flags?: str
     relatedSkillMeta: relatedSkillMeta.length > 0 ? relatedSkillMeta : null,
     examples: spec?.examples || null,
     warnings: spec?.warnings || null,
+    modes: spec?.modes?.map(({ detail, ...m }) => m) || null,
+    modifiers: spec?.modifiers?.map(({ detail, ...m }) => m) || null,
+    mode: modeId,
+    modeDetail: chosen?.detail || null,
+    modifierDetails: activeMods.length ? activeMods.map((m) => ({ id: m.id, detail: m.detail })) : null,
+    needsMode: Boolean(spec?.modes?.length) && !chosen,
   }
   return { ok: true, payload }
 }

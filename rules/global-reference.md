@@ -52,7 +52,7 @@ description: Authoritative reference for the OpenCode Hubs global configuration 
 │   │   └── ...             # 8 archetypes
 │   │   └── each archetype has: manifest.json, opencode.jsonc, rules/
 │   │      # rules/ → referenced from opencode.jsonc `instructions`
-│   │      # agents/, skills/, tool plugins → provisioned by /hub-setup provision
+│   │      # agents/, skills/, tool plugins → provisioned by /hubs-00-bootstrap setup --mode provision
 │   │      #   into the project's .opencode/{agents,skills,plugins}/
 │   ├── agent-template.md  # Agent definition template
 │   ├── context-template.md
@@ -169,7 +169,7 @@ Markdown files with frontmatter defining the trigger and description. Follow the
 | Commands          | Registered in `opencode.jsonc` or auto-discovered      |
 | Plugins           | Registered in `opencode.jsonc` `plugin` array           |
 | MCP Servers       | Registered in `opencode.jsonc` `mcp` object             |
-| Archetypes        | Referenced by `/hub-setup` — registered in `opencode.jsonc` if needed |
+| Archetypes        | Referenced by `/hubs-00-bootstrap` — registered in `opencode.jsonc` if needed |
 
 ## Permission Convention
 

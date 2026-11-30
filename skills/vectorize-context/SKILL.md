@@ -165,13 +165,13 @@ The plugin (`plugins/hooks/hooks.ts` + `vectorize-hook.ts`) provides automatic c
    - 5-min session cache per store on prompt hash — repeat queries hit cache, no child spawn
    - Clears the stored prompt after use (no stale injection)
    - Any failure → silent skip (try/catch), zero impact on the turn
-3. `vectorize-hook.ts` keeps stores fresh: every 10s spawns `sync-hook.ts` (maintenance mode — **skips stores that don't exist yet**; the full build is `/knowledge-hub vectorize`), one child at a time, SIGKILL after 90s. A fresh install can never trigger a first-run index storm.
+3. `vectorize-hook.ts` keeps stores fresh: every 10s spawns `sync-hook.ts` (maintenance mode — **skips stores that don't exist yet**; the full build is `/hubs-08-remember recall --mode reindex`), one child at a time, SIGKILL after 90s. A fresh install can never trigger a first-run index storm.
 
-### Manual Trigger (`/knowledge-hub search`)
+### Manual Trigger (`/hubs-08-remember recall --mode search`)
 
 After any hub subcommand writes to scoped dirs:
 1. Write the file (existing behavior)
-2. Run `/knowledge-hub search` to index and query — no automatic indexing required (but the hook watcher does it anyway)
+2. Run `/hubs-08-remember recall --mode search` to index and query — no automatic indexing required (but the hook watcher does it anyway)
 
 ### Agent Integration
 

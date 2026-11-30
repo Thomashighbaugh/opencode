@@ -30,13 +30,13 @@ mode: subagent
 - After creating or modifying an agent
 - When onboarding agents from external sources
 - During code review to catch format drift
-- As part of `/verify-hub review` or CI checks
+- As part of `/hubs-05-verify review` or CI checks
 
 ## Usage
 
 ```
 # Scan all agents for compliance
-/hub-setup doctor  # delegates to this skill for agent check
+/hubs-00-bootstrap doctor  # delegates to this skill for agent check
 
 # Or manually:
 loadSkill agent-format-enforcer

@@ -6,9 +6,9 @@ Part of the hubs plugin. `runtime` has two labeled halves:
 
 - **Memory** — `MemoryService`, the `memory_learn` / `memory_recall` / `memory_get` /
   `memory_forget` tools, per-turn memory injection, and decision/artifact promotion.
-  Shares `.opencode/state/vector/memory.db` with `knowledge-hub`.
+  Shares `.opencode/state/vector/memory.db` with the `hubs-08-remember` menu.
 - **Token efficiency** — fill %, quality scoring, request accounting, mechanical alternatives,
-  shell compression, and nudges. Backs the `runtime-hub` token-use subcommands.
+  shell compression, and nudges. Backs the `hubs-10-observe` token and status subcommands.
 
 `plugins/hubs/index.ts` calls `setup()`; this module does not register itself as a standalone
 plugin and imports nothing back from the hub router.
@@ -35,7 +35,7 @@ plugin and imports nothing back from the hub router.
 | `runtime` | Dispatch a runtime/token-use action by id (backs the hubs knowledge and runtime subcommands) |
 | `memory_learn` / `memory_recall` / `memory_get` / `memory_forget` | Local memory CRUD and hybrid recall |
 
-The `/runtime` menu is retired. Its commands live in `/runtime-hub` (status, flags, health, token use) and `/knowledge-hub` (memory, recall, context, checkpoints, resume); `/runtime` is a one-line pointer.
+The `/runtime` menu is retired. Its commands live in `/hubs-10-observe` (status, flags, health, token use) and `/hubs-08-remember` (memory, recall, context, window); `/runtime` is a one-line pointer.
 
 `runtime-decide` is the "don't escalate to a bigger model for a mechanical choice" surface. It takes a
 **registered** decision id and a piece of text, and returns one label from that decision's fixed

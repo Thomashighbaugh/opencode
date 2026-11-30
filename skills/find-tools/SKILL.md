@@ -12,7 +12,7 @@ Find and generate the right OpenCode tools for a project's tech stack by searchi
 
 ## When to Use
 
-- During `/hub-setup setup` or `/hub-setup refresh` to scaffold project tools
+- During `/hubs-00-bootstrap setup` or `/hubs-00-bootstrap refresh` to scaffold project tools
 - When the user asks "find a tool for X" or "is there a tool for X"
 - After `@stack-detector` has produced a stack fingerprint, before `project-config-composer` runs
 - To extend project capabilities with TypeScript-based utilities

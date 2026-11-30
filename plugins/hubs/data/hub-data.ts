@@ -1,6 +1,7 @@
 import * as fs from "fs"
 import * as path from "path"
 import { scanDir } from "./state-utils"
+import { NEW_ROUTE_MAP } from "./legacy-routes"
 
 // ─── Types ───────────────────────────────────────────────────────────────
 
@@ -33,6 +34,27 @@ export interface HubSubcommandSpec extends HubSubcommand {
   examples?: Array<{ input: string; approach: string }>
   /** Warnings (e.g. "⚠️ EXPENSIVE: ~10× cost") */
   warnings?: string[]
+  /** Mutually exclusive modes. One subcommand replaces several overlapping ones; the picker lists every mode with its description. */
+  modes?: HubMode[]
+  /** Flags that combine with any mode, e.g. --harden or --journal. Listed in the same picker. */
+  modifiers?: HubMode[]
+}
+
+/** One selectable mode (or modifier) of a subcommand. Rendered as a label plus description in the picker. */
+export interface HubMode {
+  /** Stable id passed as --mode <id> */
+  id: string
+  label: string
+  /** What the mode does, shown beside the label in the picker */
+  description: string
+  /** Agent this mode delegates to, when it differs from the subcommand's */
+  agent?: string
+  /** Skill this mode loads, when it differs from the subcommand's */
+  skill?: string
+  /** Full procedure for this mode. Returned in the route payload only when the mode is selected. */
+  detail?: string
+  /** Cost marker, e.g. "⚠️ EXPENSIVE: ~10× cost" */
+  cost?: string
 }
 
 export interface HubDefinition {
@@ -192,16 +214,18 @@ export const HUB_FILE_MAP: Record<string, string> = {
   // the former memory and docs menus→knowledge-hub, ideate+plan→think-hub,
   // maintain→verify-hub, swarm→orchestrate-hub. Legacy names resolve
   // through LEGACY_ROUTE_MAP.
-  "hub-setup": "./hub-hub-setup",
-  "knowledge-hub": "./hub-knowledge-hub",
-  "research-hub": "./hub-research-hub",
-  "think-hub": "./hub-think-hub",
-  "build-hub": "./hub-build-hub",
-  "verify-hub": "./hub-verify-hub",
-  "orchestrate-hub": "./hub-orchestrate-hub",
-  "git-hub": "./hub-git-hub",
-  "copyedit-hub": "./hub-copyedit-hub",
-  "runtime-hub": "./hub-runtime-hub",
+  // Lifecycle phases, in order. Old `<x>-hub` names resolve through NEW_ROUTE_MAP.
+  "hubs-00-bootstrap": "./hubs-00-bootstrap",
+  "hubs-01-assets": "./hubs-01-assets",
+  "hubs-02-research": "./hubs-02-research",
+  "hubs-03-think": "./hubs-03-think",
+  "hubs-04-build": "./hubs-04-build",
+  "hubs-05-verify": "./hubs-05-verify",
+  "hubs-06-run": "./hubs-06-run",
+  "hubs-07-ship": "./hubs-07-ship",
+  "hubs-08-remember": "./hubs-08-remember",
+  "hubs-09-write": "./hubs-09-write",
+  "hubs-10-observe": "./hubs-10-observe",
 }
 
 export function loadHub(name: string): HubDefinition | null {
@@ -232,16 +256,17 @@ export function loadAllHubs(): HubDefinition[] {
 // loadSubcommandSpecFull: also inlines rule file content + skill frontmatter
 
 const SUBCOMMAND_DIR_MAP: Record<string, string> = {
-  "hub-setup": "hub-setup",
-  "knowledge-hub": "knowledge-hub",
-  "research-hub": "research-hub",
-  "think-hub": "think-hub",
-  "build-hub": "build-hub",
-  "verify-hub": "verify-hub",
-  "orchestrate-hub": "orchestrate-hub",
-  "git-hub": "git-hub",
-  "copyedit-hub": "copyedit-hub",
-  "runtime-hub": "runtime-hub",
+  "hubs-00-bootstrap": "hubs-00-bootstrap",
+  "hubs-01-assets": "hubs-01-assets",
+  "hubs-02-research": "hubs-02-research",
+  "hubs-03-think": "hubs-03-think",
+  "hubs-04-build": "hubs-04-build",
+  "hubs-05-verify": "hubs-05-verify",
+  "hubs-06-run": "hubs-06-run",
+  "hubs-07-ship": "hubs-07-ship",
+  "hubs-08-remember": "hubs-08-remember",
+  "hubs-09-write": "hubs-09-write",
+  "hubs-10-observe": "hubs-10-observe",
 }
 
 // ─── Legacy Route Map ──────────────────────────────────────────────────
@@ -275,9 +300,9 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "init-project/refresh": "hub-setup/refresh",  "init-project/reset": "hub-setup/reset",
   "init-project/setup": "hub-setup/setup",  "init-project/tag": "hub-setup/tag",
   "init-project/verify": "hub-setup/verify",  "init-project/status": "hub-setup/setup-status",
-  "init-project/config-orchestrator": "hub-setup/config-orchestrator",  "init-project/find-agents": "hub-setup/find-agents",
-  "init-project/find-rules": "hub-setup/find-rules",  "init-project/find-skills": "hub-setup/find-skills",
-  "init-project/find-tools": "hub-setup/find-tools",  "init-project/context": "knowledge-hub/capture",
+  "init-project/config-orchestrator": "hub-setup/config-orchestrator",  "init-project/find-agents": "hub-setup/find",
+  "init-project/find-rules": "hub-setup/find",  "init-project/find-skills": "hub-setup/find",
+  "init-project/find-tools": "hub-setup/find",  "init-project/context": "knowledge-hub/capture",
   "init-project/convention-extractor": "research-hub/convention-extractor",  "init-project/docs": "copyedit-hub/docs",
   // scaffold-hub was erased into hub-setup. Its subcommands were identical, so
   // every one of them routes straight across — no dropped entries.
@@ -310,7 +335,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "ideation/tech-eval": "research-hub/tech-eval",  "ideation/web-research": "research-hub/web-research",
   "ideation/critic": "verify-hub/critic",  "ideation/overhaul": "build-hub/overhaul",
   "ideation/effort-estimator": "think-hub/effort-estimator",  "ideation/prompt-simplifier": "hub-setup/prompt-simplifier",
-  "ideation/hive": "orchestrate-hub/hive-plan",  "ideation/resume": "think-hub/resume-thinking",
+  "ideation/hive": "orchestrate-hub/hive-plan",
   "orchestrate/autopilot": "orchestrate-hub/autopilot",  "orchestrate/ccg": "orchestrate-hub/ccg",
   "orchestrate/consensus": "orchestrate-hub/consensus",  "orchestrate/evolutionary": "orchestrate-hub/evolutionary",
   "orchestrate/ralph": "orchestrate-hub/ralph",  "orchestrate/sciomc": "research-hub/sciomc",
@@ -324,19 +349,19 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "orchestrate/react": "orchestrate-hub/react",  "orchestrate/remediate": "orchestrate-hub/remediate",
   "orchestrate/ruflo": "orchestrate-hub/ruflo",  "orchestrate/spec-driven": "orchestrate-hub/spec-driven",
   "orchestrate/self-assess": "orchestrate-hub/self-assess",  "orchestrate/subagent-driven": "orchestrate-hub/subagent-driven",
-  "orchestrate/plan-execute": "think-hub/plan-execute",  "orchestrate/resume": "orchestrate-hub/resume-orchestration",
+  "orchestrate/plan-execute": "think-hub/plan-execute",
   "orchestrate/scientist": "research-hub/scientist",  "orchestrate/tracer": "verify-hub/tracer",
   "orchestrate/security-reviewer": "verify-hub/security-reviewer",  "orchestrate/brownfield": "build-hub/brownfield",
   "orchestrate/pipeline": "build-hub/pipeline",  "orchestrate/vibe-code": "build-hub/vibe-code",
-  "orchestrate/tdd": "verify-hub/tdd",  "harvest-context/agent": "hub-setup/agent",
-  "harvest-context/command": "hub-setup/command",  "harvest-context/rule": "hub-setup/rule",
-  "harvest-context/skill": "hub-setup/skill",  "harvest-context/codebase": "copyedit-hub/docs",
+  "orchestrate/tdd": "verify-hub/tdd",  "harvest-context/agent": "hub-setup/create",
+  "harvest-context/command": "hub-setup/create",  "harvest-context/rule": "hub-setup/create",
+  "harvest-context/skill": "hub-setup/create",  "harvest-context/codebase": "copyedit-hub/docs",
   "harvest-context/compare": "research-hub/compare",  "harvest-context/compress": "knowledge-hub/compress",
   "harvest-context/consume": "knowledge-hub/consume",  "harvest-context/context": "knowledge-hub/context",
   "harvest-context/decompose": "think-hub/decomposition",  "harvest-context/diff": "knowledge-hub/diff",
   "harvest-context/export": "knowledge-hub/export",  "harvest-context/journal": "orchestrate-hub/journal",
   "harvest-context/memory": "knowledge-hub/memory",  "harvest-context/prune": "knowledge-hub/prune",
-  "harvest-context/search": "knowledge-hub/search",  "harvest-context/secondbrain": "knowledge-hub/secondbrain",
+  "harvest-context/search": "knowledge-hub/recall",  "harvest-context/secondbrain": "knowledge-hub/secondbrain",
   "harvest-context/session": "knowledge-hub/session",  "harvest-context/sweep": "verify-hub/sweep",
   "harvest-context/web-research": "research-hub/web-research",  "harvest-context/docs": "research-hub/library-docs",
   "project/delegate": "orchestrate-hub/delegate",  "project/commit": "git-hub/commit",
@@ -360,7 +385,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   "project/scan": "verify-hub/sec-scan",  "project/vectorize": "knowledge-hub/vectorize",
   "project/converge": "verify-hub/converge",
   "project/organize": "verify-hub/organize",  "project/purge": "verify-hub/purge",
-  "project/sandbox": "verify-hub/sandbox",  "project/workspace": "verify-hub/workspace",
+  "project/sandbox": "verify-hub/sandbox",
   "skills/add": "hub-setup/add",  "skills/create": "hub-setup/create",
   "skills/edit": "hub-setup/edit",  "skills/info": "hub-setup/info",
   "skills/list": "hub-setup/list",  "skills/package": "hub-setup/package",
@@ -372,7 +397,7 @@ export const LEGACY_ROUTE_MAP: Record<string, string> = {
   // ─── 2026-10 re-homing ──────────────────────────────────────────────
   // Subcommands moved to the hub that owns their activity. The vacated
   // `<hub>/<sub>` keys stay mapped so a saved prompt still resolves.
-  "memory-hub/resume": "think-hub/resume-thinking",  "memory-hub/journal": "orchestrate-hub/journal",
+  "memory-hub/journal": "orchestrate-hub/journal",
   "memory-hub/sweep": "verify-hub/sweep",  "memory-hub/compare": "research-hub/compare",
   "memory-hub/decompose": "think-hub/decomposition",
   "memory-hub/web-research": "research-hub/web-research",
@@ -425,8 +450,6 @@ Object.assign(LEGACY_ROUTE_MAP, {
   "rio/memory-review": "knowledge-hub/context-audit",
   "rio/compact": "knowledge-hub/compact",
   "rio/expand": "knowledge-hub/expand",
-  "rio/resume": "knowledge-hub/resume-memory",
-  "rio/resume-lean": "knowledge-hub/resume-memory-lean",
   "rio/compress": "knowledge-hub/compress",
 })
 
@@ -455,10 +478,6 @@ const SUB_ALIAS: Record<string, string> = {
   "hub-setup/status": "hub-setup/setup-status",
   "plan-hub/status": "think-hub/plan-status",
   "orchestrate-hub/status": "orchestrate-hub/run-status",
-  "ideate-hub/resume": "think-hub/resume-thinking",
-  "think-hub/ideation-resume": "think-hub/resume-thinking",
-  "orchestrate-hub/resume": "orchestrate-hub/resume-orchestration-orchestration",
-  "orchestrate-hub/orchestration-resume": "orchestrate-hub/resume-orchestration-orchestration",
   "research-hub/docs": "research-hub/library-docs",
   "build-hub/simplify-code": "build-hub/simplify",
   "verify-hub/quality": "verify-hub/audit",
@@ -505,15 +524,45 @@ export function invalidateSpecRegistry(): void {
  * Rewrite a legacy "<oldHub>/<oldSub>" pair onto its current "<newHub>/<newSub>" home.
  * Returns the input unchanged when it is already current or unmapped.
  */
-function resolveLegacyRoute(hubName: string, subLabel: string): [string, string] {
+function resolveOldName(hubName: string, subLabel: string): [string, string] {
   const mapped = LEGACY_ROUTE_MAP[`${hubName}/${subLabel}`]
   if (!mapped) return normalizeRoute(hubName, subLabel)
   const slash = mapped.indexOf("/")
   return normalizeRoute(mapped.slice(0, slash), mapped.slice(slash + 1))
 }
 
+/** A route resolved to a current hub and subcommand, plus the mode or modifier an old name preselects. */
+export interface ResolvedRoute {
+  hub: string
+  sub: string
+  mode: string | null
+  modifier: string | null
+}
+
+/**
+ * Resolve any name (current, or a pre-restructure "<oldHub>/<oldSub>") to the current hub and subcommand.
+ * NEW_ROUTE_MAP values look like "hubs-06-run/loop#ralph" (mode) or "hubs-06-run/loop#+harden" (modifier).
+ */
+export function resolveRoute(hubName: string, subLabel: string): ResolvedRoute {
+  const direct = NEW_ROUTE_MAP[`${hubName}/${subLabel}`]
+  const [h, s] = direct ? [hubName, subLabel] : resolveOldName(hubName, subLabel)
+  const target = direct ?? NEW_ROUTE_MAP[`${h}/${s}`]
+  if (!target) return { hub: h, sub: s, mode: null, modifier: null }
+  const hashAt = target.indexOf("#")
+  const dest = hashAt === -1 ? target : target.slice(0, hashAt)
+  const frag = hashAt === -1 ? "" : target.slice(hashAt + 1)
+  const slash = dest.indexOf("/")
+  const isModifier = frag.startsWith("+")
+  return {
+    hub: dest.slice(0, slash),
+    sub: dest.slice(slash + 1),
+    mode: frag && !isModifier ? frag : null,
+    modifier: isModifier ? frag.slice(1) : null,
+  }
+}
+
 export function loadSubcommandSpec(hubName: string, subLabel: string): HubSubcommandSpec | null {
-  const [hub, sub] = resolveLegacyRoute(hubName, subLabel)
+  const { hub, sub } = resolveRoute(hubName, subLabel)
   const dir = SUBCOMMAND_DIR_MAP[hub]
   if (!dir) return null
 

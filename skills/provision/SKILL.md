@@ -7,11 +7,11 @@ license: MIT
 
 # Provision
 
-The `/hub-setup provision` subcommand analyzes a codebase (or user intent for empty directories) and auto-generates project-specific agents, skills, tools, and rules under `.opencode/`. These project-level artifacts wrap and extend existing global agents with deep project-specific context, making subagents dramatically more effective.
+The `/hubs-00-bootstrap setup --mode provision` subcommand analyzes a codebase (or user intent for empty directories) and auto-generates project-specific agents, skills, tools, and rules under `.opencode/`. These project-level artifacts wrap and extend existing global agents with deep project-specific context, making subagents dramatically more effective.
 
 ## When to Use
 
-- After `/hub-setup setup` or `/hub-setup detect` to get AI agents that understand the project
+- After `/hubs-00-bootstrap setup` or `/hubs-00-bootstrap setup --mode detect` to get AI agents that understand the project
 - When adding a new subsystem (e.g., adding backend agents after frontend was already set up)
 - When the project's architecture has significantly changed
 - For brownfield projects being onboarded to OpenCode Hubs
@@ -19,7 +19,7 @@ The `/hub-setup provision` subcommand analyzes a codebase (or user intent for em
 
 ## No-Argument Behavior
 
-When invoked without arguments (`/hub-setup provision`), list sub-options as plain text:
+When invoked without arguments (`/hubs-00-bootstrap setup --mode provision`), list sub-options as plain text:
 
 ```
 full       - Provision everything (agents + skills + tools + rules)
@@ -36,7 +36,7 @@ Do NOT call `hubMenu` or any other tool — just output the list directly and as
 ## With-Argument Behavior
 
 1. **Print reminder**: "Provisioning project-aware agents, skills, tools, and rules for your codebase. I'll analyze your project and generate tailored artifacts."
-2. **Check for detection data** at `.opencode/state/init/init-detection.json` — if missing, suggest running `/hub-setup detect` first
+2. **Check for detection data** at `.opencode/state/init/init-detection.json` — if missing, suggest running `/hubs-00-bootstrap setup --mode detect` first
 3. If user provides free-text (not a known sub-option), treat it as a project description and use it to populate detection data for empty directories
 4. **Delegate** to `provision.ts` for the heavy lifting
 5. **Save checkpoint** after each phase
@@ -950,9 +950,9 @@ fi
 
 ## Cross-Hub Hand-Off
 
-- `/hub-setup detect` → `/hub-setup provision` — detection provides the codebase intelligence needed for generation
-- `/hub-setup provision` → `/knowledge-hub session` — capture generated artifacts as durable context
-- `/hub-setup provision` → `/hub-setup verify` — validate the full setup
+- `/hubs-00-bootstrap setup --mode detect` → `/hubs-00-bootstrap setup --mode provision` — detection provides the codebase intelligence needed for generation
+- `/hubs-00-bootstrap setup --mode provision` → `/hubs-08-remember capture --mode session` — capture generated artifacts as durable context
+- `/hubs-00-bootstrap setup --mode provision` → `/hubs-00-bootstrap doctor --mode references` — validate the full setup
 - `/ideation` plans reference generated rules for project-specific context
 - `/orchestrate` subagents load project wrappers for deep context injection
 - `/project` commit workflows use generated conventions for consistency
@@ -1056,7 +1056,7 @@ mkdir -p ".opencode/state/init"
 echo '{"lastCompletedPhase":'$COMPLETED_PHASE',"timestamp":"'$(date -Iseconds)'","subcommand":"full"}' > ".opencode/state/init/provision-checkpoint.json"
 ```
 
-Resume with `/hub-setup provision resume` or re-run with `--force` for a fresh start.
+Resume with `/hubs-00-bootstrap setup --mode provision resume` or re-run with `--force` for a fresh start.
 
 ## Related
 
@@ -1068,5 +1068,5 @@ Resume with `/hub-setup provision resume` or re-run with `--force` for a fresh s
 - `opencode-command-creator` skill — Custom command creation
 - `opencode-configure` skill — Config management
 - `/harvest-context` hub — Capture provisioned artifacts as durable context
-- `/hub-setup detect` — Provides detection input for provisioning
-- `/hub-setup verify` — Post-provision validation
+- `/hubs-00-bootstrap setup --mode detect` — Provides detection input for provisioning
+- `/hubs-00-bootstrap doctor --mode references` — Post-provision validation

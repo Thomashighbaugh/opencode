@@ -126,7 +126,7 @@ const DESIGN_SYSTEM_MENU_ITEMS: MenuItem[] = [
   { id: "designer", label: "Designer", detail: "UI/UX designer-developer (@designer agent)", category: "Delegation" },
   { id: "frontend-design", label: "Frontend Design", detail: "Hand production frontend work (@frontend-design agent)", category: "Delegation" },
 
-  // Docs commands live in knowledge-hub (part of hubs), not in design-system
+  // Docs commands live in hubs-09-write (part of hubs), not in design-system
 ]
 
 export function isImpeccableCmd(id: string): id is (typeof IMPECCABLE_CMDS)[number] {

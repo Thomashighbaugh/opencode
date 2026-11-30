@@ -5,8 +5,8 @@ description: Hub state conventions: which menus track state, where it lives, and
 
 # Hub State Conventions
 
-OpenCode Hubs has 9 menus — 8 named `<topic>-hub` plus `/hub-setup`. Four track state (`/hub-setup`,
-`/think-hub`, `/orchestrate-hub`, `/knowledge-hub`); the rest are stateless. All state lives in `.opencode/state/` and is gitignored. Durable context lives in `.opencode/context/` and is committed. See `rules/context-strategy.md` for the full context model.
+OpenCode Hubs has 11 numbered menus (`/hubs-00-bootstrap` to `/hubs-10-observe`). Four track state (`/hubs-00-bootstrap`,
+`/hubs-03-think`, `/hubs-06-run`, `/hubs-08-remember`); the rest are stateless. All state lives in `.opencode/state/` and is gitignored. Durable context lives in `.opencode/context/` and is committed. See `rules/context-strategy.md` for the full context model.
 
 ## State vs Context Separation
 
@@ -19,10 +19,10 @@ OpenCode Hubs has 9 menus — 8 named `<topic>-hub` plus `/hub-setup`. Four trac
 
 | Hub | In-Progress | Progress | Final Output | Checkpoints |
 |-----|-------------|----------|-------------|-------------|
-| `/hub-setup` | — | — | `.opencode/state/init/` | `.opencode/state/init/init-checkpoint.json` |
-| `/think-hub` | `.opencode/state/ideation/work-products/` | — | `.opencode/state/ideation/` | — |
-| `/orchestrate-hub` | `.opencode/state/orchestration/progress/` | `.opencode/state/orchestration/progress/` | `.opencode/state/orchestration/` | `.opencode/state/orchestration/checkpoints/` |
-| `/knowledge-hub` | — | — | `.opencode/context/` (durable) / `.opencode/state/harvest/` (session/PII) | — |
+| `/hubs-00-bootstrap` | — | — | `.opencode/state/init/` | `.opencode/state/init/init-checkpoint.json` |
+| `/hubs-03-think` | `.opencode/state/ideation/work-products/` | — | `.opencode/state/ideation/` | — |
+| `/hubs-06-run` | `.opencode/state/orchestration/progress/` | `.opencode/state/orchestration/progress/` | `.opencode/state/orchestration/` | `.opencode/state/orchestration/checkpoints/` |
+| `/hubs-08-remember` | — | — | `.opencode/context/` (durable) / `.opencode/state/harvest/` (session/PII) | — |
 | all other menus | — (stateless) | — | — | — |
 
 ## Durable Context Paths

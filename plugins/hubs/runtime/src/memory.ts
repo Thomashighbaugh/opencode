@@ -2,8 +2,8 @@
  * MemoryService — learn, recall, relate, forget.
  *
  * Shares the same .opencode/state/vector/memory.db target as the
- * knowledge-hub subcommands (capture, memory, session, vectorize, search,
- * consume). Runtime and knowledge-hub operate on identical tables, so memories
+ * hubs-08-remember subcommands (capture, memory, session, vectorize, search,
+ * consume). Runtime and hubs-08-remember operate on identical tables, so memories
  * created by either are visible to both.
  *
  * Embedding / rerank / classification reuse the local ONNX runtime from

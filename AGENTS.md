@@ -7,7 +7,7 @@
 - **1 primary agent** (`hubs`), the only entry point, plus **31 subagents** (`mode: subagent`).
 - **74 global skills** in `skills/`, plus plugin-bundled skills (hubs, command-hooks, hooks,
   design-system) registered by their plugins via `ctx.skill.transform`; **30 TypeScript tools**
-  (`tools/`, registered by `plugins/tools/`); **190 hub subcommand specs** across **10 hub menus**.
+  (`tools/`, registered by `plugins/tools/`); **56 hub subcommands (171 modes)** across **11 hub menus**.
 - A skill owned by a plugin lives only inside that plugin. `skills/` is for unowned skills.
   See `rules/drift-guard.md`.
 - **V2 config only** in `opencode.jsonc`: `providers`, `agents`, `plugins`, `mcp.servers`,
@@ -59,7 +59,7 @@ Also always on: `auto-commit.md`, `code-search-first.md`, `adhd-mode.md`, `antis
 | Context | `.opencode/context/` | committed |
 | Secrets | `.opencode/state/sessions/` | ignored |
 
-Context operations are manual (`/knowledge-hub`). Version control is automatic: the working tree is
+Context operations are manual (`/hubs-08-remember`). Version control is automatic: the working tree is
 committed once per turn at idle (`rules/auto-commit.md`). Never `git push` unless asked.
 
 ## Modes
@@ -88,32 +88,37 @@ error will finish; do not retry it.
 
 ## Hub Commands
 
-Menus carry a `-hub` suffix so they never collide with built-in slash commands (`/git`, `/plan`,
-`/build`). Three deliberate exceptions: `/hub-setup` (the first command a newcomer types), `/goal`
-and `/todo` (TUI-only).
+Menus are lifecycle phases, numbered `hubs-00-bootstrap` to `hubs-10-observe`. The id is the slash command.
+Overlapping subcommands were merged into one subcommand with modes: `/hubs-06-run loop --mode ralph`.
+A bare subcommand lists its modes with a description each. Modifiers combine with any mode
+(`--harden`, `--journal`). `/goal` and `/todo` are TUI-only exceptions.
 
 | Command | # | Subcommands |
 |--------|--:|-------------|
-| `/hub-setup` | 29 | add, config-orchestrator, config, create, detect, doctor, edit, find-assets, find, info, init-resources, list, map-codebase, migrate-v2, package, prompt-simplifier, provision, recommend, refresh, remove, reset, scan, setup-status, setup, sync, tag, update, validate, verify |
-| `/knowledge-hub` | 20 | capture, compact, compress, consolidate-telemetry, consume, context, context-audit, diff, expand, export, graph, memory, prune, recall, resume-memory, resume-memory-lean, secondbrain, session, vectorize, yt-transcript |
-| `/research-hub` | 15 | analyst, analyze-patterns, compare, competitive-analysis, convention-extractor, deep-research, document-specialist, explore, extract-standards, library-docs, research, scientist, sciomc, tech-eval, web-research |
-| `/think-hub` | 33 | adversarial-debate, bottom-up, brainstorm, cleanroom, constitution, ddd, decomposition, deep-dive, deep-thinker, double-diamond, effort-estimator, event-storming, grill, impact-mapping, improvements, deep, jtbd, lean-canvas, opro, plan-execute, plan-status, plan, pwf, ralplan, refine, requirements-analyzer, resume-thinking, rpikit, spark, spiral, story-mapping, top-down, tree-of-thoughts |
-| `/build-hub` | 13 | arch-prep, architecture, brownfield, cleanup, executor, modernize, modularity, optimize, overhaul, pipeline, refactor, simplify, vibe-code |
-| `/verify-hub` | 23 | antislop-audit, audit, code-review, converge, create-tests, critic, debugger, deep-bug-hunt, insights, organize, purge, qa-tester, retrospect, review, sandbox, sec-scan, security-reviewer, self-improve, sweep, tdd, test-engineer, tracer, workspace |
-| `/orchestrate-hub` | 29 | autopilot, cc10x, ccg, consensus, delegate, devin, evolutionary, gastown, gsd, harden, hive-plan, hive, journal, maestro, metaswarm, pair, ralph, react, remediate, resume-orchestration, ruflo, run-status, self-assess, spec-driven, state-machine, subagent-driven, swarm, team, ultrawork |
-| `/git-hub` | 9 | archive, commit, commit-drafter, gh, git-cleanup, git-master, git-stage-thread, pr, release |
-| `/copyedit-hub` | 11 | agents-md, changelog, comms, copywrite, docs, humanize, naming, readme, readme-craft, voice, writer |
-| `/runtime-hub` | 8 | runtime-doctor, runtime-flags, runtime-status, token-use-audit, token-use-coach, token-use-report, token-use-route, token-use-savings |
+| `/hubs-00-bootstrap` | 7 | constitution, doctor, map, migrate, refresh, reset, setup |
+| `/hubs-01-assets` | 10 | config, edit, find, inspect, new, package, prompt, remove, sync, validate |
+| `/hubs-02-research` | 5 | codebase, data, evaluate, lookup, web |
+| `/hubs-03-think` | 5 | challenge, ideate, model, plan, requirements |
+| `/hubs-04-build` | 4 | architecture, implement, optimize, refactor |
+| `/hubs-05-verify` | 5 | audit, debug, hygiene, review, test |
+| `/hubs-06-run` | 5 | delegate, loop, panel, pipeline, swarm |
+| `/hubs-07-ship` | 4 | commit, github, release, tidy |
+| `/hubs-08-remember` | 6 | capture, context, ingest, learn, recall, window |
+| `/hubs-09-write` | 2 | copy, docs |
+| `/hubs-10-observe` | 3 | sandbox, status, tokens |
 
-Old names still resolve through `LEGACY_ROUTE_MAP` in `plugins/hubs/data/hub-data.ts`:
-`/init-project <sub>` and `/scaffold-hub <sub>` both route to `/hub-setup <sub>`.
+Every pre-restructure name still resolves and preselects its mode: `/orchestrate-hub ralph` opens
+`/hubs-06-run loop --mode ralph`, `/copyedit-hub agents-md` opens `/hubs-00-bootstrap map --mode agents-md`.
+`/init-project <sub>` and `/scaffold-hub <sub>` resolve the same way. The maps are `LEGACY_ROUTE_MAP`
+in `plugins/hubs/data/hub-data.ts` and `NEW_ROUTE_MAP` in `plugins/hubs/data/legacy-routes.ts`.
+The `resume-*` subcommands and `verify-hub/workspace`, `copyedit-hub/voice` were deleted.
 
 ### Routing
 
 Each subcommand has a spec in `plugins/hubs/data/hubs/<hub>/<subcommand>.ts` holding
 `detailedDescription`, `tools`, `rules`, `relatedSkills`, `examples`, and `warnings`.
 
-- **Direct selection** (`/orchestrate-hub ralph`): `hubMenu route` returns the full spec in one
+- **Direct selection** (`/hubs-06-run loop --mode ralph`): `hubMenu route` returns the full spec in one
   response, with rules inlined and skill pointers resolved.
 - **Routing** (bare hub plus a task, or pure NL): `hubMenu menu` returns the slim identity slice;
   call `route` for the chosen subcommand.

@@ -4,11 +4,11 @@
  * MEMORY
  *   MemoryService, the memory_learn/recall/get/forget tools, per-turn memory
  *   injection, and decision/artifact promotion. Local embeddings + sqlite-vec +
- *   rerank over .opencode/state/vector/memory.db, shared with knowledge-hub.
+ *   rerank over .opencode/state/vector/memory.db, shared with hubs-08-remember.
  *
  * TOKEN EFFICIENCY
  *   Fill %, quality scoring, request accounting, mechanical alternatives, shell
- *   output compression, and nudges. Backs the runtime-hub token-use subcommands.
+ *   output compression, and nudges. Backs the hubs-10-observe token and status subcommands.
  *
  * Hubs owns the registration: this module exports setup() and is called from
  * plugins/hubs/index.ts. There is no standalone plugin.
@@ -162,8 +162,8 @@ export default {
               },
             })
             // Single mechanical dispatcher for the runtime runtime actions. The
-            // hubs menus call this (knowledge-hub memory/context commands,
-            // runtime-hub token-use commands) so the user never types /runtime.
+            // hubs menus call this (hubs-08-remember memory/context commands,
+            // hubs-10-observe token commands) so the user never types /runtime.
             editor.add({
               name: "runtime",
               input: {

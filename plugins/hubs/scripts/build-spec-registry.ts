@@ -33,7 +33,7 @@ const OUTPUT_PATH = path.join(HUBS_DIR, "spec-registry.json")
 const SPEC_FIELDS = [
   "label", "description", "reminder", "skill", "agent", "command",
   "inline", "phases", "detailedDescription", "tools", "rules",
-  "relatedSkills", "examples", "warnings",
+  "relatedSkills", "examples", "warnings", "modes", "modifiers",
 ] as const
 
 // ─── Logic ────────────────────────────────────────────────────────────

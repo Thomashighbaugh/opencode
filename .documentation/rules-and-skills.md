@@ -129,7 +129,7 @@ See [Knowledge Plane](knowledge-plane.md).
 
 ### Hubs
 
-`hubMenu` plus one manifest per hub (`plugins/hubs/data/hub-<name>.ts`).
+`hubMenu` plus one manifest per hub (`plugins/hubs/data/<hub>.ts`).
 See [Hub Command System](../plugins/hubs/AGENTS.md).
 
 ### Caching

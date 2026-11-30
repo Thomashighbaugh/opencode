@@ -48,22 +48,25 @@ plugins/hubs/
 ├── src/core.ts             # Registry + router (hubNames, hubSummaries, hub, route)
 └── data/
     ├── hub-data.ts         # Types, loaders, HUB_FILE_MAP, SUBCOMMAND_DIR_MAP, LEGACY_ROUTE_MAP
-    ├── hub-<name>.ts       # Thin manifest (9 files) — identity slice only
+    ├── hub-<id>.ts         # Thin manifest (11 files) — identity slice only
+    ├── legacy-routes.ts    # NEW_ROUTE_MAP: old hub/sub name -> new hub/sub#mode
     └── hubs/
-        ├── hub-setup/        # 29 specs + index.ts
-        ├── knowledge-hub/    # 24
-        ├── research-hub/     # 15
-        ├── think-hub/        # 33
-        ├── build-hub/        # 13
-        ├── verify-hub/       # 23
-        ├── orchestrate-hub/  # 29
-        ├── git-hub/          # 10
-        ├── runtime-hub/      #  8
+        ├── hubs-00-bootstrap/      # 7 subcommands, modes inside each spec
+        ├── hubs-01-assets/         # 10
+        ├── hubs-02-research/       # 5
+        ├── hubs-03-think/          # 5
+        ├── hubs-04-build/          # 4
+        ├── hubs-05-verify/         # 5
+        ├── hubs-06-run/            # 5
+        ├── hubs-07-ship/           # 4
+        ├── hubs-08-remember/       # 6
+        ├── hubs-09-write/          # 2
+        ├── hubs-10-observe/       # 3
         └── spec-registry.json
-
+```
 
 Subcommand index.ts files are generated. After adding, moving, or renaming a spec, regenerate them
-and rebuild the registry with bun plugins/hubs/scripts/build-spec-registry.ts.```
+and rebuild the registry with bun plugins/hubs/scripts/build-spec-registry.ts.
 
 ## Legacy Routing
 
@@ -80,197 +83,65 @@ of `design-hub` — where "design" ambiguously spanned visual UI/UX and project 
 Every vacated `<hub>/<sub>` key was added to `LEGACY_ROUTE_MAP`, so a saved `/knowledge-hub resume`
 prompt still resolves.
 
-## Delegation Table (190 subcommands)
+## Delegation Table (56 subcommands)
 
-| Menu | Subcommand | Delegation |
-|------|-----------|------------|
-| `hub-setup` | `add` | inline |
-| `hub-setup` | `config-orchestrator` | @config-orchestrator |
-| `hub-setup` | `config` | opencode-configure |
-| `hub-setup` | `create` | inline |
-| `hub-setup` | `detect` | stack-detector |
-| `hub-setup` | `doctor` | inline |
-| `hub-setup` | `edit` | inline |
-| `hub-setup` | `find-assets` | inline |
-| `hub-setup` | `find` | inline |
-| `hub-setup` | `info` | inline |
-| `hub-setup` | `init-resources` | inline |
-| `hub-setup` | `list` | inline |
-| `hub-setup` | `map-codebase` | inline |
-| `hub-setup` | `migrate-v2` | hubs-setup |
-| `hub-setup` | `package` | inline |
-| `hub-setup` | `prompt-simplifier` | @prompt-simplifier |
-| `hub-setup` | `provision` | project-config-composer |
-| `hub-setup` | `recommend` | stack-recommender |
-| `hub-setup` | `refresh` | init-project |
-| `hub-setup` | `remove` | inline |
-| `hub-setup` | `reset` | inline |
-| `hub-setup` | `scan` | inline |
-| `hub-setup` | `setup-status` | inline |
-| `hub-setup` | `setup` | init-project |
-| `hub-setup` | `sync` | inline |
-| `hub-setup` | `tag` | tag-resources |
-| `hub-setup` | `update` | inline |
-| `hub-setup` | `validate` | inline |
-| `hub-setup` | `verify` | verify |
-| `knowledge-hub` | `capture` | remember |
-| `knowledge-hub` | `compact` | inline |
-| `knowledge-hub` | `compress` | inline |
-| `knowledge-hub` | `consolidate-telemetry` | inline |
-| `knowledge-hub` | `consume` | inline |
-| `knowledge-hub` | `context` | inline |
-| `knowledge-hub` | `context-audit` | inline |
-| `knowledge-hub` | `diff` | inline |
-| `knowledge-hub` | `expand` | inline |
-| `knowledge-hub` | `export` | inline |
-| `knowledge-hub` | `graph` | graph-thinking |
-| `knowledge-hub` | `memory` | remember |
-| `knowledge-hub` | `prune` | inline |
-| `knowledge-hub` | `recall` | inline |
-| `knowledge-hub` | `resume-memory` | inline |
-| `knowledge-hub` | `resume-memory-lean` | inline |
-| `knowledge-hub` | `secondbrain` | inline |
-| `knowledge-hub` | `session` | inline |
-| `knowledge-hub` | `vectorize` | inline |
-| `knowledge-hub` | `yt-transcript` | wiki |
-| `research-hub` | `analyst` | @analyst |
-| `research-hub` | `analyze-patterns` | inline |
-| `research-hub` | `compare` | inline |
-| `research-hub` | `competitive-analysis` | inline |
-| `research-hub` | `convention-extractor` | @convention-extractor |
-| `research-hub` | `deep-research` | inline |
-| `research-hub` | `document-specialist` | @document-specialist |
-| `research-hub` | `explore` | @explore |
-| `research-hub` | `extract-standards` | code-standards-extractor |
-| `research-hub` | `library-docs` | inline |
-| `research-hub` | `research` | inline |
-| `research-hub` | `scientist` | @scientist |
-| `research-hub` | `sciomc` | sciomc |
-| `research-hub` | `tech-eval` | inline |
-| `research-hub` | `web-research` | inline |
-| `think-hub` | `adversarial-debate` | inline |
-| `think-hub` | `bottom-up` | inline |
-| `think-hub` | `brainstorm` | inline |
-| `think-hub` | `cleanroom` | inline |
-| `think-hub` | `constitution` | inline |
-| `think-hub` | `ddd` | inline |
-| `think-hub` | `decomposition` | inline |
-| `think-hub` | `deep-dive` | deep-dive |
-| `think-hub` | `deep-thinker` | deep-thinker |
-| `think-hub` | `double-diamond` | inline |
-| `think-hub` | `effort-estimator` | @effort-estimator |
-| `think-hub` | `event-storming` | inline |
-| `think-hub` | `grill` | grilling |
-| `think-hub` | `impact-mapping` | inline |
-| `think-hub` | `improvements` | inline |
-| `think-hub` | `deep` | deep-interview |
-| `think-hub` | `jtbd` | inline |
-| `think-hub` | `lean-canvas` | inline |
-| `think-hub` | `opro` | opro |
-| `think-hub` | `plan-execute` | plan-execute |
-| `think-hub` | `plan-status` | inline |
-| `think-hub` | `plan` | plan |
-| `think-hub` | `pwf` | inline |
-| `think-hub` | `ralplan` | ralplan |
-| `think-hub` | `refine` | idea-refine |
-| `think-hub` | `requirements-analyzer` | @requirements-analyzer |
-| `think-hub` | `resume-thinking` | inline |
-| `think-hub` | `rpikit` | inline |
-| `think-hub` | `spark` | inline |
-| `think-hub` | `spiral` | inline |
-| `think-hub` | `story-mapping` | inline |
-| `think-hub` | `top-down` | inline |
-| `think-hub` | `tree-of-thoughts` | tree-of-thoughts |
-| `build-hub` | `arch-prep` | architect |
-| `build-hub` | `architecture` | improve-codebase-architecture |
-| `build-hub` | `brownfield` | brownfield |
-| `build-hub` | `cleanup` | ai-slop-cleaner |
-| `build-hub` | `executor` | @executor |
-| `build-hub` | `modernize` | code-simplification |
-| `build-hub` | `modularity` | architect |
-| `build-hub` | `optimize` | inline |
-| `build-hub` | `overhaul` | overhaul |
-| `build-hub` | `pipeline` | inline |
-| `build-hub` | `refactor` | code-simplification |
-| `build-hub` | `simplify` | code-simplification |
-| `build-hub` | `vibe-code` | vibe-code |
-| `verify-hub` | `antislop-audit` | inline |
-| `verify-hub` | `audit` | inline |
-| `verify-hub` | `code-review` | code-reviewer |
-| `verify-hub` | `converge` | inline |
-| `verify-hub` | `create-tests` | inline |
-| `verify-hub` | `critic` | @critic |
-| `verify-hub` | `debugger` | @debugger |
-| `verify-hub` | `deep-bug-hunt` | inline |
-| `verify-hub` | `insights` | insights |
-| `verify-hub` | `organize` | file-organizer |
-| `verify-hub` | `purge` | inline |
-| `verify-hub` | `qa-tester` | @qa-tester |
-| `verify-hub` | `retrospect` | inline |
-| `verify-hub` | `review` | inline |
-| `verify-hub` | `sandbox` | inline |
-| `verify-hub` | `sec-scan` | inline |
-| `verify-hub` | `security-reviewer` | @security-reviewer |
-| `verify-hub` | `self-improve` | self-improvement |
-| `verify-hub` | `sweep` | inline |
-| `verify-hub` | `tdd` | inline |
-| `verify-hub` | `test-engineer` | @test-engineer |
-| `verify-hub` | `tracer` | @tracer |
-| `verify-hub` | `workspace` | inline |
-| `orchestrate-hub` | `autopilot` | autopilot |
-| `orchestrate-hub` | `cc10x` | inline |
-| `orchestrate-hub` | `ccg` | ccg |
-| `orchestrate-hub` | `consensus` | inline |
-| `orchestrate-hub` | `delegate` | opencode-delegate |
-| `orchestrate-hub` | `devin` | inline |
-| `orchestrate-hub` | `evolutionary` | inline |
-| `orchestrate-hub` | `gastown` | inline |
-| `orchestrate-hub` | `gsd` | inline |
-| `orchestrate-hub` | `harden` | harden |
-| `orchestrate-hub` | `hive-plan` | inline |
-| `orchestrate-hub` | `hive` | hive-methodology |
-| `orchestrate-hub` | `journal` | inline |
-| `orchestrate-hub` | `maestro` | inline |
-| `orchestrate-hub` | `metaswarm` | inline |
-| `orchestrate-hub` | `pair` | inline |
-| `orchestrate-hub` | `ralph` | ralph |
-| `orchestrate-hub` | `react` | inline |
-| `orchestrate-hub` | `remediate` | inline |
-| `orchestrate-hub` | `resume-orchestration` | inline |
-| `orchestrate-hub` | `ruflo` | inline |
-| `orchestrate-hub` | `run-status` | inline |
-| `orchestrate-hub` | `self-assess` | self-improve |
-| `orchestrate-hub` | `spec-driven` | inline |
-| `orchestrate-hub` | `state-machine` | inline |
-| `orchestrate-hub` | `subagent-driven` | subagent-driven-development |
-| `orchestrate-hub` | `swarm` | swarm |
-| `orchestrate-hub` | `team` | team |
-| `orchestrate-hub` | `ultrawork` | ultrawork |
-| `git-hub` | `archive` | inline |
-| `git-hub` | `commit` | conventional-commit |
-| `git-hub` | `commit-drafter` | @commit-drafter |
-| `git-hub` | `gh` | github-ops |
-| `git-hub` | `git-cleanup` | inline |
-| `git-hub` | `git-master` | @git-master |
-| `git-hub` | `git-stage-thread` | inline |
-| `git-hub` | `pr` | github-ops |
-| `git-hub` | `release` | inline |
-| `copyedit-hub` | `agents-md` | deepinit |
-| `copyedit-hub` | `changelog` | changelog-generator |
-| `copyedit-hub` | `comms` | professional-communication |
-| `copyedit-hub` | `copywrite` | antislop-copywriting |
-| `copyedit-hub` | `docs` | deepinit |
-| `copyedit-hub` | `humanize` | humanizer |
-| `copyedit-hub` | `naming` | naming-cheatsheet |
-| `copyedit-hub` | `readme` | readme-updater |
-| `copyedit-hub` | `readme-craft` | crafting-effective-readmes |
-| `copyedit-hub` | `voice` | writer-memory |
-| `copyedit-hub` | `writer` | @writer |
-| `runtime-hub` | `runtime-doctor` | inline |
-| `runtime-hub` | `runtime-flags` | inline |
-| `runtime-hub` | `runtime-status` | inline |
-| `runtime-hub` | `token-use-audit` | inline |
-| `runtime-hub` | `token-use-coach` | inline |
-| `runtime-hub` | `token-use-report` | inline |
-| `runtime-hub` | `token-use-route` | inline |
-| `runtime-hub` | `token-use-savings` | inline |
+Modes are chosen with `--mode <id>`; `+x` entries are modifiers (`--x`).
+
+| Hub | Subcommand | Delegation | Modes |
+|-----|------------|------------|-------|
+| `hubs-00-bootstrap` | `constitution` | inline |  |
+| `hubs-00-bootstrap` | `doctor` | inline | install, runtime, references |
+| `hubs-00-bootstrap` | `map` | inline | codebase, agents-md |
+| `hubs-00-bootstrap` | `migrate` | hubs-setup |  |
+| `hubs-00-bootstrap` | `refresh` | init-project |  |
+| `hubs-00-bootstrap` | `reset` | inline |  |
+| `hubs-00-bootstrap` | `setup` | inline | detect, recommend, provision, full, status |
+| `hubs-01-assets` | `config` | inline | jsonc, orchestrator |
+| `hubs-01-assets` | `edit` | inline | interactive, creator |
+| `hubs-01-assets` | `find` | inline | local, registry |
+| `hubs-01-assets` | `inspect` | inline | list, inventory, one |
+| `hubs-01-assets` | `new` | inline | quick, full, init-dirs |
+| `hubs-01-assets` | `package` | inline |  |
+| `hubs-01-assets` | `prompt` | inline | simplify, opro |
+| `hubs-01-assets` | `remove` | inline |  |
+| `hubs-01-assets` | `sync` | inline |  |
+| `hubs-01-assets` | `validate` | inline | structure, tags |
+| `hubs-02-research` | `codebase` | inline | search, patterns, conventions, style-guide |
+| `hubs-02-research` | `data` | @scientist |  |
+| `hubs-02-research` | `evaluate` | inline | compare, tech, competitive |
+| `hubs-02-research` | `lookup` | inline | library, external |
+| `hubs-02-research` | `web` | inline | quick, multi, report, parallel |
+| `hubs-03-think` | `challenge` | inline | grill, adversarial-debate, ralplan |
+| `hubs-03-think` | `ideate` | inline | brainstorm, spark, refine, double-diamond, tree-of-thoughts, thinking-partner |
+| `hubs-03-think` | `model` | inline | ddd, event-storming, top-down, bottom-up, cleanroom |
+| `hubs-03-think` | `plan` | inline | interview, decomposition, spiral, rpikit, pwf, estimate, status |
+| `hubs-03-think` | `requirements` | inline | interview, analyze, gap-analysis, jtbd, story-mapping, impact-mapping, lean-canvas |
+| `hubs-04-build` | `architecture` | inline | friction, boundaries, prep |
+| `hubs-04-build` | `implement` | inline | direct, prose-to-app, existing |
+| `hubs-04-build` | `optimize` | inline |  |
+| `hubs-04-build` | `refactor` | inline | restructure, simplify, modernize, deslop, naming |
+| `hubs-05-verify` | `audit` | inline | health, security-scan, improvements, overhaul, convergence |
+| `hubs-05-verify` | `debug` | inline | root-cause, trace, trace-then-spec |
+| `hubs-05-verify` | `hygiene` | inline | gitignore, stale-runs, duplicates |
+| `hubs-05-verify` | `review` | inline | changes, code, critic, security, bugs, slop |
+| `hubs-05-verify` | `test` | inline | strategy, generate, tdd, qa |
+| `hubs-06-run` | `delegate` | inline | delegate, cc10x, status; +harden, +journal |
+| `hubs-06-run` | `loop` | inline | ralph, react, self-assess, evolutionary, autopilot, devin; +harden, +journal |
+| `hubs-06-run` | `panel` | inline | consensus, ccg, pair; +harden, +journal |
+| `hubs-06-run` | `pipeline` | inline | stages, maestro, gsd, spec-driven, state-machine, gastown, plan-execute; +harden, +journal |
+| `hubs-06-run` | `swarm` | inline | team, swarm, hive, hive-plan, ruflo, metaswarm, ultrawork, subagent-driven; +harden, +journal |
+| `hubs-07-ship` | `commit` | inline | draft, atomic, conventional, stage-thread |
+| `hubs-07-ship` | `github` | inline | pr, ci-fix, raw |
+| `hubs-07-ship` | `release` | inline | full, notes |
+| `hubs-07-ship` | `tidy` | inline | branches, cleanup |
+| `hubs-08-remember` | `capture` | inline | session, capture, memory, telemetry |
+| `hubs-08-remember` | `context` | inline | harvest, audit, diff, export, graph, prune, kb-init |
+| `hubs-08-remember` | `ingest` | inline | file, youtube |
+| `hubs-08-remember` | `learn` | inline | retrospect, insights, promote |
+| `hubs-08-remember` | `recall` | inline | search, reindex |
+| `hubs-08-remember` | `window` | inline | compact, compress, expand |
+| `hubs-09-write` | `copy` | inline | marketing, humanize, comms |
+| `hubs-09-write` | `docs` | inline | readme-rewrite, readme-new, technical |
+| `hubs-10-observe` | `sandbox` | inline |  |
+| `hubs-10-observe` | `status` | inline | live, flags, breakdown |
+| `hubs-10-observe` | `tokens` | inline | audit, coach, savings, route |

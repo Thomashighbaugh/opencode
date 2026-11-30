@@ -24,7 +24,7 @@ describe("vendored skills", () => {
   test("maps skills back to the hubs that cite them", () => {
     const map = skillHubMap()
     expect(map.size).toBeGreaterThan(30)
-    expect(map.get("conventional-commit")).toContain("git-hub")
+    expect(map.get("conventional-commit")).toContain("hubs-07-ship")
   })
 
   test("every cited skill id resolves to a vendored directory", () => {
@@ -38,10 +38,12 @@ describe("vendored skills", () => {
 describe("views", () => {
   test("loaded skills sort first and are filtered by scope", () => {
     const all = loadVendoredSkills()
-    const loaded = new Set([all[all.length - 1]!.id])
+    const cited = all.filter((skill) => skill.hubs.length > 0)
+    const pick = cited[cited.length - 1]!
+    const loaded = new Set([pick.id])
     const hubs = visibleSkills("hubs", loaded)
     expect(hubs.length).toBeGreaterThan(0)
-    expect(hubs[0]!.id).toBe(all[all.length - 1]!.id)
+    expect(hubs[0]!.id).toBe(pick.id)
 
     const onlyLoaded = visibleSkills("loaded", loaded)
     expect(onlyLoaded).toHaveLength(1)

@@ -3,8 +3,6 @@
  *
  * Faces:
  *   /<hub-name>        → picker over that hub's subcommands, submits the routed payload
- *   /hubs             → submits the hub index
- *   /hubs-skills      → hub-owned skill browser: preview (ctrl+p), insert @mention (ctrl+m)
  *   /hubs-settings    → display scope + token estimates
  *   sidebar           → skill list with loaded marks, hub tags, token estimates
  *
@@ -25,11 +23,7 @@ import { hub, hubNames, render, renderIndex, route, getDelegation } from "./src/
 import { loadSubcommandSpecFull } from "./data/hub-data"
 import {
   extractLoadedSkills,
-  formatTokenCount,
-  loadVendoredSkills,
-  visibleSkills,
   type SkillScope,
-  type VendoredSkill,
 } from "./src/skills"
 
 const definePlugin = (plugin: Plugin.Definition): Plugin.Definition => plugin
@@ -257,76 +251,47 @@ export default definePlugin({
         return
       }
       if (choice === "back" || choice === undefined) return "back"
-      await askAndSubmit(render(route(name, choice)), `${definition.name} — ${choice}`)
-    }
 
-    function openPreview(skill: VendoredSkill) {
-      const body = `${skill.id}  ·  ${formatTokenCount(skill.loadTokens)} tok  ·  ${skill.hubs.join(", ") || "unreferenced"}\n\n${skill.content}`
-      ctx.ui.dialog.show(() => (
-        <scrollbox width="100%" height="100%" scrollY>
-          <box flexDirection="column" padding={1}>
-            <text fg={ctx.theme.text.muted}>{body}</text>
-          </box>
-        </scrollbox>
-      ))
-      ctx.ui.dialog.set({ size: "xlarge", centered: true })
-    }
-
-    async function insertMention(skill: VendoredSkill) {
-      const location = ctx.location ?? ctx.data.location.default()
-      const registered = ctx.data.location.skill.list(location) ?? []
-      const index = registered.findIndex((entry) => entry.id === skill.id)
-      if (index < 0) return toast("Skill is not registered yet", "warning")
-      if (!ctx.keymap.commands().some((command) => command.id === "prompt.skills")) {
-        return toast("Native skill picker unavailable", "warning")
+      // A merged subcommand lists every mode with its description before the task prompt.
+      const spec = loadSubcommandSpecFull(name, choice)?.spec
+      const flagParts: string[] = []
+      if (spec?.modes?.length) {
+        const mode = await ctx.ui.dialog.select<string>({
+          title: `${choice}: pick a mode`,
+          placeholder: "Filter modes",
+          options: spec.modes.map((m) => ({
+            title: m.label,
+            value: m.id,
+            description: m.cost ? `${m.cost} ${m.description}` : m.description,
+            category: m.agent ? `agent: ${m.agent}` : "mode",
+          })),
+        })
+        if (mode === undefined) return "back"
+        flagParts.push(`--mode ${mode}`)
       }
-      ctx.keymap.dispatch("prompt.skills")
-      await new Promise((resolve) => setTimeout(resolve, 150))
-      ctx.keymap.dispatch("dialog.select.home")
-      for (let step = 0; step < index; step++) ctx.keymap.dispatch("dialog.select.next")
-      ctx.keymap.dispatch("dialog.select.submit")
-    }
-
-    async function openSkills() {
-      const location = ctx.location ?? ctx.data.location.default()
-      try {
-        await Promise.all([ctx.data.location.skill.sync(location), ctx.data.location.agent.sync(location)])
-      } catch {}
-
-      const skills = visibleSkills(prefs.scope, loaded())
-      if (skills.length === 0) return toast("No hub skills in this scope", "warning")
-
-      const choice = await ctx.ui.dialog.select<VendoredSkill>({
-        title: `Hub skills — ${skills.length}`,
-        placeholder: "Filter skills",
-        options: skills.map((skill) => ({
-          title: `${loaded().has(skill.id) ? "●" : "○"} ${skill.id}`,
-          value: skill,
-          description: skill.description,
-          category: skill.hubs.slice(0, 2).join(", ") || "unreferenced",
-        })),
-        search: (query, options) => {
-          const needle = query.trim().toLowerCase()
-          if (!needle) return options
-          return options.filter((option) =>
-            `${option.title} ${option.description ?? ""}`.toLowerCase().includes(needle),
-          )
-        },
-        actions: [
-          {
-            bind: "ctrl+p",
-            title: "Preview",
-            onTrigger: (skill) => openPreview(skill),
-          },
-          {
-            bind: "ctrl+m",
-            title: "Mention",
-            side: "right",
-            onTrigger: (skill) => void insertMention(skill),
-          },
-        ],
-      })
-      if (choice) openPreview(choice)
+      if (spec?.modifiers?.length) {
+        const remaining = [...spec.modifiers]
+        while (remaining.length) {
+          const picked = await ctx.ui.dialog.select<string>({
+            title: `${choice}: add a modifier (optional)`,
+            placeholder: "Pick one, or None to continue",
+            options: [
+              { title: "None", value: "", description: "Continue without another modifier", category: "modifier" },
+              ...remaining.map((m) => ({
+                title: m.label,
+                value: m.id,
+                description: m.cost ? `${m.cost} ${m.description}` : m.description,
+                category: "modifier",
+              })),
+            ],
+          })
+          if (!picked) break
+          flagParts.push(`--${picked}`)
+          remaining.splice(remaining.findIndex((m) => m.id === picked), 1)
+        }
+      }
+      const flags = flagParts.length ? flagParts.join(" ") : undefined
+      await askAndSubmit(render(route(name, choice, flags)), `${definition.name} — ${choice}${flags ? ` ${flags}` : ""}`)
     }
 
     async function openSettings() {
@@ -360,35 +325,8 @@ export default definePlugin({
           title: `Hub: ${name}`,
           group: "Hubs",
           slash: { name },
-          run: async () => {
-            const result = await openHub(name)
-            if (result === "back") await openHubPicker()
-          },
+          run: () => void openHub(name),
         })),
-        {
-          id: "hubs.index",
-          title: "Hubs — index",
-          group: "Hubs",
-          palette: true,
-          slash: { name: "hubs", arguments: true },
-          run: async (input) => {
-            const target = input?.trim()
-            if (target && hubNames().includes(target)) {
-              const result = await openHub(target)
-              if (result === "back") await openHubPicker()
-            } else {
-              await openHubPicker()
-            }
-          },
-        },
-        {
-          id: "hubs.skills",
-          title: "Hubs — skills",
-          group: "Hubs",
-          palette: true,
-          slash: { name: "hubs-skills" },
-          run: () => void openSkills(),
-        },
         {
           id: "hubs.settings",
           title: "Hubs — sidebar settings",
@@ -399,43 +337,6 @@ export default definePlugin({
         },
       ],
     }))
-
-    async function openHubPicker() {
-      while (true) {
-        const choice = await ctx.ui.dialog.select<string>({
-          title: `Hubs — ${hubNames().length} menus`,
-          placeholder: "Filter hubs",
-          options: hubNames().map((name) => {
-            const definition = hub(name)
-            return {
-              title: `/${name}`,
-              value: name,
-              description: definition?.description ?? "",
-              category: `${definition?.subcommands.length ?? 0} subcommands`,
-            }
-          }),
-          search: (query, options) => {
-            const needle = query.trim().toLowerCase()
-            if (!needle) return options
-            return options.filter((option) =>
-              `${option.title} ${option.description ?? ""}`.toLowerCase().includes(needle),
-            )
-          },
-          actions: [
-            {
-              bind: "ctrl+l",
-              title: "Index",
-              side: "right",
-              selection: "none",
-              onTrigger: () => void submit(renderIndex()),
-            },
-          ],
-        })
-        if (!choice) return
-        const result = await openHub(choice)
-        if (result !== "back") return
-      }
-    }
 
     ctx.ui.slot({
       append: "sidebar.content",

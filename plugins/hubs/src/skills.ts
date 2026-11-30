@@ -10,6 +10,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 import { hubNames, loadHub } from "./core"
+import { loadSubcommandSpec } from "../data/hub-data"
 
 export interface VendoredSkill {
   id: string
@@ -57,10 +58,15 @@ export function skillHubMap(): Map<string, string[]> {
     const definition = loadHub(name)
     if (!definition) continue
     for (const sub of definition.subcommands) {
-      if (!sub.skill) continue
-      const hubs = map.get(sub.skill) ?? []
-      if (!hubs.includes(name)) hubs.push(name)
-      map.set(sub.skill, hubs)
+      // A merged subcommand carries its skills on its modes, not on the subcommand itself.
+      const cited = new Set<string>()
+      if (sub.skill) cited.add(sub.skill)
+      for (const mode of loadSubcommandSpec(name, sub.label)?.modes ?? []) if (mode.skill) cited.add(mode.skill)
+      for (const skill of cited) {
+        const hubs = map.get(skill) ?? []
+        if (!hubs.includes(name)) hubs.push(name)
+        map.set(skill, hubs)
+      }
     }
   }
   return map
