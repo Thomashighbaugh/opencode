@@ -1,240 +1,181 @@
-# OpenCode Agent Harness
+# OpenCode Hubs
 
-A production-grade agentic AI configuration for [OpenCode 2](https://opencode.ai) — one primary
-agent and 31 specialised subagents, a hybrid retrieval plane, declarative event hooks, a
-13-hub/176-subcommand command system, a captured-document store, and a 1,350-test suite that
-asserts on *behaviour* rather than on source text.
+**A deeply customized harness for the OpenCode 2 coding agent: one primary agent, 31 specialists, 10 command menus, a local memory and retrieval plane, and a test suite that checks behaviour instead of prose.**
 
-The V2 configuration is `main`. The V1 configuration is frozen on branch `v1`, mirrored to its own
-remote (`Thomashighbaugh/opencode-v1`); it is not loaded by `opencode2`.
+This repository is the operator's entire agent environment. It is the layer between a model and a
+repository: which agent runs, what it may read, what it remembers, how work is routed, and what
+counts as done. The configuration is `main`. The older V1 setup is frozen on branch `v1` and
+mirrored to `Thomashighbaugh/opencode-v1`; `opencode2` does not load it.
 
-This repository is the agent's entire operating system. It is not a prompt collection: it is a
-runtime with policy enforcement, an incremental knowledge graph, a token budget, and an
-evaluation harness that fails when any of them stop working.
+If you are reviewing this as a work sample, read [Architecture](.documentation/architecture.md)
+first, then the three decisions in [Engineering decisions](#engineering-decisions-worth-inspecting).
 
-## Getting started
+## At a glance
+
+| | |
+|---|---|
+| Primary agent | 1 (`hubs`) |
+| Subagents | 31 specialists across planning, implementation, review, research, and workflow |
+| Command menus | 10 hubs, 190 subcommands |
+| Skills | 74 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
+| Tools | 30 TypeScript tools registered through the V2 plugin API |
+| Plugins | 9 packages |
+| Retrieval | 1,476 context chunks and 4,617 code chunks, plus a 6,488-node knowledge graph |
+| Memory | local SQLite with per-turn injection |
+| Tests | 1,151 Node tests, 137 Bun tests, CI on every push |
+
+## What this is
+
+An agent harness is policy, routing, memory, and verification around a model. Most prompt
+collections stop at instructions. This one turns the instructions into things that run:
+
+- a routing table that returns a full subcommand spec in one call,
+- hooks that enforce shell, HTTP, and file rules,
+- a local memory store that survives sessions,
+- a retrieval plane that indexes the config and the code without a daemon or a network call,
+- tests that fail when a rule is present but no longer wired to anything.
+
+The prompts still exist. They are not the mechanism.
+
+## Why it exists
+
+Off-the-shelf coding agents handle one task well and drift over a working week. Decisions get
+re-litigated, the same files get re-read, and rules decay into suggestions. The harness encodes the
+operating rules once, then makes them executable and testable:
+
+- **Routing**: 190 subcommands across 10 menus, each with tools, rules, related skills, examples, and warnings. A direct selection returns the whole spec; a vague request returns a slim index to route from.
+- **Memory**: decisions, gotchas, and preferences are stored locally, embedded, reranked, and injected into the next turn.
+- **Verification**: every rule, agent, skill, and delegation target has a test that fails when it stops resolving.
+- **Budget**: the prompt is measured, not guessed. Rules that only some workflows need are loaded on demand.
+
+## How it works
+
+### Routing
+
+`hubMenu route` returns the full subcommand spec in one response: detailed description, inlined
+rules, resolved skill pointers, examples, and warnings. `hubMenu menu` returns an identity slice for
+the case where the model has to choose. The specs live in `plugins/hubs/data/hubs/<hub>/` and are
+compiled into a registry that the router and the tests share.
+
+### Skills live with their owner
+
+A skill shipped by a plugin lives inside that plugin and is registered by it with
+`ctx.skill.transform`. `skills/` holds only skills that no plugin owns. The hubs plugin owns 64,
+command-hooks and hooks own one each, and design-system owns its copy of `antislop-ui`. This is
+enforced, not documented and forgotten.
+
+### Memory and token efficiency
+
+The standalone `rio` plugin was folded into `plugins/hubs/runtime` and split into two labels:
+**memory** (`memory_learn`, `memory_recall`, `memory_get`, `memory_forget`, per-turn injection) and
+**token efficiency** (fill, quality, request accounting, mechanical alternatives, shell compression).
+The memory database is shared with the knowledge commands, so a fact learned by either is visible to
+both.
+
+### Retrieval
+
+Two vector stores live under `.opencode/state/vector/`: markdown sources for context and declaration
+chunks for code. Embeddings and reranking run in process with ONNX models, so queries cost no
+provider tokens and need no daemon. A knowledge graph sits beside them for structural questions
+(what touches what, what breaks if this changes).
+
+### Verification
+
+The tests assert on behaviour: a subcommand resolves to a real file, a skill has frontmatter the
+loader can see, an on-demand rule is named by something that can load it, a plugin-owned skill is
+not duplicated in `skills/`, and the graph has no edgeless leaves. The suite runs in CI on every
+push, in two jobs: the global config and a provisioned sample project.
+
+## Engineering decisions worth inspecting
+
+### 1. The provider cap was measured, not assumed
+
+The hosted provider rejects a `messages` payload above 200,000 characters. The models declared
+200,000 to 1,000,000 token windows, so the client's automatic compaction could not see the limit:
+it compared tokens against a window four to twenty times larger than the real ceiling.
+
+A logging proxy established the exact rule: the cap applies to `messages` only, and tool
+definitions are not counted. The system prompt was 145,996 characters, leaving 54,004 for
+conversation, about one file read.
+
+The fixed cost came down in three moves:
+
+| Change | Effect |
+|---|---|
+| Moved six lookup-table rules on demand, left a 2 KB always-on digest | 43 KB out of every turn |
+| Rewrote `AGENTS.md` as pointers plus the counts that matter | 21,706 to 9,582 bytes |
+| Rewrote 89 skill descriptions to 100 characters or fewer, keeping trigger words | 22,582 to 8,497 bytes |
+
+Measured result: system prompt 119,715 characters, 80,285 characters of headroom. Verified with
+live multi-turn runs that load 20 to 75 KB of files and execute tools.
+
+### 2. Plugin boundaries are enforced by a test
+
+A duplicated skill is a skill that drifts. Fifty-six skills existed twice, once in `skills/` and
+once inside the hubs plugin, and five had already diverged. The fix was ownership plus a guard:
+
+- plugin-owned skills live only in the plugin,
+- no symlinks under `skills/` and none between plugins,
+- two plugins that genuinely need the same skill keep real copies, declared in `rules/drift-guard.md`,
+- the feature test fails on a duplicate, a symlink, or a drifted pair.
+
+### 3. One owner per subsystem
+
+The same principle retired the standalone menu plugin. Its memory and token-efficiency code moved
+into hubs, kept its behaviour, and lost its old name. The `/rio` route keys remain as legacy
+aliases so old invocations still resolve, but nothing user-facing is called rio any more.
+
+## Evidence
+
+| Check | Result |
+|---|---|
+| Node test suite | 1,151 passed |
+| Bun plugin suite | 137 passed |
+| TypeScript | `tsc --noEmit` clean |
+| CI | 2 jobs, about 30 seconds, green on `main` |
+| Vector stores | 103 context files, 510 code files, 0 errors |
+| Knowledge graph | 6,488 nodes, 44,123 edges, 0 edgeless leaves |
+| Live provider runs | single turn, 5-turn session, 22 to 75 KB context loads |
+
+## Limits
+
+- This is a personal harness tuned to one operator's workflow. It is not packaged for general installation.
+- Model availability depends on the upstream provider. Some models return errors that no client change can fix.
+- Long sessions still need manual compaction. Automatic compaction at a window small enough for the character cap proved unstable.
+- Tested on Linux with Bun and Node. Windows is untested.
+- The tests are config-level. This is not a hosted service, and there is no uptime claim.
+
+## Inspect it
 
 ```bash
-# Verify the whole system
-bun run test:run                          # 1331 tests
-npx tsc --noEmit -p tsconfig.json         # config + plugins
-npx tsc --noEmit -p skills/tsconfig.json  # skills
+bun run test:run                              # 1,151 Node tests
+bun run test:bun                              # 137 Bun tests
+npx tsc --noEmit                              # typecheck config, plugins, tools, tests
 
-# Rebuild the knowledge plane
-npx tsx skills/graph-context/scripts/graph.ts build
-npx tsx skills/graph-context/scripts/regen-index.ts
+node skills/vectorize-context/scripts/vectorize.ts --all
+node plugins/hubs/data/skills/graph-context/scripts/graph.ts stats --dir .
 ```
 
-Requires Bun and Node 20+. **No daemon and no network** after a one-time model fetch:
+The embeddings and reranker are local. Fetch the model weights once:
 
 ```bash
-npx tsx skills/vectorize-context/scripts/prefetch-models.ts   # ~340 MB, once
+npx tsx skills/vectorize-context/scripts/prefetch-models.ts
 ```
-
-Every model is then local: embeddings and reranking — no daemon and no network after a one-time model fetch.
 
 ## Documentation
 
 | Page | Covers |
-| ---- | ------ |
-| [Architecture](.documentation/architecture.md) | Layer-by-layer design, data flow, extension points |
-| [Event Interception](.documentation/plugins-hooks.md) | `plugins/hooks/` — modes, goal, telemetry, caching, vectorize |
-| [Command Hooks](.documentation/plugins-command-hooks.md) | `plugins/command-hooks/` — declarative shell hooks on events |
-| [Hub Plugin](plugins/hubs/AGENTS.md) | `plugins/hubs/` — picker, vendored corpus, sidebar, `hubDocs` |
-| [ONNX Runtime](.documentation/onnx-runtime.md) | Local embedder, reranker, and gate classifier — no daemon, pooling, measured thresholds |
-| [Memory System](.documentation/memory-system.md) | Durable context, state vs context, the wiki layer |
-| [Knowledge Plane](.documentation/knowledge-plane.md) | Graph + vector retrieval, invariants, incremental rebuilds |
-| [Orchestration](.documentation/subagent-orchestration.md) | 31 subagents, delegation, the `task` tool |
-| [Hub Library](.documentation/hub-library.md) | `hubDocs` capture store — layout, frontmatter, actions, integration |
-| [Rules & Skills](.documentation/rules-and-skills.md) | Rule loading, 127 skills, 29 tools |
-| [Efficiency](.documentation/request-token-efficiency.md) | Request and token budgets |
-| [Testing Strategy](.documentation/testing-strategy.md) | 1,350 behavioural tests and what they protect |
+|---|---|
+| [Architecture](.documentation/architecture.md) | Layers, data flow, extension points |
+| [Knowledge plane](.documentation/knowledge-plane.md) | Graph and vector stores |
+| [Memory system](.documentation/memory-system.md) | Storage, recall, injection |
+| [Rules and skills](.documentation/rules-and-skills.md) | What loads when, and why |
+| [Hooks](.documentation/plugins-hooks.md) | Lifecycle, modes, telemetry |
+| [Command hooks](.documentation/plugins-command-hooks.md) | Event-driven shell validation |
+| [ONNX runtime](.documentation/onnx-runtime.md) | Local embeddings and reranking |
+| [Request efficiency](.documentation/request-token-efficiency.md) | Budget measurement and prompt trimming |
+| [Hub library](.documentation/hub-library.md) | Captured documents and retrieval |
 
----
+## Contact
 
-## Why this exists
-
-Most agent configurations are a markdown file and good intentions. The failure modes are
-predictable and none of them crash — they are silent:
-
-- A caching layer that writes but is never read, so every turn re-pays for retrieval.
-- A knowledge graph that reports `18,000 edges` and contains 88 edges pointing at nodes that
-  do not exist, so `impact` analysis answers with confident nonsense.
-- A rule that says "verify your own work", which depends on the agent remembering it.
-- A skill that four hub commands delegate to, which has no frontmatter and is therefore
-  invisible to the loader.
-- A test suite that passes against code that never runs.
-
-Every subsystem here is built to make one of those failures **loud**. `rules/efficiency-first.md`
-is the standing constraint that shapes the whole design.
-
----
-
-## Architecture at a glance
-
-```
-                      ┌──────────────────────────────────────────────┐
-   user input  ──────▶│  plugins/hooks/index.ts  (V2 event adapter)   │
-                      │  hooks · modes · goal · telemetry · vectorize  │
-                      └───────┬──────────────────────────────┬─────────┘
-                              │                              │
-              ┌───────────────▼───────────┐     ┌────────────▼─────────────┐
-              │ retrieval (always local)  │     │ plugins/command-hooks/   │
-              │  graph (SQL) → vectors    │     │ declarative shell hooks  │
-              │  → rerank → token budget  │     │ + plugins/hubs (hubDocs) │
-              └───────────────┬───────────┘     └────────────┬─────────────┘
-                              │                              │
-                      ┌───────▼──────────────────────────────▼─────────┐
-                      │  1 + 31 agents · 127 skills · 29 tools       │
-                      │  13 hubs / 176 subcommands · 24 rules        │
-                      └──────────────────────────────────────────────┘
-```
-
-| Layer                | Implementation                                | Scale (measured)         |
-| -------------------- | --------------------------------------------- | ------------------------ |
-| Event interception   | `plugins/hooks/` (V2 adapter)                 | 8 hook points            |
-| Declarative hooks    | `plugins/command-hooks/`                      | 1,726 LOC, 7 modules     |
-| Hubs (V2)            | `plugins/hubs/` (router · picker · `hubDocs`)   | 176 subcommands, 8 doc actions |
-| Graph retrieval      | `skills/graph-context/scripts/graphlib.ts`     | 2,708 LOC                |
-| Vector retrieval     | `skills/vectorize-context/scripts/veclib.ts`   | 1,484 LOC                |
-| Tooling              | `tools/`                                      | 29 tools                 |
-| Evals                | `tests/`                                       | 1,350 tests, 27 files    |
-| Knowledge store      | SQLite                                        | 4,500+ nodes             |
-
----
-
-## The four things that make it an agent harness
-
-### 1. Hybrid retrieval: graph first, vectors second, budget always
-
-A local knowledge plane with no inference call on the hot path.
-
-- **Graph layer** — SQLite entity/relation store, incrementally derived from the symbol sidecar.
-  3,744 nodes, 22,551 edges, **zero dangling edges, zero edgeless nodes**. Enforced as
-  invariants, not maintained by hand.
-- **Vector layer** — local ONNX embeddings (384-dim BGE-small), 2,396 code chunks, 1,315 context
-  chunks, 2,660 symbols, 70,868 identifier postings for reverse "which files mention X" lookups.
-- **Reranking** — local BGE cross-encoder, degrading to distance ordering on failure.
-- **No daemon** — embedder, reranker, and gate classifier all run in-process on ONNX Runtime.
-  An unreachable model is a diagnostic, not an empty result set.
-- **Negative caching** — a query that matches nothing is remembered, so a miss is not re-run.
-
-Graph-only recall is pure SQL: **< 5 ms**, no child process, no model load.
-
-→ [`memory-system.md`](.documentation/memory-system.md) ·
-[`knowledge-plane.md`](.documentation/knowledge-plane.md)
-
-### 2. Event-driven declarative hooks
-
-Attach shell commands to tool and session events; inject their output into the agent's context.
-
-```jsonc
-{
-  "id": "typecheck-after-task",
-  "when": { "phase": "after", "tool": "task" },
-  "run": "npx tsc --noEmit",
-  "injectOn": "failure",
-  "inject": "Type errors after the subagent finished:\n{stdout}{stderr}"
-}
-```
-
-Two design decisions carry this:
-
-- **Injection is queued, not prompted.** Results enter the next turn's system transform via the
-  session queue. Upstream implementations use `client.session.promptAsync`, which costs a full
-  inference request per result. A test asserts the fallback is never taken.
-- **`injectOn: "failure"`** means a green check costs **zero tokens**. This is why the hook gets
-  used rather than switched off.
-
-→ [`plugins-command-hooks.md`](.documentation/plugins-command-hooks.md)
-
-### 3. A command system, not a slash-command pile
-
-13 topical hubs, 176 subcommands, two-tier routing. Bare hub → slim identity slice; explicit
-`/hub subcommand` → full spec in one response. **One LLM round-trip instead of two.**
-
-Every subcommand description is ≤ 80 characters and self-contained, because the TUI dialog shows
-a flat list with no hub name. Descriptions that name their hub are rejected by a test.
-
-→ [`plugins/hubs/AGENTS.md`](plugins/hubs/AGENTS.md)
-
-### 3b. A captured-document store, owned by the hub package
-
-`plugins/hubs/tools/library/` implements `hubDocs`: ingest, get, list, search, annotate,
-refresh, prune, migrate over `.opencode/context/library/`. The agent fetches with `ax` or an MCP;
-the tool never performs HTTP. Identity is `source_url + language + version`, dedupe is a content
-hash, revisions are git history, and documents over 40 KB split at H2. There are no content gates:
-exploit notes and pentest transcripts are stored and returned like any other document.
-
-→ [Hub Library](.documentation/hub-library.md)
-
-### 4. Evals that drive real code
-
-No test in this repository asserts that source text contains a substring. 1,350 tests drive the
-actual runtime:
-
-- **Behavioural** — hooks are invoked and their side effects observed.
-- **Database-level** — invariants are SQL queries over a live graph, not regexes.
-- **Adversarial** — a test asserts the injection path makes *zero* `promptAsync` calls.
-- **Regression-pinned** — the flaky wall-clock assertions that measured machine load were
-  replaced with assertions on mechanism.
-
-→ [`testing-strategy.md`](.documentation/testing-strategy.md)
-
----
-
-## Request and token efficiency as an architectural constraint
-
-| Technique                              | Effect                                                              |
-| -------------------------------------- | ------------------------------------------------------------------- |
-| Session-scoped positive + negative cache | A repeat turn costs **0** retrieval calls                          |
-| Long-lived query server                  | 1 child process serves N queries; no per-call model load             |
-| Read-only query path                     | Query never writes — the sync child is the sole writer              |
-| Node-first runtime resolution            | Bun crashes on `better-sqlite3`; children run under Node by default |
-| Per-turn token budget                    | A reminder under 600 chars instead of a wall of guidance           |
-| Readonly probe before write lock         | No exclusive DB lock when there is nothing to write                 |
-| Graph-only recall path                   | Pure SQL fallback when vectors are cold                            |
-
-→ [`request-token-efficiency.md`](.documentation/request-token-efficiency.md)
-
----
-
-## Repository layout
-
-```
-├── agents/                 31 subagent definitions
-├── skills/                 127 skills (+ vectorize-context, graph-context)
-├── rules/                  23 rules — preloaded or on demand
-├── tools/                  29 tool definitions (registered by plugins/tools/)
-├── plugins/                hubs · tools · hooks · command-hooks · todo · memory-system · token-optimizer · toon · ax-guard
-├── tests/                  1,350 tests across 27 files
-├── command-hooks.jsonc     global declarative hooks
-├── .documentation/         14 pages — architecture, plugins, memory, evals
-├── opencode.jsonc          plugin, MCP, instructions, references
-├── .documentation/         this documentation set
-└── .opencode/              state (ephemeral) + context (durable)
-```
-
----
-
-## Design commitments
-
-1. **Nothing loads silently.** A skill, rule, agent, or subcommand that is referenced but
-   unreachable fails a test. Four were found and fixed this way.
-2. **A hook never breaks a tool call.** Hook failures are contained and reported.
-3. **Derived state is verifiable.** Graph edges are checked against live nodes; a rebuild that
-   changes structure without a reason is impossible by construction.
-4. **Every regeneration is idempotent.** A settled rebuild reports zero work; a second build
-   skips. A derivation-rule change is versioned so it *cannot* skip.
-5. **Tests observe effects.** If a subsystem could be broken and the suite stay green, the test
-   is the bug.
-
----
-
-*This configuration was built and hardened against its own failure modes. Numbers quoted above
-are measured by the test suite or by `graph.ts stats`, not estimated.*
-
-**Keywords:** OpenCode plugin, agentic AI, agent harness, agent orchestration, multi-agent
-systems, hybrid retrieval, RAG, knowledge graph, vector search, MCP (Model Context Protocol),
-context engineering, prompt caching, token optimization, LLM evals, TypeScript, Bun, SQLite,
-deterministic tooling.
+GitHub: [@Thomashighbaugh](https://github.com/Thomashighbaugh)
