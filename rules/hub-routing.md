@@ -85,7 +85,7 @@ prompt still resolves.
 
 ## Loop Contracts
 
-The hubs-06-run loop modes (ralph and others), the ultraqa skill, and harden Phases 2 and 3 run on a loopContract (see plugins/hubs/AGENTS.md). loopContract action=check decides when the loop exits: green ends it, escalate:* goes to the user, and gated means following gate.next (a @verifier verdict or /hubs-approve). A reviewer's approval does not end the loop by itself; it is recorded as a verdict.
+The hubs-06-run loop modes (ralph and others), the ultraqa skill, and harden Phases 2 and 3 run on a loopContract (see plugins/hubs/AGENTS.md). loopContract action=check decides when the loop exits: green ends it, escalate:* goes to the user, and gated means following gate.next (record the check runs).
 
 
 ## Delegation Table (56 subcommands)

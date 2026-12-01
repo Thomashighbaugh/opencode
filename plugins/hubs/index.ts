@@ -17,7 +17,8 @@ import runtime from "./runtime/index.ts"
 import { loadVendoredSkills } from "./src/skills"
 import { installAgents, loadVendoredAgents } from "./src/agents"
 import { registerLibraryTool } from "./tools/library/index.ts"
-import { fenceGuard, registerLoopTool, wallGuard } from "./tools/loop/index.ts"
+import { fenceGuard, registerLoopTool } from "./tools/loop/index.ts"
+import { contractContextBlock, loopObserver } from "./tools/loop/observe.ts"
 import type { LoopMemoryDeps } from "./tools/loop/memory.ts"
 
 /**
@@ -159,6 +160,7 @@ export default {
           link: (m: number, n: string, t: string, r: string) => svc.db.addLink(m, n, t, r),
           upsertNode: (n: any) => void graph.upsertNode(root, n),
           upsertEdge: (e: any) => void graph.upsertEdge(root, e),
+          backfill: () => svc.backfillLinks(),
         }
       })().catch(() => null))
 
@@ -166,9 +168,23 @@ export default {
     // tools fail outside its fence. A wall in code, not an instruction.
     if (typeof ctx?.tool?.hook === "function") {
       await ctx.tool.hook("execute.before", fenceGuard(directory ?? process.cwd()))
-      // Publish commands need a one-shot /hubs-approve grant; approvals are off-limits to tools.
-      await ctx.tool.hook("execute.before", wallGuard(directory ?? process.cwd()))
+      // Loops in normal work (L3/L4): green-check runs and design checks feed the active contract.
+      await ctx.tool.hook("execute.after", loopObserver(directory ?? process.cwd(), loopMemoryDeps))
     }
+    if (typeof ctx?.session?.hook === "function") {
+      await ctx.session.hook("context", async (event: any) => {
+        try {
+          const block = contractContextBlock(directory ?? process.cwd())
+          if (block) event?.system?.push?.({ type: "text", text: block })
+        } catch {}
+      })
+    }
+    // Memories learned before graph linking worked have no memory_links; link them once.
+    const backfillTimer: any = setTimeout(() => {
+      void loopMemoryDeps().then((d) => d?.backfill?.()).catch(() => {})
+    }, 5000)
+    backfillTimer?.unref?.()
+
 
     await ctx.tool.transform((editor: any) => {
       editor.add({

@@ -59,12 +59,14 @@ describe("loop exit -> memory + graph", () => {
     expect(f.learned).toHaveLength(0)
     const r = await executeLoopTool(root, { action: "attempt", expected: "302 /login", saw: "302 /dashboard" }, f.memory, { git })
     expect(r.decision).toBe("escalate:same-saw")
-    expect(r.memory).toEqual({ node: "loop:fix-login-redirect", memories: [1, 2] })
+    expect(r.memory).toEqual({ node: "loop:fix-login-redirect", memories: [1, 2], frozen: 0 })
     expect(f.learned.every((l) => l.category === "gotcha")).toBe(true)
     expect(f.learned[0].files).toEqual(["auth/refresh.py", "auth/**"])
     expect(f.nodes[0]).toMatchObject({ id: "loop:fix-login-redirect", type: "loop" })
     expect(f.edges).toEqual([{ src: "loop:fix-login-redirect", dst: "file:auth/refresh.py", type: "uses" }])
-    expect(f.links.map((l) => l[3])).toEqual(["derived_from", "derived_from"])
+    expect(f.links.filter((l) => l[3] === "derived_from").map((l) => l[1])).toEqual(["loop:fix-login-redirect", "loop:fix-login-redirect"])
+    expect(f.links.filter((l) => l[3] === "owned_by")).toHaveLength(2)
+    expect(f.links.filter((l) => l[3] === "applies_to").map((l) => l[1])).toEqual(["file:auth/refresh.py", "file:auth/refresh.py"])
   })
 
   test("the next start of a similar task recalls those dead ends", async () => {

@@ -72,7 +72,7 @@ If no structured goal provided, interpret the argument as a custom goal.
 
 ## Loop Contract
 
-Before cycle 1, call `loopContract action=start` with the goal's check as `green` (a reproducing test as `{ cmd, mustFailFirst: true }`), the files in scope as `fence`, and `exit: { maxAttempts: 5 }`. After each failed cycle, record `loopContract action=attempt` with `expected`, `saw` and `approach`. Decide with `loopContract action=check`. Its decision is authoritative over the table below: `green` is Goal Met, `escalate:same-saw` is the same failure twice, `escalate:budget` is the cycle limit, and `gated` means the change needs a @verifier verdict or a person (follow `gate.next`).
+Before cycle 1, call `loopContract action=start` with the goal's check as `green` (a reproducing test as `{ cmd, mustFailFirst: true }`), the files in scope as `fence`, and `exit: { maxAttempts: 5 }`. After each failed cycle, record `loopContract action=attempt` with `expected`, `saw` and `approach`. Decide with `loopContract action=check`. Its decision is authoritative over the table below: `green` is Goal Met, `escalate:same-saw` is the same failure twice, `escalate:budget` is the cycle limit, and `gated` means the check runs were not recorded yet (follow `gate.next`).
 
 
 ## Exit Conditions

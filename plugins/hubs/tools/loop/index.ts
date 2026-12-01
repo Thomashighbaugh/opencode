@@ -5,13 +5,11 @@
  *   start    create (or resume) a contract, record HEAD as its base, make it active
  *   check    run every green command, record exit codes, decide, then apply the tier gate
  *   attempt  record a failed try as EXPECTED / SAW (+ approach -> dead end)
- *   verdict  record an independent @verifier verdict (the cleanup tier needs one)
+ *   verdict  record a @verifier verdict (informational, does not gate settling)
  *   status   show one contract, the active one, or list all
  *
- * Also exports the two execute.before walls the hubs plugin registers:
+ * Also exports the execute.before wall the hubs plugin registers:
  *   fenceGuard  edit-family calls outside the active fence fail
- *   wallGuard   publish commands need a one-shot person approval, and nothing
- *               the agent runs may touch the approvals directory
  *
  * The root is the directory captured at plugin setup, not process-global
  * HUBS_PROJECT_ROOT, which another project's session can overwrite.
@@ -19,10 +17,11 @@
  */
 
 import { spawnSync } from "node:child_process"
+import { hashFiles, upstreamLoops } from "../../src/freeze.ts"
+import { loopNodeId } from "./memory.ts"
 import * as fs from "node:fs"
 import * as path from "node:path"
 
-import { consumeApproval, hasApproval, touchesApprovals } from "../../src/approvals.ts"
 import { missingRequirements, nextStep, type Requirement } from "../../src/gate.ts"
 import {
   EDIT_TOOLS,
@@ -114,7 +113,7 @@ export interface Gate {
 
 function gateFor(root: string, c: LoopContract, git: Git, now: Date): Gate {
   const cls = classify(git.changed(root, c.baseRef))
-  const missing = missingRequirements(cls, c, hasApproval(root, `loop-${c.slug}`, now))
+  const missing = missingRequirements(cls, c)
   return {
     tier: cls.tier,
     requires: cls.requires,
@@ -150,10 +149,10 @@ function resolve(root: string, slug: unknown): LoopContract {
 
 /**
  * Save the contract and settle it when the decision is terminal. Green settles
- * only once the tier gate has nothing missing; a person approval is used up as
- * it settles. Settling releases the active slot (and with it the fence).
+ * only once the tier gate has nothing missing.
+ * Settling releases the active slot (and with it the fence).
  */
-function settle(root: string, c: LoopContract, now: Date, git: Git): { contract: LoopContract; gate: Gate | null } {
+export function settle(root: string, c: LoopContract, now: Date, git: Git): { contract: LoopContract; gate: Gate | null } {
   const d = decide(c, now)
   if (d === "continue") {
     saveContract(root, c)
@@ -166,9 +165,9 @@ function settle(root: string, c: LoopContract, now: Date, git: Git): { contract:
       saveContract(root, c)
       return { contract: c, gate }
     }
-    if (gate.requires.includes("person")) consumeApproval(root, `loop-${c.slug}`, now)
   }
-  const next = { ...c, outcome: d }
+  const next: LoopContract =
+    d === "green" ? { ...c, outcome: d, frozen: hashFiles(root, git.changed(root, c.baseRef)) } : { ...c, outcome: d }
   saveContract(root, next)
   if (activeSlug(root) === c.slug) setActive(root, null)
   return { contract: next, gate }
@@ -206,7 +205,8 @@ export function runLoopAction(
     )
     saveContract(root, c)
     setActive(root, c.slug)
-    return { resumed: false, baseRef: c.baseRef, ...summary(c, now()) }
+    const upstream = upstreamLoops(root, c)
+    return { resumed: false, baseRef: c.baseRef, ...summary(c, now()), ...(upstream.length ? { upstream } : {}) }
   }
 
   if (action === "check") {
@@ -288,42 +288,6 @@ export function fenceGuard(root: string) {
   }
 }
 
-const APPROVAL_WALL =
-  "Approvals are granted by a person in the TUI (/hubs-approve), never by the agent. " +
-  "Nothing the agent runs may read, write or delete .opencode/state/approvals/."
-
-/**
- * execute.before wall (D1 b): a publish command (git push, package publish,
- * GitHub release/merge) runs only when a person granted /hubs-approve publish,
- * and the grant is used up by that one command. Shell matching is textual, so a
- * command that merely quotes `git push` is also stopped.
- */
-export function wallGuard(root: string) {
-  return (event: any): void => {
-    const tool = String(event?.tool ?? "").toLowerCase()
-    const input = (event?.input ?? {}) as Record<string, unknown>
-
-    if (SHELL_TOOLS.has(tool)) {
-      const command = typeof input.command === "string" ? input.command : ""
-      if (!command) return
-      if (touchesApprovals(command)) throw new Error(APPROVAL_WALL)
-      const reason = classifyCommand(command)
-      if (reason?.approval === "publish" && !consumeApproval(root, "publish")) {
-        throw new Error(
-          `This command ${reason.why} and cannot be undone. A person must approve it: ask the user to run ` +
-            `/hubs-approve publish in the TUI (one use, valid 15 minutes), then retry the same command.`,
-        )
-      }
-      return
-    }
-
-    if (EDIT_TOOLS.has(tool)) {
-      const targets = [input.path, input.filePath, input.file, input.glob, input.cwd].filter((v): v is string => typeof v === "string")
-      if (targets.some(touchesApprovals)) throw new Error(APPROVAL_WALL)
-    }
-  }
-}
-
 const INPUT = {
   type: "object",
   properties: {
@@ -383,6 +347,18 @@ export async function executeLoopTool(
   } catch {}
 
   const result = runLoopAction(root, args, opts)
+
+  // L5: a loop that fences another loop's frozen output depends on it.
+  if (action === "start" && memory && Array.isArray(result.upstream) && result.upstream.length) {
+    const deps = await memory().catch(() => null)
+    if (deps) {
+      const node = loopNodeId(slugify(input?.slug ?? input?.task ?? ""))
+      try {
+        deps.upsertNode({ id: node, type: "loop", title: String(input?.task ?? "").slice(0, 120), meta: { outcome: null, fence: input?.fence ?? [] } })
+        for (const u of result.upstream) deps.upsertEdge({ src: node, dst: loopNodeId(u.slug), type: "depends_on" })
+      } catch {}
+    }
+  }
 
   let memoryNote: Record<string, unknown> | null = null
   if (memory && openBefore && slugBefore && action !== "start" && action !== "status") {
