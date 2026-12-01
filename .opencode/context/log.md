@@ -301,3 +301,7 @@ Chronological record of all wiki operations. Append-only.
 - **Status**: approved 2026-11-08; implementation in `plugins/token-optimizer/` (DB adapter, quality engine, checkpoints, continuity, pricing/savings, nudges, tools, optional compression/intel/TUI bar)
 - **Verification**: `bun test plugins/token-optimizer` (16 pass), `bunx vitest run` (full suite green), fresh `opencode2` config load accepted the plugin path
 - **Cross-references**: [[context/frameworks/token-optimizer-local-implementation]] ↔ [[context/research/opencode-v2-api/2026-11-06]]
+
+## [2026-12-01] library | ingest | x.com/loops-graphs-what-each-layer-fixes-and-what-it-breaks-5dae99
+
+- **Operation**: Loops, Graphs: What Each Layer Fixes and What It Breaks — revision 1

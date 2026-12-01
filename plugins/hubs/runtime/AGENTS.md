@@ -22,6 +22,7 @@ plugin and imports nothing back from the hub router.
 | `src/analyze.ts`, `src/quality.ts`, `src/intel.ts`, `src/nudges.ts` | Fill %, quality grade, digests, nudges |
 | `src/compress.ts`, `src/mechanical.ts` | Local output compression and tool-promotion helpers |
 | `src/memory.ts`, `src/db/` | Memory service and SQLite stores (memory + opencode telemetry) |
+| `src/jit.ts` | JIT memory: appends memories tied to the file or error a tool call just hit |
 | `src/checkpoint.ts`, `src/continuity.ts`, `src/compaction.ts` | Checkpoint / resume / compaction mode |
 | `src/pricing/`, `src/rerank.ts`, `src/text.ts`, `src/privacy.ts` | Cost table, reranking, text utils, redaction |
 | `test/` | Bun tests (`bun test plugins/runtime`) |
@@ -93,7 +94,20 @@ All default `true`, env-overridable:
 `HUBS_PRECISE_PROMPTS`, `HUBS_ANTI_DUPLICATION`, `HUBS_SINGLE_CONCERN`, `HUBS_QUICK_ROUTING`,
 `HUBS_PRE_COMPUTATION`, `HUBS_CUT_EXPLORE_AGENT`, `HUBS_PREFER_FEWER_LARGER_REQUESTS`,
 `HUBS_MECHANICAL_ALTERNATIVES`, `HUBS_PROMOTE_TO_PROJECT_TOOLING`,
-`HUBS_PREFER_TYPESCRIPT_OVER_PYTHON`, `HUBS_MEMORY`, `HUBS_KEEP_WARM`.
+`HUBS_PREFER_TYPESCRIPT_OVER_PYTHON`, `HUBS_MEMORY`, `HUBS_KEEP_WARM`, `HUBS_JIT_MEMORY`.
+
+## JIT memory
+
+`src/jit.ts` runs as an `execute.after` hook. It is registered after the compression hook, so compression cannot strip what it appends.
+
+| Trigger | Lookup |
+| --- | --- |
+| `read` or an edit-family tool on a project path | `MemoryService.memoriesForFile` (exact path or glob in `memory_files`), plus `memoriesForNode` for every `loop:*` node in graph.db that `uses` `file:<path>` |
+| shell output with an error line | recall on the first error line, keeping `gotcha` memories with score 0.2 or higher |
+
+Limits: each memory is shown at most once per session, and one injection holds at most 3 memories and 1600 characters. The hook only reads memory and never writes it. `HUBS_JIT_MEMORY=false` turns it off.
+
+graph.db opens through `bun:sqlite` under Bun (`graphlib.ts` `openBunDatabase`). Loading better-sqlite3 under Bun panics with `NAPI FATAL ERROR`, and try/catch cannot catch that panic.
 
 `HUBS_DATA_DIR` overrides the data directory (default `~/.local/share/opencode/runtime`).
 

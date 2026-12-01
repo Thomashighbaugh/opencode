@@ -39,6 +39,25 @@ import { fileURLToPath } from "node:url"
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 
+/**
+ * Absolute path to a vectorize-context script.
+ *
+ * graph-context is vendored at plugins/hubs/data/skills/graph-context/, but
+ * vectorize-context is a global skill at <configRoot>/skills/vectorize-context/.
+ * The old sibling path (../../vectorize-context) only held when both lived in
+ * skills/. Candidates are tried in order: a vendored sibling (if one is ever
+ * added), then the config root six levels up from this file. Resolution uses
+ * this file's location, not cwd, because the graph runs in any project while
+ * the scripts live only in the config dir.
+ */
+export function vectorizeScript(file: string): string {
+  const candidates = [
+    path.resolve(__dirname, "..", "..", "vectorize-context", "scripts", file),
+    path.resolve(__dirname, "..", "..", "..", "..", "..", "..", "skills", "vectorize-context", "scripts", file)
+  ]
+  return candidates.find((p) => fs.existsSync(p)) ?? candidates[candidates.length - 1]
+}
+
 // ─── Config ────────────────────────────────────────────────────────────────
 
 const MAX_DEPTH_DEFAULT = 2
@@ -169,7 +188,24 @@ export function resolvePaths(inputDir) {
 
 // ─── SQLite ────────────────────────────────────────────────────────────────
 
+/**
+ * better-sqlite3 is a NAPI addon that Bun cannot load: it panics with
+ * "NAPI FATAL ERROR", which no try/catch can stop. OpenCode runs on Bun, so
+ * under Bun graph.db opens through bun:sqlite instead. graphlib uses only
+ * prepare/get/all/run/exec/close/pragma; bun:sqlite has all but pragma, which
+ * is shimmed. get() returns null there instead of undefined; callers test
+ * truthiness or both.
+ */
+function openBunDatabase(dbPath, readonly) {
+  const { Database } = require("bun:sqlite")
+  const db = readonly ? new Database(dbPath, { readonly: true }) : new Database(dbPath, { create: true })
+  if (!readonly) db.exec("PRAGMA journal_mode = WAL")
+  db.pragma = (stmt) => db.query(`PRAGMA ${stmt}`).all()
+  return db
+}
+
 function openDatabase(dbPath, readonly = false) {
+  if (typeof process.versions?.bun === "string") return openBunDatabase(dbPath, readonly)
   let Database
   try {
     Database = require("better-sqlite3")
@@ -1680,7 +1716,7 @@ const TYPE_INFERENCE_MIN_MARGIN = 1.0
 let zeroShotMod: Promise<any | null> | null = null
 function loadZeroShot(): Promise<any | null> {
   if (zeroShotMod === null) {
-    zeroShotMod = import("../../vectorize-context/scripts/zero-shot.ts").catch(() => null)
+    zeroShotMod = import(vectorizeScript("zero-shot.ts")).catch(() => null)
   }
   return zeroShotMod
 }
@@ -2297,6 +2333,99 @@ export async function backfillFromWiki(inputDir) {
   }
 }
 
+/**
+ * Per-ADR decision nodes from .opencode/context/decisions.md.
+ *
+ * Restored from graphlib.mjs (d8f50de). The .ts port (2b06ff3) dropped it, so
+ * graphQuery build reported `decisions: unavailable` and all ADRs stayed one
+ * wiki node. Each `# ADR: <title>` section becomes a decision node marked
+ * meta.source = "adr", part_of the wiki node for decisions.md.
+ * `**Supersedes**: <title>` adds a supersedes edge; `**Tags**: a, b` adds tags.
+ *
+ * ADR nodes carry no `path`: backfillFromWiki deletes non-code nodes sharing a
+ * wiki page's path (its type-change cleanup), which would wipe them on every
+ * build. The source file and line live in meta instead. ADRs no longer in the
+ * file are removed with their edges and tags. Deterministic, no model.
+ */
+export async function backfillFromDecisions(inputDir: string | undefined) {
+  const paths = resolvePaths(inputDir)
+  const file = path.join(paths.contextDir, "decisions.md")
+  if (!fs.existsSync(file)) return { skipped: "no decisions.md" }
+  const content = fs.readFileSync(file, "utf-8")
+  const heads = [...content.matchAll(/^#\s+ADR:\s*(.+)$/gm)]
+  const db = ensureGraphReady(inputDir)
+  const stats = { nodes: 0, edges: 0, tags: 0, supersedes: 0, removed: 0 }
+  try {
+    const edge = db.prepare("INSERT OR IGNORE INTO edges (src_id, dst_id, type) VALUES (?, ?, ?)")
+    const parent = db
+      .prepare("SELECT id FROM nodes WHERE path = ? AND type NOT IN ('file', 'symbol', 'module') LIMIT 1")
+      .get("context/decisions.md")
+    const bySlug = new Map<string, string>()
+    const current = new Set<string>()
+    const pending: Array<{ src: string; title: string }> = []
+
+    for (let i = 0; i < heads.length; i++) {
+      const title = heads[i][1].trim()
+      const base = slugify(title)
+      if (!base) continue
+      const slug = bySlug.has(base) ? `${base}-${i + 1}` : base
+      const id = nodeId("decision", `adr/${slug}`)
+      if (!bySlug.has(base)) bySlug.set(base, id)
+      current.add(id)
+
+      const start = heads[i].index ?? 0
+      const end = i + 1 < heads.length ? (heads[i + 1].index ?? content.length) : content.length
+      const body = content.slice(start, end)
+      const status = body.match(/\*\*Status:?\*\*:?\s*(.+)/i)?.[1]?.trim() ?? null
+      upsertNodeInner(db, {
+        id,
+        type: "decision",
+        title,
+        meta: { source: "adr", file: "context/decisions.md", line: content.slice(0, start).split("\n").length, status },
+      })
+      stats.nodes++
+      if (parent?.id) {
+        edge.run(id, parent.id, "part_of")
+        stats.edges++
+      }
+
+      const tagLine = body.match(/\*\*Tags:?\*\*:?\s*(.+)/i)
+      if (tagLine) {
+        for (const tag of tagLine[1].split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+          db.prepare("INSERT OR IGNORE INTO node_tags (node_id, tag) VALUES (?, ?)").run(id, tag)
+          stats.tags++
+        }
+      }
+      const sup = body.match(/\*\*Supersedes:?\*\*:?\s*(.+)/i)
+      if (sup) pending.push({ src: id, title: sup[1].trim() })
+    }
+
+    // After every node exists, so an ADR can supersede one defined below it.
+    for (const p of pending) {
+      const target = bySlug.get(slugify(p.title))
+      if (!target || target === p.src) continue
+      edge.run(p.src, target, "supersedes")
+      stats.supersedes++
+      stats.edges++
+    }
+
+    const stale = db
+      .prepare("SELECT id FROM nodes WHERE type = 'decision' AND json_extract(meta, '$.source') = 'adr'")
+      .all()
+      .map((r) => r.id)
+      .filter((id) => !current.has(id))
+    for (const id of stale) {
+      db.prepare("DELETE FROM edges WHERE src_id = ? OR dst_id = ?").run(id, id)
+      db.prepare("DELETE FROM node_tags WHERE node_id = ?").run(id)
+      db.prepare("DELETE FROM nodes WHERE id = ?").run(id)
+      stats.removed++
+    }
+    return stats
+  } finally {
+    db.close()
+  }
+}
+
 function upsertNodeInner(db, node) {
   const id = node.id || nodeId(node.type, slugify(node.title))
   const existing = db.prepare("SELECT id FROM nodes WHERE id = ?").get(id)
@@ -2627,7 +2756,7 @@ export async function queryHybrid(
   // report which store produced a node.
   let vecResults: VectorHit[] = []
   try {
-    const veclib = await import(path.join(__dirname, "..", "..", "vectorize-context", "scripts", "veclib.ts"))
+    const veclib = await import(vectorizeScript("veclib.ts"))
     const queryOpts = {
       useReranker: opts.useReranker,
       ...(opts.rerankCandidates ? { rerankCandidates: opts.rerankCandidates } : {})

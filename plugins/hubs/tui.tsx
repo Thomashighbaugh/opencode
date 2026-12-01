@@ -21,6 +21,8 @@ import { REQUIRED_MODELS, isCached } from "../../skills/vectorize-context/script
 
 import { hub, hubNames, render, renderIndex, route, getDelegation } from "./src/core"
 import { loadSubcommandSpecFull } from "./data/hub-data"
+import { grantApproval } from "./src/approvals"
+import { listContracts } from "./src/loop"
 import {
   extractLoadedSkills,
   type SkillScope,
@@ -75,39 +77,78 @@ export default definePlugin({
     const toast = (message: string, variant: "info" | "warning" | "error" = "info") =>
       ctx.ui.toast.show({ title: "Hubs", message, variant })
 
-    const submit = async (text: string) => {
-      let route = ctx.ui.router.current()
-      let sessionID = route?.type === "session" ? route.sessionID : undefined
-      if (!sessionID) {
-        try {
-          const created = await (ctx.client.session.create as any)({ directory, title: "hubs" })
-          sessionID = (created as any)?.data?.id ?? (created as any)?.id
-          if (sessionID && typeof (ctx.ui.router as any).navigate === "function") {
-            try { (ctx.ui.router as any).navigate({ type: "session", sessionID }) } catch {}
-          }
-        } catch (error) {
-          toast(`Could not create session: ${error instanceof Error ? error.message : String(error)}`, "error")
+    const ensureSession = async (): Promise<string | undefined> => {
+      const route = ctx.ui.router.current()
+      const existing = route?.type === "session" ? route.sessionID : undefined
+      if (existing) return existing
+      let sessionID: string | undefined
+      try {
+        const created = await (ctx.client.session.create as any)({ directory, title: "hubs" })
+        sessionID = (created as any)?.data?.id ?? (created as any)?.id
+        if (sessionID && typeof (ctx.ui.router as any).navigate === "function") {
+          try { (ctx.ui.router as any).navigate({ type: "session", sessionID }) } catch {}
+        }
+      } catch (error) {
+        toast(`Could not create session: ${error instanceof Error ? error.message : String(error)}`, "error")
+        return undefined
+      }
+      if (!sessionID) toast("Open a session first", "warning")
+      return sessionID
+    }
+
+    /**
+     * The routed payload is reference material, not conversation. Send it as a
+     * synthetic message: the model reads it, the transcript never renders it,
+     * and the visible turn stays the task the user typed.
+     *
+     * Hosts without `session.synthetic` fall back to the old single prompt, which
+     * puts the payload back in the visible message — correctness over looks.
+     */
+    const submitSubcommand = async (payload: string, label: string, task: string) => {
+      if (!payload.trim()) {
+        toast(`Nothing to send: ${label} produced an empty payload`, "error")
+        return
+      }
+      const sessionID = await ensureSession()
+      if (!sessionID) return
+      const visible = task.trim() || `Run ${label}`
+      const synthetic = (ctx.client.session as any).synthetic
+      try {
+        if (typeof synthetic !== "function") {
+          await ctx.client.session.prompt({
+            sessionID,
+            text: `${payload}\n\n${visible}`,
+            resume: true,
+            delivery: "steer",
+          })
           return
         }
-      }
-      if (!sessionID) return toast("Open a session first", "warning")
-      try {
-        await ctx.client.session.prompt({ sessionID, text, resume: true, delivery: "steer" })
+        await synthetic.call(ctx.client.session, {
+          sessionID,
+          text: payload,
+          description: label,
+          delivery: "queue",
+          resume: false,
+        })
+        await ctx.client.session.prompt({ sessionID, text: visible, resume: true, delivery: "steer" })
       } catch (error) {
         toast(`Could not submit: ${error instanceof Error ? error.message : String(error)}`, "error")
       }
     }
 
-    // A subcommand is a prefix, not the whole request: ask for the task text
-    // before submitting the routed payload.
+    // A subcommand is a prefix, not the whole request: ask for the task text,
+    // then send the payload behind the scenes.
+    // An empty Enter re-opens the prompt instead of sending a task-less turn.
     const askAndSubmit = async (payload: string, title: string) => {
-      const task = await ctx.ui.dialog.prompt({
-        title,
-        placeholder: "Describe the task (Enter to send, Esc to cancel)",
-      })
-      if (task === undefined) return
-      const body = task.trim() ? `${payload}\n\n${task.trim()}` : payload
-      await submit(body)
+      for (;;) {
+        const task = await ctx.ui.dialog.prompt({
+          title,
+          placeholder: "Describe the task (Enter to send, Esc to cancel)",
+        })
+        if (typeof task !== "string") return
+        if (task.trim()) return submitSubcommand(payload, title, task)
+        toast("Type the task first, or press Esc to cancel.", "warning")
+      }
     }
 
     // ───────── full-definition popup (ctrl+s) ─────────
@@ -229,7 +270,7 @@ export default definePlugin({
             title: "Index",
             side: "right",
             selection: "none",
-            onTrigger: () => void submit(renderIndex()),
+            onTrigger: () => void submitSubcommand(renderIndex(), "hub index", "List the subcommands you can run."),
           },
           {
             bind: "ctrl+s",
@@ -291,7 +332,7 @@ export default definePlugin({
         }
       }
       const flags = flagParts.length ? flagParts.join(" ") : undefined
-      await askAndSubmit(render(route(name, choice, flags)), `${definition.name} — ${choice}${flags ? ` ${flags}` : ""}`)
+      await askAndSubmit(render(route(name, choice, flags, directory)), `${definition.name} — ${choice}${flags ? ` ${flags}` : ""}`)
     }
 
     async function openSettings() {
@@ -317,6 +358,36 @@ export default definePlugin({
       if (tokens !== undefined) void mutatePrefs((draft) => void (draft.tokens = tokens))
     }
 
+    // ───────── person approvals (no-undo tier) ─────────
+    // Runs in the TUI process on a person's keypress, not through a tool call,
+    // so the agent's wallGuard never sees it. That separation is the wall.
+    const openApprove = async () => {
+      const root = directory ?? process.cwd()
+      let pending: string[] = []
+      try {
+        pending = listContracts(root).filter((c) => c.outcome === null).map((c) => c.slug)
+      } catch {}
+      const kind = await ctx.ui.dialog.select<string>({
+        title: "Approve one no-undo step (single use, 15 minutes)",
+        placeholder: "Filter",
+        options: [
+          { title: "publish", value: "publish", description: "The next git push, package publish, or GitHub release/merge" },
+          ...pending.map((slug) => ({
+            title: `loop ${slug}`,
+            value: `loop-${slug}`,
+            description: "Let this contract settle green at the no-undo tier",
+          })),
+        ],
+      })
+      if (!kind) return
+      try {
+        const approval = grantApproval(root, kind)
+        toast(`Approved ${kind} until ${approval.expiresAt.slice(11, 16)} UTC`)
+      } catch (e: any) {
+        toast(String(e?.message ?? e), "error")
+      }
+    }
+
     ctx.keymap.layer(() => ({
       mode: "global",
       commands: [
@@ -334,6 +405,14 @@ export default definePlugin({
           palette: true,
           slash: { name: "hubs-settings" },
           run: () => void openSettings(),
+        },
+        {
+          id: "hubs.approve",
+          title: "Hubs — approve a no-undo step",
+          group: "Hubs",
+          palette: true,
+          slash: { name: "hubs-approve" },
+          run: () => void openApprove(),
         },
       ],
     }))

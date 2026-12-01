@@ -60,8 +60,12 @@ export function parseFlag(flags: string | undefined, name: string): string | nul
   return match ? match[1] : null
 }
 
-/** Same payload as the V1 `hubMenu` route action, including state and checkpoint. */
-export function route(hubNameInput: string, subcommandInput: string, flagsInput?: string): RouteResult {
+/**
+ * Same payload as the V1 `hubMenu` route action, including state and checkpoint.
+ * `root` is the project whose .opencode/state is read. Without it the lookup
+ * falls back to HUBS_PROJECT_ROOT, then git, then cwd (status and resume too).
+ */
+export function route(hubNameInput: string, subcommandInput: string, flagsInput?: string, root?: string): RouteResult {
   const resolved = resolveRoute(hubNameInput, subcommandInput)
   const hubName = resolved.hub
   const subcommand = resolved.sub
@@ -96,9 +100,9 @@ export function route(hubNameInput: string, subcommandInput: string, flagsInput?
     phases: sub.phases || null,
     delegation: getDelegation(sub),
     flags: flags || null,
-    state: getStateInfo(definition),
-    checkpoint: getLatestCheckpoint(definition),
-    canResume: Boolean(getLatestCheckpoint(definition)),
+    state: getStateInfo(definition, root),
+    checkpoint: getLatestCheckpoint(definition, root),
+    canResume: Boolean(getLatestCheckpoint(definition, root)),
     detailedDescription: spec?.detailedDescription || null,
     tools: spec?.tools || null,
     rules: spec?.rules || null,
@@ -117,34 +121,34 @@ export function route(hubNameInput: string, subcommandInput: string, flagsInput?
   return { ok: true, payload }
 }
 
-export function status(hubName: string): RouteResult {
+export function status(hubName: string, root?: string): RouteResult {
   const definition = hub(hubName)
   if (!definition) return { ok: false, error: `Unknown hub: ${hubName}`, available: hubNames() }
   return {
     ok: true,
     payload: {
       hub: definition.name,
-      state: getStateInfo(definition),
-      checkpoint: getLatestCheckpoint(definition),
+      state: getStateInfo(definition, root),
+      checkpoint: getLatestCheckpoint(definition, root),
       subcommands: definition.subcommands.map((sub) => ({ label: sub.label, ...getDelegation(sub) })),
     },
   }
 }
 
-export function resume(hubName: string): RouteResult {
+export function resume(hubName: string, root?: string): RouteResult {
   const definition = hub(hubName)
   if (!definition) return { ok: false, error: `Unknown hub: ${hubName}`, available: hubNames() }
   if (!definition.stateDir) return { ok: false, error: `${definition.name} is stateless — no resume available` }
-  const checkpoint = getLatestCheckpoint(definition)
+  const checkpoint = getLatestCheckpoint(definition, root)
   if (!checkpoint) {
     return {
       ok: true,
       payload: {
         resumable: false,
         hub: definition.name,
-        statePath: getStateDir(definition),
+        statePath: getStateDir(definition, root),
         message: `No checkpoint found for ${definition.name}. Start a new session with a subcommand.`,
-        stateFiles: getStateInfo(definition),
+        stateFiles: getStateInfo(definition, root),
       },
     }
   }
@@ -154,7 +158,7 @@ export function resume(hubName: string): RouteResult {
       resumable: true,
       hub: definition.name,
       checkpoint,
-      statePath: getStateDir(definition),
+      statePath: getStateDir(definition, root),
       message: `Resuming ${definition.name} from checkpoint: ${(checkpoint as { file?: string }).file ?? ""}`,
     },
   }

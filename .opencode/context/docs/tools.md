@@ -42,10 +42,10 @@ Hubs includes TypeScript tools that provide programmatic access to core function
 | **saveCommitMessage** | Save commit message for later |
 | **getCommitMessage** | Retrieve saved commit message |
 | **hubMenu** | Hub menu router — lazy-loads per-hub data. `route` returns the full subcommand spec (detailedDescription, inlined rules, related skills, examples) when both hub + subcommand are provided. `menu`/`list` return slim identity slices for routing-only cases. |
-| **hub-data** | Hub types, subcommand spec loader, state helpers. Exports `loadHub`, `loadSubcommandSpec`, `loadSubcommandSpecFull`. |
-| **hub-<name>** | Thin hub manifests — import identity slices from `hubs/<name>/index.ts`. 10 lines each. |
-| **hubs/<hub>/<sub>** | 148 per-subcommand spec files — full `HubSubcommandSpec` with `detailedDescription`, `tools`, `rules`, `relatedSkills`, `examples`, `warnings`. Only loaded when the subcommand is selected. |
-| **validate-delegation** | Validate all 148 delegation targets resolve to existing skill/agent/command files |
+| **hub-data** | Hub types, subcommand spec loader, state helpers. Exports `loadHub`, `loadSubcommandSpec`, `loadSubcommandSpecFull`, `HUB_FILE_MAP`. |
+| **&lt;hub&gt;** | Thin hub manifests at `plugins/hubs/data/<hub>.ts` — import `subcommands` from `hubs/<hub>/index.ts`. 11 files, ~10 lines each. |
+| **hubs/&lt;hub&gt;/&lt;sub&gt;** | 56 per-subcommand spec files — full `HubSubcommandSpec` with `detailedDescription`, `tools`, `rules`, `relatedSkills`, `examples`, `warnings`. Only loaded when the subcommand is selected. |
+| **validate-delegation** | Validate all 56 delegation targets resolve to existing skill/agent/command files |
 | **gen-routing-docs** | Generate hub routing documentation from canonical hub data |
 | **cache** | Multi-tier prompt cache management (tool, mcp, llm, agent, session) |
 | **agent-cache** | Tier 4 agent output cache — avoid re-executing identical subagent tasks |
@@ -777,13 +777,13 @@ const { artifacts } = await artifacts({
 
 ## Hub Routing Architecture
 
-The hub routing system uses a two-tier loading model to minimize token consumption.
+The hub routing system uses a two-tier loading model to minimize token consumption. Eleven lifecycle menus (`hubs-00-bootstrap` through `hubs-10-observe`) carry 56 subcommands.
 
 ### Two-Tier Loading
 
-**Tier 1 — Slim identity slice** (menu/routing views): Each hub manifest (`hub-<name>.ts`) imports only the identity fields (`label`, `description`, `reminder`, delegation pointer) from `tools/hubs/<name>/index.ts`. This is what `hubMenu menu` and `hubMenu list` return — small payloads for when routing is needed (bare hub command + natural language, or pure NL).
+**Tier 1 — Slim identity slice** (menu/routing views): Each hub manifest at `plugins/hubs/data/<hub>.ts` imports only the identity fields (`label`, `description`, `reminder`, delegation pointer) from `plugins/hubs/data/hubs/<hub>/index.ts`, and exports `{ name, description, stateDir, subcommands }`. This is what `hubMenu menu` and `hubMenu list` return — small payloads for when routing is needed (bare hub command + natural language, or pure NL).
 
-**Tier 2 — Full subcommand spec** (direct selection): When a user selects a subcommand (`/orchestrate ralph`), `hubMenu route` loads the full `HubSubcommandSpec` from `tools/hubs/<hub>/<subcommand>.ts`:
+**Tier 2 — Full subcommand spec** (direct selection): When a user selects a subcommand (`/hubs-06-run loop`), `hubMenu route` loads the full `HubSubcommandSpec` from `plugins/hubs/data/hubs/<hub>/<subcommand>.ts`. A subcommand may carry modes, selected with `--mode <id>`:
 
 | Field | Purpose |
 |-------|---------|
@@ -807,42 +807,44 @@ The hub routing system uses a two-tier loading model to minimize token consumpti
 ### File Layout
 
 ```
-tools/
-├── hubMenu.ts              # Router tool — route action returns Tier 2
-├── hub-data.ts             # Types, loaders (loadHub, loadSubcommandSpec, loadSubcommandSpecFull)
-├── hub-<name>.ts           # Thin manifest (10 lines) — Tier 1 identity slice
+plugins/hubs/data/
+├── hub-data.ts             # Types, HUB_FILE_MAP, loadHub, loadSubcommandSpec(Full)
+├── legacy-routes.ts        # NEW_ROUTE_MAP: pre-restructure names -> current hub/sub
+├── state-utils.ts
+├── hubs-00-bootstrap.ts    # Thin manifest (Tier 1), one per hub, 11 total
+├── hubs-01-assets.ts
+├── ...
+├── hubs-10-observe.ts
 └── hubs/
-    ├── orchestrate/
-    │   ├── index.ts         # Re-exports all specs + identity slice
-    │   ├── ralph.ts         # Full HubSubcommandSpec (Tier 2)
-    │   └── ... (33 files)
-    ├── ideation/            # 38 files
-    ├── harvest-context/     # 21 files
-    ├── init-project/        # 17 files
-    ├── project/             # 26 files
-    └── skills/              # 13 files
+    ├── hubs-00-bootstrap/
+    │   ├── index.ts        # Re-exports all specs + identity slice
+    │   ├── setup.ts        # Full HubSubcommandSpec (Tier 2), one per subcommand
+    │   └── ... (7 files)
+    └── ...                 # 11 hub directories, 56 specs total
 ```
 
 ### The `route` Action
 
 ```typescript
 // When both hub + subcommand are provided (direct selection):
-hubMenu({ action: "route", hub: "orchestrate", subcommand: "ralph" })
-// Returns: { detailedDescription, tools, rulesContent, relatedSkillMeta, examples, warnings, ... }
+hubMenu({ action: "route", hub: "hubs-06-run", subcommand: "loop" })
+// Returns: { detailedDescription, modes, modeDetail, tools, rulesContent, relatedSkillMeta, examples, warnings, ... }
 // Single response — no follow-up loadSkill or rule-read calls needed.
 
 // When only hub is provided (routing needed):
-hubMenu({ action: "menu", hub: "orchestrate" })
+hubMenu({ action: "menu", hub: "hubs-06-run" })
 // Returns: { options: [{ label, description }, ...] } — slim list for the model to pick from.
 ```
 
+The TUI picker uses the same payloads. It submits a selected subcommand as a synthetic message (model reads it, transcript does not render it) followed by the user's task, so routing context never floods the chat log.
+
 ### Validation
 
-The `validate-delegation` tool checks that all 148 subcommand delegation targets resolve to existing files:
+The `validate-delegation` tool checks that all 56 subcommand delegation targets resolve to existing files:
 
 ```
 validate-delegation({ action: "validate" })
-// → { valid: true, total: 148, ok: 148, missing: 0, warnings: 0 }
+// → { valid: true, total: 56, ok: 56, missing: 0, warnings: 0 }
 ```
 
 ---

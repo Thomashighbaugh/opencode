@@ -46,6 +46,9 @@ describe("ax-guard wiring", () => {
     await (AxGuard as any).setup(ctx)
     const before = hooks.get("execute.before")!
     expect(() => before({ tool: "bash", input: { command: "curl https://example.com" } })).toThrow(/Use ax/)
+    // The host also names the shell tool `shell`; the guard was inert there before.
+    expect(() => before({ tool: "shell", input: { command: "curl https://example.com" } })).toThrow(/Use ax/)
+    expect(() => before({ tool: "shell", input: { command: "ax https://example.com --md" } })).not.toThrow()
     expect(() => before({ tool: "bash", input: { command: "ax https://example.com --md" } })).not.toThrow()
     expect(() => before({ tool: "read", input: { command: "curl https://example.com" } })).not.toThrow()
   })

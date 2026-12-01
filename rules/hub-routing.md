@@ -32,7 +32,7 @@ When the user invokes a a bare hub command (`/orchestrate-hub` with a natural-la
 
 ### What the Slim Menu Contains
 
-Each hub manifest (`plugins/hubs/data/hub-<name>.ts`) imports only the identity slice from `plugins/hubs/data/hubs/<name>/index.ts`:
+Each hub manifest (`plugins/hubs/data/<hub>.ts`) imports only the identity slice from `plugins/hubs/data/hubs/<hub>/index.ts`:
 - `label` — the subcommand name
 - `description` — short description for the model's routing view
 - `reminder` — terse reminder for the TUI menu UI
@@ -48,7 +48,7 @@ plugins/hubs/
 ├── src/core.ts             # Registry + router (hubNames, hubSummaries, hub, route)
 └── data/
     ├── hub-data.ts         # Types, loaders, HUB_FILE_MAP, SUBCOMMAND_DIR_MAP, LEGACY_ROUTE_MAP
-    ├── hub-<id>.ts         # Thin manifest (11 files) — identity slice only
+    ├── <hub>.ts             # Thin manifest (11 files) — identity slice only
     ├── legacy-routes.ts    # NEW_ROUTE_MAP: old hub/sub name -> new hub/sub#mode
     └── hubs/
         ├── hubs-00-bootstrap/      # 7 subcommands, modes inside each spec
@@ -82,6 +82,11 @@ of `design-hub` — where "design" ambiguously spanned visual UI/UX and project 
 `build-hub`, alongside `refactor`/`modernize`/`overhaul`.
 Every vacated `<hub>/<sub>` key was added to `LEGACY_ROUTE_MAP`, so a saved `/knowledge-hub resume`
 prompt still resolves.
+
+## Loop Contracts
+
+The hubs-06-run loop modes (ralph and others), the ultraqa skill, and harden Phases 2 and 3 run on a loopContract (see plugins/hubs/AGENTS.md). loopContract action=check decides when the loop exits: green ends it, escalate:* goes to the user, and gated means following gate.next (a @verifier verdict or /hubs-approve). A reviewer's approval does not end the loop by itself; it is recorded as a verdict.
+
 
 ## Delegation Table (56 subcommands)
 

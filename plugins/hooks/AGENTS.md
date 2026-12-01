@@ -25,6 +25,11 @@ state, and context queueing (`session.ts`).
 `blocked`. Goal continuation is driven by `goal-wire.ts` on `session.idle`,
 which reads the finished turn from the OpenCode DB, checks completion markers,
 records the turn budget, and submits a continuation with `resume: true`.
+The read tries the V1 tables (`message`, `part`) and then V2 (`session_message`,
+with token deltas from `session_v2`). Before the V2 fallback, `/goal` did nothing in
+V2 sessions. `[goal:complete]` is refused while a hubs loop contract is open
+(`goal-turn.ts` `loopGate`). In that case the turn is counted and the
+continuation leads with the reason.
 
 Known gap: V2 has no global command-execute hook, so arbitrary command text
 cannot be intercepted; retired mode commands are no longer registered.
