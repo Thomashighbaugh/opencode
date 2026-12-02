@@ -10,7 +10,7 @@ status: active
 
 # Hubs V2 port
 
-Decision context: the hub menus (11 hubs, 56 subcommand specs, 171 modes, routing, state, 64 cited skills)
+Decision context: the hub menus (13 hubs, 174 subcommand specs, routing, state, 47 cited skills)
 must survive the OpenCode 2 migration without losing the interactive selection menu. V1 is the
 only runtime until the port is complete and verified; V2 runs only in isolated test invocations
 until then. Target is fixed at what the lockfile installs: **opencode2 2.2.0**, bundled
@@ -42,7 +42,7 @@ One local plugin directory, self-contained, also publishable:
 │   ├── render.ts         # one payload→text serializer shared by all faces
 │   └── paths.ts          # package-relative data root (import.meta.dir) + project state root
 ├── data/
-│   ├── hubs/**           # vendored: 56 specs + 11 index.ts
+│   ├── hubs/**           # vendored: 174 specs + 13 index.ts
 │   ├── fragments.ts      # shared-spec-fragments
 │   ├── rules/**          # security, context-strategy, karpathy-guidelines (+ combos)
 │   └── skills/**         # vendored: 47 SKILL.md trees with scripts
@@ -64,7 +64,7 @@ skills referenced by the specs travel with the specs.
 
 | Face | Registered | Consumer |
 | --- | --- | --- |
-| `index.ts` | `ctx.tool.transform` → `hubMenu`; `ctx.skill.transform` → 64 skills | agent + skill catalog |
+| `index.ts` | `ctx.tool.transform` → `hubMenu`; `ctx.skill.transform` → 47 skills; `ctx.command.transform` → `/hubs` | agent + command catalog |
 | `tui.tsx` | `keymap.layer` slash per hub + `ui.dialog.select` picker + `client.session.prompt` | user |
 | `mcp.ts` | `tools/list` → `hubMenu`; `prompts/list` → 13 hub prompts | external clients |
 
@@ -101,17 +101,13 @@ point at the V2 name). The parity harness catches missed citations either way.
 
 ## Stages and gates
 
-Stages 0 to 5 record the port as it was executed, against the pre-restructure corpus (13 menus,
-174 specs). Two things in that table are now history rather than current state: the `/hubs` command
-was added at stage 2 and has since been removed, and the corpus is now 11 menus with 56 subcommands.
-
 | Stage | Work | Gate |
 | --- | --- | --- |
 | 0 | Snapshot `tools/hubMenu.ts` outputs for all 174 subcommands into `test/fixtures/` | 174 fixtures exist; V1 suite green |
 | 1 | Extract `hub-data.ts` + specs into `src/core.ts` + `data/`; rebase the rules path | core imports only `node:*`; a bun script reproduces 174/174 payloads byte-identically |
 | 2 | `index.ts`: skills transform, `hubMenu` tool, `/hubs` command | under `OPENCODE_DB=opencode-v2.db opencode2`: tool callable, 174/174 parity, all 47 skills resolve |
 | 3 | `tui.tsx`: slash registration + picker + prompt submit | select submits fixture-identical payload; filter narrows; escape submits nothing |
-| 4 | `mcp.ts` (only if external clients needed) | `/hubs-07-ship commit` returns the fixture payload |
+| 4 | `mcp.ts` (only if external clients needed) | `/hubs:git-hub commit` returns the fixture payload |
 | 5 | Cutover | full matrix green twice on a fresh `OPENCODE_DB`; then swap the Nix package |
 
 Verification matrix: payload parity (key-order-normalized), status/resume parity, skill resolution,

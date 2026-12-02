@@ -90,11 +90,6 @@ After applying fixes:
 4. Run the full test suite — fixes must not break existing functionality
 5. Run build/typecheck
 
-### Loop contract for Phases 2 and 3
-
-Start `loopContract action=start` before Phase 2, with the test suite and typecheck as `green` and the files named in SECURITY_AUDIT.md as `fence`. Each fix that fails re-verification is a `loopContract action=attempt`. Phase 3 is done when `loopContract action=check` returns `green`. Plugin and runtime code is the cleanup tier, so expect `gated` until a @verifier verdict is recorded. The contract's same-SAW exit replaces the circuit breaker for this loop.
-
-
 ### Phase 4: Robustness Composables
 
 Apply composable robustness patterns to critical code paths:

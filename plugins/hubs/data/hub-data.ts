@@ -99,51 +99,44 @@ function setCachedState(hubName: string, result: Record<string, unknown>): void 
 
 // ─── Project Root ────────────────────────────────────────────────────────
 
-let _fallbackRoot: string | null = null
+let _cachedProjectRoot: string | null = null
 
-/**
- * The project whose .opencode/state a call reads. An explicit root wins: the
- * plugin passes ctx.location.directory on every call. HUBS_PROJECT_ROOT is
- * process-global, so two projects in one host process overwrite each other's
- * value, and the old code also cached whichever value it saw first. Only the
- * git/cwd fallback is cached now.
- */
-function getProjectRoot(explicit?: string): string {
-  if (explicit) return explicit
+function getProjectRoot(): string {
+  if (_cachedProjectRoot) return _cachedProjectRoot
+  // V2 plugin: the host process cwd is not reliably the workspace, so the
+  // server/TUI part sets this to ctx.location.directory.
   const override = process.env.HUBS_PROJECT_ROOT
-  if (override) return override
-  if (_fallbackRoot) return _fallbackRoot
+  if (override) { _cachedProjectRoot = override; return override }
   try {
     const result = require('child_process').execSync('git rev-parse --show-toplevel 2>/dev/null', { encoding: 'utf-8' }).trim()
-    if (result) { _fallbackRoot = result; return result }
+    if (result) { _cachedProjectRoot = result; return result }
   } catch {}
-  _fallbackRoot = process.cwd()
-  return _fallbackRoot
+  _cachedProjectRoot = process.cwd()
+  return _cachedProjectRoot
 }
 
 // ─── State Helpers ───────────────────────────────────────────────────────
 
-export function getStateDir(hub: HubDefinition, root?: string): string {
-  const projectRoot = getProjectRoot(root)
+export function getStateDir(hub: HubDefinition): string {
+  const projectRoot = getProjectRoot()
   if (!hub.stateDir) return ""
   return path.join(projectRoot, '.opencode', 'state', hub.stateDir)
 }
 
-export function getStateInfo(hub: HubDefinition, root?: string): Record<string, unknown> {
-  // Keyed by state dir, not hub name: projects sharing a process share this cache.
-  const stateDir = getStateDir(hub, root)
-  const cacheKey = stateDir || hub.name
-  const cached = getCachedState(cacheKey)
+export function getStateInfo(hub: HubDefinition): Record<string, unknown> {
+  const cached = getCachedState(hub.name)
   if (cached) return cached
+
+  const stateDir = getStateDir(hub)
   if (!stateDir) {
     const r = { hasState: false, reason: "Hub is stateless" }
-    setCachedState(cacheKey, r)
+    setCachedState(hub.name, r)
     return r
   }
 
   if (!fs.existsSync(stateDir)) {
     const r = { hasState: false, path: stateDir }
-    setCachedState(cacheKey, r)
+    setCachedState(hub.name, r)
     return r
   }
 
@@ -153,7 +146,7 @@ export function getStateInfo(hub: HubDefinition, root?: string): Record<string, 
       const index = JSON.parse(fs.readFileSync(indexPath, 'utf-8'))
       if (index && typeof index.count === 'number') {
         const r = { hasState: true, path: stateDir, files: index.files || [], count: index.count, lastUpdated: index.updated }
-        setCachedState(cacheKey, r)
+        setCachedState(hub.name, r)
         return r
       }
     } catch {}
@@ -161,12 +154,12 @@ export function getStateInfo(hub: HubDefinition, root?: string): Record<string, 
 
   const entries = scanDir(stateDir).filter(f => !f.name.endsWith('index.json')).map(f => ({ name: f.name, modified: f.mtime.toISOString(), size: 0 }))
   const r = { hasState: entries.length > 0, path: stateDir, files: entries, count: entries.length }
-  setCachedState(cacheKey, r)
+  setCachedState(hub.name, r)
   return r
 }
 
-export function getLatestCheckpoint(hub: HubDefinition, root?: string): Record<string, unknown> | null {
-  const stateDir = getStateDir(hub, root)
+export function getLatestCheckpoint(hub: HubDefinition): Record<string, unknown> | null {
+  const stateDir = getStateDir(hub)
   if (!stateDir || !fs.existsSync(stateDir)) return null
 
   const checkpointPatterns = ['*-checkpoint.json', 'init-checkpoint.json', '*-final.md']

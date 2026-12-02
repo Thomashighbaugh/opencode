@@ -1,6 +1,6 @@
 # OpenCode Hubs
 
-**A deeply customized harness for the OpenCode 2 coding agent: one primary agent, 31 specialists, 11 lifecycle command menus, a local memory and retrieval plane, and a test suite that checks behaviour instead of prose.**
+**A deeply customized harness for the OpenCode 2 coding agent: one primary agent, 31 specialists, 10 command menus, a local memory and retrieval plane, and a test suite that checks behaviour instead of prose.**
 
 This repository is the operator's entire agent environment. It is the layer between a model and a
 repository: which agent runs, what it may read, what it remembers, how work is routed, and what
@@ -16,13 +16,13 @@ first, then the three decisions in [Engineering decisions](#engineering-decision
 |---|---|
 | Primary agent | 1 (`hubs`) |
 | Subagents | 31 specialists across planning, implementation, review, research, and workflow |
-| Command menus | 11 lifecycle hubs, 56 subcommands, 171 modes |
+| Command menus | 10 hubs, 190 subcommands |
 | Skills | 74 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
 | Tools | 30 TypeScript tools registered through the V2 plugin API |
 | Plugins | 9 packages |
-| Retrieval | 1,482 context chunks and 4,283 code chunks, plus a 6,528-node knowledge graph |
+| Retrieval | 1,476 context chunks and 4,617 code chunks, plus a 6,488-node knowledge graph |
 | Memory | local SQLite with per-turn injection |
-| Tests | 998 Node tests, 143 Bun tests, CI on every push |
+| Tests | 1,151 Node tests, 137 Bun tests, CI on every push |
 
 ## What this is
 
@@ -43,7 +43,7 @@ Off-the-shelf coding agents handle one task well and drift over a working week. 
 re-litigated, the same files get re-read, and rules decay into suggestions. The harness encodes the
 operating rules once, then makes them executable and testable:
 
-- **Routing**: 56 subcommands across 11 lifecycle menus (`hubs-00-bootstrap` to `hubs-10-observe`), each with tools, rules, related skills, examples, and warnings. A direct selection returns the whole spec; a vague request returns a slim index to route from.
+- **Routing**: 190 subcommands across 10 menus, each with tools, rules, related skills, examples, and warnings. A direct selection returns the whole spec; a vague request returns a slim index to route from.
 - **Memory**: decisions, gotchas, and preferences are stored locally, embedded, reranked, and injected into the next turn.
 - **Verification**: every rule, agent, skill, and delegation target has a test that fails when it stops resolving.
 - **Budget**: the prompt is measured, not guessed. Rules that only some workflows need are loaded on demand.
@@ -55,9 +55,7 @@ operating rules once, then makes them executable and testable:
 `hubMenu route` returns the full subcommand spec in one response: detailed description, inlined
 rules, resolved skill pointers, examples, and warnings. `hubMenu menu` returns an identity slice for
 the case where the model has to choose. The specs live in `plugins/hubs/data/hubs/<hub>/` and are
-compiled into a registry that the router and the tests share. The TUI picker submits a selection as
-synthetic context followed by the task, so a routed spec reaches the model without filling the
-transcript.
+compiled into a registry that the router and the tests share.
 
 ### Skills live with their owner
 
@@ -131,12 +129,12 @@ aliases so old invocations still resolve, but nothing user-facing is called rio 
 
 | Check | Result |
 |---|---|
-| Node test suite | 998 passed |
-| Bun plugin suite | 143 passed |
+| Node test suite | 1,151 passed |
+| Bun plugin suite | 137 passed |
 | TypeScript | `tsc --noEmit` clean |
 | CI | 2 jobs, about 30 seconds, green on `main` |
-| Vector stores | 96 context files, 379 code files, 0 errors |
-| Knowledge graph | 6,528 nodes, 41,428 edges, 0 edgeless leaves |
+| Vector stores | 103 context files, 510 code files, 0 errors |
+| Knowledge graph | 6,488 nodes, 44,123 edges, 0 edgeless leaves |
 | Live provider runs | single turn, 5-turn session, 22 to 75 KB context loads |
 
 ## Limits
@@ -150,8 +148,8 @@ aliases so old invocations still resolve, but nothing user-facing is called rio 
 ## Inspect it
 
 ```bash
-bun run test:run                              # 998 Node tests
-bun run test:bun                              # 143 Bun tests
+bun run test:run                              # 1,151 Node tests
+bun run test:bun                              # 137 Bun tests
 npx tsc --noEmit                              # typecheck config, plugins, tools, tests
 
 node skills/vectorize-context/scripts/vectorize.ts --all

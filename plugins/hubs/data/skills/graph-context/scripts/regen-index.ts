@@ -10,7 +10,7 @@
  * A page's slug is its path relative to `.opencode/` without the `.md`, which is
  * exactly how the graph keys those nodes, so every link it emits resolves.
  *
- * Run: npx tsx plugins/hubs/data/skills/graph-context/scripts/regen-index.ts
+ * Run: npx tsx skills/graph-context/scripts/regen-index.ts
  */
 import * as fs from "node:fs"
 import * as path from "node:path"
@@ -18,11 +18,8 @@ import * as yaml from "js-yaml"
 import { fileURLToPath } from "node:url"
 import * as pathModule from "node:path"
 
-// The script is vendored inside plugins/hubs/data/, so its own location says
-// nothing about the project. Resolve the root the same way the hubs plugin does:
-// HUBS_PROJECT_ROOT when set, otherwise the directory it was run from.
-const PROJECT_ROOT = path.resolve(process.env.HUBS_PROJECT_ROOT ?? process.cwd())
-const OPENCODE_DIR = path.join(PROJECT_ROOT, ".opencode")
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const OPENCODE_DIR = path.resolve(HERE, "..", "..", "..", ".opencode")
 const CONTEXT_DIR = path.join(OPENCODE_DIR, "context")
 
 interface Page {
@@ -88,7 +85,6 @@ export function collectPages(): Page[] {
 
 const ORDER = [
   "Research (External Sources)",
-  "Library (Captured Sources)",
   "Frameworks (Architecture & Design)",
   "Patterns & Practices",
   "Preferences (Opinionated)",
@@ -111,7 +107,7 @@ export function renderIndex(pages: Page[], today: string): string {
     "# LLM Wiki Index",
     "",
     "Auto-maintained catalog, regenerated from the files on disk by",
-    "`plugins/hubs/data/skills/graph-context/scripts/regen-index.ts`.",
+    "`skills/graph-context/scripts/regen-index.ts`.",
     "",
     "Every `[[slug]]` below resolves to a real page. A slug is the page path",
     "relative to `.opencode/` without the `.md` extension, which is how the graph",
@@ -120,8 +116,8 @@ export function renderIndex(pages: Page[], today: string): string {
     "## Regenerating",
     "",
     "```bash",
-    "npx tsx plugins/hubs/data/skills/graph-context/scripts/regen-index.ts",
-    "npx tsx plugins/hubs/data/skills/graph-context/scripts/graph.ts build",
+    "npx tsx skills/graph-context/scripts/regen-index.ts",
+    "npx tsx skills/graph-context/scripts/graph.ts build",
     "```",
     "",
     "`graph.ts build` reports `skippedLinks` in its wiki stats. A non-zero count",

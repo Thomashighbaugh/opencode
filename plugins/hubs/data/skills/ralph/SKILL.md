@@ -245,11 +245,6 @@ Why bad: Did not refine scaffold criteria into task-specific ones. This is PRD t
 </Final_Checklist>
 
 <Advanced>
-## Loop Contract
-
-Ralph runs on a `loopContract`. At the start, call `loopContract action=start` with the acceptance checks as `green`, the files the stories touch as `fence`, and any known failed approaches as `deadEnds`. Earlier dead ends from memory are added automatically. After a failed iteration, record `loopContract action=attempt` (`expected`, `saw`, `approach`). Use `loopContract action=check` as the exit test: `green` ends the loop, `escalate:same-saw` or `escalate:budget` stops it and goes to the user, and `gated` means following `gate.next` (a @verifier verdict or `/hubs-approve`). A reviewer's APPROVED verdict is recorded with `loopContract action=verdict by=verifier pass=true`, not taken as the exit by itself.
-
-
 ## Background Execution Rules
 
 **Run in background** (`run_in_background: true`):

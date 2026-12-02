@@ -9,7 +9,7 @@ How the pieces fit, and why the boundaries are where they are.
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
 │  opencode.jsonc                                                            │
-│  plugin · MCP servers · instructions (13 rules) · references               │
+│  plugin · MCP servers · instructions (11 rules) · references               │
 └───────┬─────────────────────────────────────────────────────┬─────────────┘
         │                                                     │
         ▼                                                     ▼
@@ -57,7 +57,7 @@ moment it occurs.
 
 [Rules, skills, agents, tools](rules-and-skills.md). Two loading policies, chosen per asset:
 
-- **Startup** (13 rules) — applies to every turn; pays a permanent cost; must earn it.
+- **Startup** (11 rules) — applies to every turn; pays a permanent cost; must earn it.
 - **On demand** (everything else) — loaded when a workflow needs it, named by its consumer.
 
 A test fails if an on-demand asset has no referrer. That single assertion is what turned five
@@ -164,7 +164,7 @@ Each is asserted by a test. See [Testing Strategy](testing-strategy.md).
 | Embeddings   | ONNX Runtime, `Xenova/bge-small-en-v1.5` q8, 384-dim                 |
 | Reranking    | ONNX Runtime, `Xenova/bge-reranker-base` q8                         |
 | Interop      | MCP — context7, grep.app, searxng, filesystem, sequential-thinking  |
-| Testing      | Vitest (998) + Bun (143) + `node --test` kernel suite              |
+| Testing      | Vitest (1,332) + `node --test` (64)                                |
 
 Local-first by design: the retrieval hot path touches no network, and the only external
 dependencies are optional and individually degradable. Model weights are fetched once by

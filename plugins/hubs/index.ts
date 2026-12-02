@@ -17,8 +17,6 @@ import runtime from "./runtime/index.ts"
 import { loadVendoredSkills } from "./src/skills"
 import { installAgents, loadVendoredAgents } from "./src/agents"
 import { registerLibraryTool } from "./tools/library/index.ts"
-import { fenceGuard, registerLoopTool, wallGuard } from "./tools/loop/index.ts"
-import type { LoopMemoryDeps } from "./tools/loop/memory.ts"
 
 /**
  * Roster for the agent-dispatch tool description. The subagents are deliberately
@@ -142,34 +140,6 @@ export default {
     // package installs its coupled agent definitions beside the config.
     installAgents()
 
-    // Loop memory (L7): lazily wire MemoryService + graphlib so a plugin load
-    // never pays for the ONNX stack. HUBS_MEMORY=false turns it off.
-    let loopMemory: Promise<LoopMemoryDeps | null> | null = null
-    const loopMemoryDeps = (): Promise<LoopMemoryDeps | null> =>
-      (loopMemory ??= (async (): Promise<LoopMemoryDeps | null> => {
-        if (String(process.env.HUBS_MEMORY ?? "true").toLowerCase() === "false") return null
-        const root = directory ?? process.cwd()
-        const { MemoryService } = await import("./runtime/src/memory.ts")
-        const graph: any = await import("./data/skills/graph-context/scripts/graphlib.ts")
-        const svc = new MemoryService(root, String(ctx?.location?.project?.id ?? ""))
-        return {
-          learn: async (i: any) => ({ id: (await svc.learn(i)).id }),
-          recall: async (query: string, limit: number) =>
-            (await svc.recall({ query, limit })).map((h: any) => ({ id: h.id, content: h.content, category: h.category })),
-          link: (m: number, n: string, t: string, r: string) => svc.db.addLink(m, n, t, r),
-          upsertNode: (n: any) => void graph.upsertNode(root, n),
-          upsertEdge: (e: any) => void graph.upsertEdge(root, e),
-        }
-      })().catch(() => null))
-
-    // Loop fence (agent layers L2/L4): while a loopContract is active, edit-family
-    // tools fail outside its fence. A wall in code, not an instruction.
-    if (typeof ctx?.tool?.hook === "function") {
-      await ctx.tool.hook("execute.before", fenceGuard(directory ?? process.cwd()))
-      // Publish commands need a one-shot /hubs-approve grant; approvals are off-limits to tools.
-      await ctx.tool.hook("execute.before", wallGuard(directory ?? process.cwd()))
-    }
-
     await ctx.tool.transform((editor: any) => {
       editor.add({
         name: "hubMenu",
@@ -187,17 +157,16 @@ export default {
           if (action === "menu" || action === "status" || action === "resume" || action === "route") {
             if (!hub) return { content: JSON.stringify({ error: "hub is required" }) }
             if (action === "menu") return { content: JSON.stringify(hubSummaries().find((entry) => entry.name === hub) ?? { error: `Unknown hub: ${hub}` }) }
-            if (action === "status") return { content: render(status(hub, directory)) }
-            if (action === "resume") return { content: render(resume(hub, directory)) }
+            if (action === "status") return { content: render(status(hub)) }
+            if (action === "resume") return { content: render(resume(hub)) }
             if (!subcommand) return { content: JSON.stringify({ error: "subcommand is required for route" }) }
-            return { content: render(route(hub, subcommand, flags, directory)) }
+            return { content: render(route(hub, subcommand, flags)) }
           }
           return { content: JSON.stringify({ error: `Unknown action: ${action}` }) }
         },
       })
 
       registerLibraryTool(editor, directory)
-      registerLoopTool(editor, directory, loopMemoryDeps)
 
       // Make the hidden subagents visible to the dispatcher without exposing
       // them in the user's @ autocomplete. Search order: the tool registry by

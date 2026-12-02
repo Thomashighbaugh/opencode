@@ -245,51 +245,6 @@ export class MemoryService {
     return "related_to"
   }
 
-  // ── JIT lookups (loop dead ends, agent layers L7) ─────────────────
-
-  /** Active, non-private memories whose memory_files entry covers `rel` (an exact path or a glob, decided by `covers`). */
-  memoriesForFile(rel: string, covers: (pattern: string, rel: string) => boolean, limit = 10): Memory[] {
-    const raw = (this.db as any).db
-    if (!raw) return []
-    let rows: Array<{ id: number; path: string }> = []
-    try {
-      rows = raw.query(
-        "SELECT mf.memory_id AS id, mf.path AS path FROM memory_files mf JOIN memories m ON m.id = mf.memory_id WHERE m.status = 'active' ORDER BY mf.memory_id DESC LIMIT 2000",
-      ).all() as any[]
-    } catch {
-      return []
-    }
-    const out: Memory[] = []
-    const seen = new Set<number>()
-    for (const r of rows) {
-      const id = Number(r.id)
-      if (seen.has(id) || !covers(String(r.path), rel)) continue
-      seen.add(id)
-      const m = this.get(id)
-      if (m && !m.isPrivate) out.push(m)
-      if (out.length >= limit) break
-    }
-    return out
-  }
-
-  /** Active, non-private memories linked to a graph node (e.g. loop:<slug> via derived_from). */
-  memoriesForNode(nodeId: string, limit = 10): Memory[] {
-    const raw = (this.db as any).db
-    if (!raw) return []
-    let rows: Array<{ id: number }> = []
-    try {
-      rows = raw.query("SELECT DISTINCT memory_id AS id FROM memory_links WHERE node_id = ? LIMIT ?").all(nodeId, limit) as any[]
-    } catch {
-      return []
-    }
-    const out: Memory[] = []
-    for (const r of rows) {
-      const m = this.get(Number(r.id))
-      if (m && !m.isPrivate && (m as any).status !== "archived") out.push(m)
-    }
-    return out
-  }
-
   forget(id: number): void {
     this.db.forget(id)
   }
@@ -333,11 +288,14 @@ export class MemoryService {
   // ── Graph linkage (write path) ───────────────────────────────────────
 
   /**
-   * Links a new memory to related graph nodes. graphlib opens graph.db through
-   * bun:sqlite under Bun, so this also runs in the host. Linking is additive,
-   * never fatal.
+   * graph.db uses better-sqlite3, which hard-crashes under bun
+   * (NAPI FATAL ERROR). Graph linkage is Node-only; under bun we skip it.
+   * Linking is additive, never fatal.
    */
+  private static readonly GRAPH_NODE = typeof process.versions?.bun === "undefined"
+
   private linkToGraph(memoryId: number, content: string): void {
+    if (!MemoryService.GRAPH_NODE) return
     let hits: GraphRecallHit[] = []
     try {
       hits = graphRecall(this.directory, content, 5)

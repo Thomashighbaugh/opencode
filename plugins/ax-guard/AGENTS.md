@@ -3,8 +3,7 @@
 # ax-guard (V2)
 
 Enforces `rules/ax-first.md` at the tool boundary: `ctx.tool.hook("execute.before")`
-throws on shell commands (the host names the tool bash or shell; both match via
-plugins/lib/tool-names.ts isShellTool) that start an HTTP fetch with `curl`/`wget`, or that use a
+throws on bash commands that start an HTTP fetch with `curl`/`wget`, or that use a
 `python -c` / `node -e` one-liner with urllib/requests/fetch/cheerio to read a URL.
 
 The thrown message lists the ax alternatives (`--body`, `--md`, `--outline`,

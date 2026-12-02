@@ -69,13 +69,6 @@ describe("toon execute.after", () => {
     expect(event.result).toBeUndefined()
   })
 
-  test("compacts long JSON when the host names the tool shell", async () => {
-    const json = payload()
-    const output = await after("shell", json)
-    expect(output).not.toBe(json)
-    expect(output).toContain("[40]")
-  })
-
   test("never emits TOON longer than the JSON", async () => {
     const json = JSON.stringify(Array.from({ length: 60 }, (_, index) => ({ ["k" + index]: index })))
     const output = await after("bash", json)

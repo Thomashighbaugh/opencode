@@ -10,12 +10,9 @@
 import { createHash } from "node:crypto"
 
 import { decode, toonify } from "./toon.ts"
-import { isShellTool } from "../lib/tool-names.ts"
 
-// The host names the shell tool `bash` or `shell` depending on the session.
 const DEFAULT_ELIGIBLE_TOOLS = [
   "bash",
-  "shell",
   "hubmenu",
   "codesearch",
   "cache",
@@ -136,7 +133,7 @@ export default {
     const eligible = eligibleTools()
 
     await ctx.tool.hook("execute.before", (event: any) => {
-      if (!isShellTool(event.tool)) return
+      if (String(event.tool).toLowerCase() !== "bash") return
       const input = event.input as { command?: unknown } | undefined
       if (!input || typeof input.command !== "string") return
       const restored = restore(input.command)

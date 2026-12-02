@@ -30,11 +30,13 @@ import { buildIntelDigest } from "./src/intel.ts"
 import { qualityNudge, verbosityNudge } from "./src/nudges.ts"
 import { MemoryService } from "./src/memory.ts"
 import { latestPrompt, memoryContextBlock, promoteArtifact, promoteDecisions, sweepDue, writeMemoryState } from "./src/inject.ts"
-import { appendToResult, jitBlock, jitEnabled, runtimeJitDeps } from "./src/jit.ts"
 import { graphRecall } from "../data/skills/graph-context/scripts/graphlib.ts"
 import { queryChunks } from "../../../skills/vectorize-context/scripts/veclib.ts"
 import { extractDecisions } from "./src/decisions.ts"
 import { DECISIONS, decide, decisionStats } from "../../../skills/vectorize-context/scripts/decisions.ts"
+
+/** graph.db uses better-sqlite3, which hard-crashes under bun. Node-only. */
+const GRAPH_NODE = typeof process.versions?.bun === "undefined"
 
 /** Built-in decisions `runtime_decide` can answer by id. */
 const DECISION_IDS = Object.keys(DECISIONS) as Array<keyof typeof DECISIONS>
@@ -256,9 +258,11 @@ export default {
                     // Structural context from the knowledge plane: graph nodes
                     // relevant to the recall query.
                     let structure: any[] = []
-                    try {
-                      structure = graphRecall(directory, String(input.query ?? ""), 5)
-                    } catch {}
+                    if (GRAPH_NODE) {
+                      try {
+                        structure = graphRecall(directory, String(input.query ?? ""), 5)
+                      } catch {}
+                    }
                     // Configuration context: surface the configuration's own
                     // durable knowledge (decisions.md, patterns, research,
                     // frameworks) from the vectorized context store, so "memory"
@@ -503,29 +507,6 @@ export default {
       console.error("[hubs] tool.hook error:", e)
     }
 
-    // ── JIT memory (L7): append memories tied to the file or error at hand ──
-    // Registered after the compression hook so compression never strips it.
-    try {
-      if (ctx.tool?.hook && MEMORY_ENABLED && jitEnabled()) {
-        const jitSeen = new Map<string, Set<number>>()
-        const jitDeps = runtimeJitDeps(memory, directory)
-        cleanups.push(await ctx.tool.hook("execute.after", async (event: any) => {
-          try {
-            if (event?.status !== "completed" || !event?.sessionID) return
-            const sid = String(event.sessionID)
-            const seen = jitSeen.get(sid) ?? new Set<number>()
-            jitSeen.set(sid, seen)
-            const block = await jitBlock(directory, event, jitDeps, seen)
-            if (block) appendToResult(event.result, block)
-          } catch {
-            // JIT memory is advisory; never break a tool result over it.
-          }
-        }))
-      }
-    } catch (e) {
-      console.error("[hubs] jit hook error:", e)
-    }
-
     // ── Session hooks ───────────────────────────────────────────────
     try {
       if (ctx.session?.hook) {
@@ -565,21 +546,23 @@ export default {
             // Structural context from the knowledge plane: which rules,
             // skills, patterns, and decisions are graph-relevant to this
             // prompt. Pure-SQL over graph.db; degrades to nothing when the
-            // graph isn't built.
+            // graph isn't built or the runtime can't load better-sqlite3.
             if (MEMORY_ENABLED) {
               const prompt = latestPrompt(RECENT_PROMPTS.get(sessionID)) || FIRST_PROMPT.get(sessionID) || ""
               if (prompt) {
-                try {
-                  const structure = graphRecall(directory, prompt, 5)
-                  if (structure.length) {
-                    const block = [
-                      "## Relevant Structure (memory)",
-                      ...structure.map((s) => `- [${s.type}] ${s.title}${s.path ? `  (${s.path})` : ""}`),
-                      "",
-                    ].join("\n")
-                    event.system.push({ type: "text", text: block })
-                  }
-                } catch {}
+                if (GRAPH_NODE) {
+                  try {
+                    const structure = graphRecall(directory, prompt, 5)
+                    if (structure.length) {
+                      const block = [
+                        "## Relevant Structure (memory)",
+                        ...structure.map((s) => `- [${s.type}] ${s.title}${s.path ? `  (${s.path})` : ""}`).join("\n"),
+                        "",
+                      ].join("\n")
+                      event.system.push({ type: "text", text: block })
+                    }
+                  } catch {}
+                }
               }
             }
 

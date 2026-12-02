@@ -74,7 +74,7 @@ Skills: `skills/<name>/SKILL.md`. YAML frontmatter + XML-tagged body sections.
 
 ## Hub Subcommand Spec Pattern
 
-Specs: `plugins/hubs/data/hubs/<hub>/<subcommand>.ts`, export `HubSubcommandSpec` default. Hub ids use two-digit padding (`hubs-00-bootstrap` … `hubs-10-observe`) so the directory listing sorts in lifecycle order.
+Specs: `tools/hubs/<hub>/<subcommand>.ts`, export `HubSubcommandSpec` default.
 
 **Fields:** `label` (matches filename), `description` (action verb first, embeds tool/buzzwords per `hub-description-directive.md`), `reminder` (terse 1-line), `skill`/`agent`/`command` (mutually exclusive delegation), `detailedDescription` (1-3 paragraphs), `tools`, `rules`, `relatedSkills`, `examples` ({input, approach}), `warnings`.
 
@@ -85,7 +85,7 @@ Specs: `plugins/hubs/data/hubs/<hub>/<subcommand>.ts`, export `HubSubcommandSpec
 | Element | Convention | Example |
 |---------|-----------|---------|
 | Tool files | kebab-case | `json-edit.ts` |
-| Hub spec files | kebab-case, match subcommand | `plugins/hubs/data/hubs/hubs-06-run/loop.ts` |
+| Hub spec files | kebab-case, match subcommand | `tools/hubs/orchestrate/ralph.ts` |
 | Agent files | kebab-case `.md` | `agents/code-reviewer.md` |
 | Skill dirs | kebab-case | `skills/ai-slop-cleaner/` |
 | Skill entry | `SKILL.md` (uppercase) | `skills/ralph/SKILL.md` |

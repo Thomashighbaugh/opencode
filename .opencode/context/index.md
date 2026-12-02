@@ -3,14 +3,14 @@ title: "LLM Wiki Index"
 type: concept
 tags: [wiki, index, catalog]
 created: 2026-07-04
-updated: 2026-12-01
+updated: 2026-11-08
 status: active
 ---
 
 # LLM Wiki Index
 
 Auto-maintained catalog, regenerated from the files on disk by
-`plugins/hubs/data/skills/graph-context/scripts/regen-index.ts`.
+`skills/graph-context/scripts/regen-index.ts`.
 
 Every `[[slug]]` below resolves to a real page. A slug is the page path
 relative to `.opencode/` without the `.md` extension, which is how the graph
@@ -19,8 +19,8 @@ keys the same nodes — so a link here and a graph edge resolve identically.
 ## Regenerating
 
 ```bash
-npx tsx plugins/hubs/data/skills/graph-context/scripts/regen-index.ts
-npx tsx plugins/hubs/data/skills/graph-context/scripts/graph.ts build
+npx tsx skills/graph-context/scripts/regen-index.ts
+npx tsx skills/graph-context/scripts/graph.ts build
 ```
 
 `graph.ts build` reports `skippedLinks` in its wiki stats. A non-zero count
@@ -80,12 +80,6 @@ check that stops this file drifting again.
 | [[context/research/theme-craft/2026-10-18]] | source-summary | theme, controlling-idea, lie-truth, arc-types, antagonist, motif, symbolism, theme-audit, fiction, planning | active |
 | [[context/research/worldbuilding/2026-10-18]] | source-summary | worldbuilding, setting, locations, systems, factions, artifacts, calendars, routes, naming, glossary, fiction | active |
 
-## Library (Captured Sources)
-
-| Page | Type | Tags | Status |
-|------|------|------|--------|
-| [[context/library/x.com/loops-graphs-what-each-layer-fixes-and-what-it-breaks-5dae99]] | document | agents, harness, loops, graphs, verification, gates, learning | active |
-
 ## Frameworks (Architecture & Design)
 
 | Page | Type | Tags | Status |
@@ -95,7 +89,6 @@ check that stops this file drifting again.
 | [[context/frameworks/opencode-v2-hub-port]] | decision | opencode, v2, hubs, plugin-package, tui-picker, mcp, migration, porting | active |
 | [[context/frameworks/per-repo-customization-engine]] | — | — | — |
 | [[context/frameworks/per-repo-deployment-architecture]] | — | — | — |
-| [[context/frameworks/rio-implementation-plan]] | — | — | — |
 | [[context/frameworks/smart-prompt-queue]] | — | — | — |
 | [[context/frameworks/stall-detection-and-recovery]] | — | — | — |
 | [[context/frameworks/token-optimizer-local-implementation]] | decision | opencode, token-optimizer, token-efficiency, quality-scoring, compaction, continuity, savings, plugin, implementation-plan | active |

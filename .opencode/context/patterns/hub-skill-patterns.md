@@ -22,7 +22,7 @@ Hub subcommand descriptions use two tiers:
 | `description` | ≤80 chars, no tool names, self-contained | TUI menu display |
 | `detailedDescription` | Unlimited, can include tools/methodology | Route payload (inlined when subcommand is selected) |
 
-**Apply:** When creating or editing any `plugins/hubs/data/hubs/<hub>/<subcommand>.ts` spec file.
+**Apply:** When creating or editing any `tools/hubs/<hub>/<subcommand>.ts` spec file.
 
 **Anti-pattern:** Writing a single long description that serves both purposes — gets truncated in TUI and wastes tokens in routing.
 

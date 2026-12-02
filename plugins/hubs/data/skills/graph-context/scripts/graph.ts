@@ -197,7 +197,9 @@ async function main() {
         .map((s) => s.trim())
         .filter(Boolean)
       console.log(`Precision probe: ${queries.length} queries — vector-only vs hybrid\n`)
-      const { queryChunks } = await import(g.vectorizeScript("veclib.ts"))
+      const { queryChunks } = await import(
+        path.join(__dirname, "..", "..", "vectorize-context", "scripts", "veclib.ts")
+      )
       const STOP = new Set([
         "the",
         "and",

@@ -71,7 +71,7 @@ description: Test-driven development loop — red-green-refactor until covered.
 ---
 ```
 
-74 skills across functional categories — Init, Ideation, Orchestration, Harvest, UX, External,
+127 skills across functional categories — Init, Ideation, Orchestration, Harvest, UX, External,
 Meta, QA, Docs.
 
 ### Frontmatter is not cosmetic
@@ -89,7 +89,7 @@ unreachable.
 All three are now asserted in `tests/global/feature-package.test.ts`.
 
 Four legacy skills are deliberately **frontmatter-less** — `harvest-context`, `ideation`,
-`orchestrate`, `project` — superseded by the numbered lifecycle menus. They are recorded as a known set.
+`orchestrate`, `project` — superseded by the `-hub` menus. They are recorded as a known set.
 Adding frontmatter to them would advertise them permanently for no benefit.
 
 ### Skills can carry hooks
@@ -101,7 +101,7 @@ only for that agent. See [Command Hooks](plugins-command-hooks.md).
 
 ## Tools
 
-30 TypeScript tools in `tools/`, auto-discovered at startup. **7,528 LOC.**
+46 TypeScript tools in `tools/`, auto-discovered at startup. **11,785 LOC.**
 
 ### File editing
 
