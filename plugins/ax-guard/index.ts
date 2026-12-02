@@ -10,15 +10,17 @@
  */
 
 import { axGuard } from "./guard.ts"
+import { isShellTool, shellCommand } from "../lib/tool-names.ts"
 
 export default {
   id: "ax-guard",
   async setup(ctx: any) {
     await ctx.tool.hook("execute.before", (event: any) => {
-      if (String(event.tool).toLowerCase() !== "bash") return
-      const input = event.input as { command?: unknown } | undefined
-      if (!input || typeof input.command !== "string") return
-      const rejection = axGuard(input.command)
+      // The host names the shell tool `bash` or `shell` depending on the session.
+      if (!isShellTool(event.tool)) return
+      const command = shellCommand(event.input)
+      if (command === null) return
+      const rejection = axGuard(command)
       if (rejection) throw new Error(rejection)
     })
   },

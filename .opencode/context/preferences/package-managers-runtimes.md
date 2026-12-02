@@ -12,7 +12,7 @@ status: active
 
 | Context | Runtime | Why |
 |---------|---------|-----|
-| OpenCode internals (`tools/`, `plugins/`, `tools/hubs/`) | **bun** | bundled with OpenCode; unavoidable |
+| OpenCode internals (`plugins/`, `tools/`, `plugins/hubs/data/hubs/`) | **bun** | bundled with OpenCode; unavoidable |
 | Non-internal TS (skill scripts, config helpers, one-offs) | **pnpm / `pnpx`** | predictable, clearer errors than bun |
 
 - `bun` is reserved for work that must run inside the OpenCode runtime.

@@ -7,5 +7,11 @@
     { "action": "edit", "resource": ".opencode/**", "effect": "allow" }
   ],
   "mcp": {},
-  "instructions": ["AGENTS.md"]
+  "instructions": ["AGENTS.md"],
+  "references": {
+    "context": {
+      "path": "./.opencode/context",
+      "description": "Durable project knowledge base: decisions, patterns, research, frameworks, theory and session learnings for this OpenCode configuration."
+    }
+  }
 }

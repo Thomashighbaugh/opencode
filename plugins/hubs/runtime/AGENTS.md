@@ -95,6 +95,8 @@ All default `true`, env-overridable:
 `HUBS_MECHANICAL_ALTERNATIVES`, `HUBS_PROMOTE_TO_PROJECT_TOOLING`,
 `HUBS_PREFER_TYPESCRIPT_OVER_PYTHON`, `HUBS_MEMORY`, `HUBS_KEEP_WARM`.
 
+graph.db opens through `bun:sqlite` under Bun (`graphlib.ts` `openBunDatabase`). Loading better-sqlite3 under Bun panics with `NAPI FATAL ERROR`, and try/catch cannot catch that panic.
+
 `HUBS_DATA_DIR` overrides the data directory (default `~/.local/share/opencode/runtime`).
 
 ## Testing

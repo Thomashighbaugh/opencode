@@ -18,13 +18,13 @@ description: Authoritative reference for the OpenCode Hubs global configuration 
 │   ├── executor.md       # Subagents (mode: subagent)
 │   ├── architect.md
 │   └── ...                # 31 subagents
-├── skills/               # Reusable workflow skills (127 skills)
+├── skills/               # Reusable workflow skills (74 skills)
 │   ├── provision/
 │   │   └── SKILL.md      # Entry point with YAML frontmatter
 │   ├── ralph/
 │   │   └── SKILL.md
-│   └── ...                # 127 total
-├── tools/                # OpenCode 2 tool definitions (29 tools) — inert until registered
+│   └── ...                # 74 total
+├── tools/                # OpenCode 2 tool definitions (30 tools) — inert until registered
 │   ├── types.ts          # V2 tool contract (ToolDefinition / ToolContext / ToolResult)
 │   ├── regex-edit.ts
 │   ├── json-edit.ts

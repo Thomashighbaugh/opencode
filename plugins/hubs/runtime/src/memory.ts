@@ -288,14 +288,11 @@ export class MemoryService {
   // ── Graph linkage (write path) ───────────────────────────────────────
 
   /**
-   * graph.db uses better-sqlite3, which hard-crashes under bun
-   * (NAPI FATAL ERROR). Graph linkage is Node-only; under bun we skip it.
-   * Linking is additive, never fatal.
+   * Links a new memory to related graph nodes. graphlib opens graph.db through
+   * bun:sqlite under Bun, so this also runs in the host. Linking is additive,
+   * never fatal.
    */
-  private static readonly GRAPH_NODE = typeof process.versions?.bun === "undefined"
-
   private linkToGraph(memoryId: number, content: string): void {
-    if (!MemoryService.GRAPH_NODE) return
     let hits: GraphRecallHit[] = []
     try {
       hits = graphRecall(this.directory, content, 5)

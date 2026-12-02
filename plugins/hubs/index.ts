@@ -157,10 +157,10 @@ export default {
           if (action === "menu" || action === "status" || action === "resume" || action === "route") {
             if (!hub) return { content: JSON.stringify({ error: "hub is required" }) }
             if (action === "menu") return { content: JSON.stringify(hubSummaries().find((entry) => entry.name === hub) ?? { error: `Unknown hub: ${hub}` }) }
-            if (action === "status") return { content: render(status(hub)) }
-            if (action === "resume") return { content: render(resume(hub)) }
+            if (action === "status") return { content: render(status(hub, directory)) }
+            if (action === "resume") return { content: render(resume(hub, directory)) }
             if (!subcommand) return { content: JSON.stringify({ error: "subcommand is required for route" }) }
-            return { content: render(route(hub, subcommand, flags)) }
+            return { content: render(route(hub, subcommand, flags, directory)) }
           }
           return { content: JSON.stringify({ error: `Unknown action: ${action}` }) }
         },

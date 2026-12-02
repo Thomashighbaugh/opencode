@@ -35,9 +35,6 @@ import { queryChunks } from "../../../skills/vectorize-context/scripts/veclib.ts
 import { extractDecisions } from "./src/decisions.ts"
 import { DECISIONS, decide, decisionStats } from "../../../skills/vectorize-context/scripts/decisions.ts"
 
-/** graph.db uses better-sqlite3, which hard-crashes under bun. Node-only. */
-const GRAPH_NODE = typeof process.versions?.bun === "undefined"
-
 /** Built-in decisions `runtime_decide` can answer by id. */
 const DECISION_IDS = Object.keys(DECISIONS) as Array<keyof typeof DECISIONS>
 
@@ -258,11 +255,9 @@ export default {
                     // Structural context from the knowledge plane: graph nodes
                     // relevant to the recall query.
                     let structure: any[] = []
-                    if (GRAPH_NODE) {
-                      try {
-                        structure = graphRecall(directory, String(input.query ?? ""), 5)
-                      } catch {}
-                    }
+                    try {
+                      structure = graphRecall(directory, String(input.query ?? ""), 5)
+                    } catch {}
                     // Configuration context: surface the configuration's own
                     // durable knowledge (decisions.md, patterns, research,
                     // frameworks) from the vectorized context store, so "memory"
@@ -546,23 +541,21 @@ export default {
             // Structural context from the knowledge plane: which rules,
             // skills, patterns, and decisions are graph-relevant to this
             // prompt. Pure-SQL over graph.db; degrades to nothing when the
-            // graph isn't built or the runtime can't load better-sqlite3.
+            // graph isn't built.
             if (MEMORY_ENABLED) {
               const prompt = latestPrompt(RECENT_PROMPTS.get(sessionID)) || FIRST_PROMPT.get(sessionID) || ""
               if (prompt) {
-                if (GRAPH_NODE) {
-                  try {
-                    const structure = graphRecall(directory, prompt, 5)
-                    if (structure.length) {
-                      const block = [
-                        "## Relevant Structure (memory)",
-                        ...structure.map((s) => `- [${s.type}] ${s.title}${s.path ? `  (${s.path})` : ""}`).join("\n"),
-                        "",
-                      ].join("\n")
-                      event.system.push({ type: "text", text: block })
-                    }
-                  } catch {}
-                }
+                try {
+                  const structure = graphRecall(directory, prompt, 5)
+                  if (structure.length) {
+                    const block = [
+                      "## Relevant Structure (memory)",
+                      ...structure.map((s) => `- [${s.type}] ${s.title}${s.path ? `  (${s.path})` : ""}`),
+                      "",
+                    ].join("\n")
+                    event.system.push({ type: "text", text: block })
+                  }
+                } catch {}
               }
             }
 
