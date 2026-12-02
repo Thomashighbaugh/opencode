@@ -143,8 +143,8 @@ export async function jitBlock(
   } else if (SHELL_TOOLS.has(tool)) {
     const saw = sawLine(textOf(event?.result))
     if (!saw) return null
-    const min = opts.minScore ?? 0.2
-    hits = (await deps.bySaw(saw)).filter((h) => h.category === "gotcha" && (h.score ?? 1) >= min)
+    const min = opts.minScore ?? 0
+    hits = (await deps.bySaw(saw)).filter((h) => h.category === "gotcha" && (h.score ?? 1) > min)
     trigger = `error "${saw.slice(0, 80)}"`
   } else {
     return null

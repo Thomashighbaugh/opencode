@@ -38,6 +38,19 @@ const NOISE: ReadonlySet<string> = new Set([
   "string", "number", "boolean", "object", "any", "void", "stringify", "parse", "length",
 ])
 
+// Common English words that are also valid identifier syntax. Without this,
+// "added and are about" reads as code.
+const ENGLISH: ReadonlySet<string> = new Set([
+  "the", "and", "are", "was", "were", "for", "not", "but", "you", "your", "with", "from", "that",
+  "this", "these", "those", "about", "into", "over", "under", "when", "then", "than", "there",
+  "their", "they", "them", "have", "has", "had", "does", "did", "will", "would", "should",
+  "could", "can", "may", "might", "must", "all", "any", "some", "one", "two", "three", "new",
+  "old", "out", "get", "use", "used", "using", "add", "added", "fix", "fixed", "run", "ran",
+  "see", "set", "put", "now", "only", "also", "just", "like", "more", "most", "less", "each",
+  "every", "same", "other", "such", "very", "here", "where", "what", "which", "who", "why",
+  "how", "its", "our", "his", "her", "per", "via", "yes", "yet", "still", "even", "both",
+])
+
 export function editMemoryEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return String(env.HUBS_EDIT_MEMORY ?? "true").toLowerCase() !== "false"
 }
@@ -55,8 +68,9 @@ export function editTarget(root: string, input: any): string | null {
   return rel
 }
 
-/** Code-shaped: camelCase, snake_case, SCREAMING_CASE, or anything with a digit or $. Plain Capitalised prose words are skipped. */
+/** Code-shaped: camelCase, snake_case, SCREAMING_CASE, or anything with a digit or $. Plain English words are skipped. */
 function codeShaped(id: string): boolean {
+  if (ENGLISH.has(id.toLowerCase())) return false
   if (/^[A-Z][a-z]+$/.test(id)) return false
   return /[a-z][A-Z]/.test(id) || id.includes("_") || id.includes("$") || /\d/.test(id) || /^[a-z]+$/.test(id) || /^[A-Z]+$/.test(id)
 }
