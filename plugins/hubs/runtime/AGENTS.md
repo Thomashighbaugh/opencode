@@ -23,6 +23,7 @@ plugin and imports nothing back from the hub router.
 | `src/compress.ts`, `src/mechanical.ts` | Local output compression and tool-promotion helpers |
 | `src/memory.ts`, `src/db/` | Memory service and SQLite stores (memory + opencode telemetry) |
 | `src/jit.ts` | JIT memory: appends memories tied to the file or error a tool call just hit |
+| `src/edit-memory.ts` | Edit memory: writes one mechanical note per edited file, per session |
 | `src/checkpoint.ts`, `src/continuity.ts`, `src/compaction.ts` | Checkpoint / resume / compaction mode |
 | `src/pricing/`, `src/rerank.ts`, `src/text.ts`, `src/privacy.ts` | Cost table, reranking, text utils, redaction |
 | `test/` | Bun tests (`bun test plugins/runtime`) |
@@ -94,7 +95,20 @@ All default `true`, env-overridable:
 `HUBS_PRECISE_PROMPTS`, `HUBS_ANTI_DUPLICATION`, `HUBS_SINGLE_CONCERN`, `HUBS_QUICK_ROUTING`,
 `HUBS_PRE_COMPUTATION`, `HUBS_CUT_EXPLORE_AGENT`, `HUBS_PREFER_FEWER_LARGER_REQUESTS`,
 `HUBS_MECHANICAL_ALTERNATIVES`, `HUBS_PROMOTE_TO_PROJECT_TOOLING`,
-`HUBS_PREFER_TYPESCRIPT_OVER_PYTHON`, `HUBS_MEMORY`, `HUBS_KEEP_WARM`, `HUBS_JIT_MEMORY`.
+`HUBS_PREFER_TYPESCRIPT_OVER_PYTHON`, `HUBS_MEMORY`, `HUBS_KEEP_WARM`, `HUBS_JIT_MEMORY`, `HUBS_EDIT_MEMORY`.
+
+## Edit memory
+
+`src/edit-memory.ts` runs as an `execute.after` hook next to JIT memory. When an edit-family tool completes (`edit`, `write`, `regex-edit`, `json-edit`, `yaml-edit`, `conf-edit`, `multi-edit`), it writes one memory for that file.
+
+| Field | Source |
+| --- | --- |
+| path | the tool's `path` / `filePath` / `file` / `glob`, project-relative; escapes, `.opencode/state` and vendored trees are skipped |
+| content | identifiers the edit added and removed, read from `oldString`/`newString` (or written content): `Edited src/a.ts with edit: added backoff; removed sleepMs.` |
+| category | `workflow`, importance 2 |
+| embedding | `MemoryService.learn`, local ONNX embedder - no remote inference |
+
+No model call decides the note. One memory per file per session: a later edit of the same file replaces the earlier note, so the store does not fill with one row per keystroke. `HUBS_EDIT_MEMORY=false` turns it off, and `HUBS_MEMORY=false` disables it along with the rest of the memory system.
 
 ## JIT memory
 

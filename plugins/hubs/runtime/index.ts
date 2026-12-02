@@ -31,6 +31,7 @@ import { qualityNudge, verbosityNudge } from "./src/nudges.ts"
 import { MemoryService } from "./src/memory.ts"
 import { latestPrompt, memoryContextBlock, promoteArtifact, promoteDecisions, sweepDue, writeMemoryState } from "./src/inject.ts"
 import { appendToResult, jitBlock, jitEnabled, runtimeJitDeps } from "./src/jit.ts"
+import { editMemoryEnabled, recordEditMemory, type EditMemoryState } from "./src/edit-memory.ts"
 import { graphRecall } from "../data/skills/graph-context/scripts/graphlib.ts"
 import { queryChunks } from "../../../skills/vectorize-context/scripts/veclib.ts"
 import { extractDecisions } from "./src/decisions.ts"
@@ -525,6 +526,25 @@ export default {
       }
     } catch (e) {
       console.error("[hubs] jit hook error:", e)
+    }
+
+    // ── Edit memory: a mechanical note when an edit lands ───────────
+    // Identifiers added and removed, read off the edit payload. One memory
+    // per file per session, replaced on later edits. Local embedding only.
+    try {
+      if (ctx.tool?.hook && MEMORY_ENABLED && editMemoryEnabled()) {
+        const editState: EditMemoryState = new Map()
+        cleanups.push(await ctx.tool.hook("execute.after", async (event: any) => {
+          try {
+            if (event?.status !== "completed" || !event?.sessionID) return
+            await recordEditMemory(directory, event, memory, editState, String(event.sessionID))
+          } catch {
+            // A failed note must never break the edit result.
+          }
+        }))
+      }
+    } catch (e) {
+      console.error("[hubs] edit memory hook error:", e)
     }
 
     // ── Session hooks ───────────────────────────────────────────────
