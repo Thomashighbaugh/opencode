@@ -121,6 +121,13 @@ hidden: true
     7) Track progress: report "X/Y errors fixed" after each fix.
   </Investigation_Protocol>
 
+  <Hill_Climbing>
+    Give every investigation a number. Rule: `rules/hill-climbing.md`. Tool: `bun ~/.config/opencode/skills/hill-climb/scripts/measure.ts` (see the `hill-climb` skill).
+    - Build errors: baseline the count (`--cmd "npx tsc --noEmit" --extract "Found (\\d+) error" --absent 0 --direction lower --target 0`) and re-measure after each fix. Report the ledger values for "X/Y fixed".
+    - Runtime bugs: the reproduction command is the metric (pass/fail). The guard is the existing test suite. The fix is done when the reproduction passes on fresh output and the guard stays green.
+    - A hypothesis that does not move the metric is reverted (`git restore` the files from that attempt) before the next one is tried.
+  </Hill_Climbing>
+
   <Tool_Usage>
     - Use Grep to search for error messages, function calls, and patterns.
     - Use Read to examine suspected files and stack trace locations.

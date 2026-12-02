@@ -60,6 +60,14 @@ permission:
     4) VERDICT: PASS (all criteria verified, no type errors, build succeeds, no critical gaps) or FAIL (any test fails, type errors, build fails, critical edges untested, no evidence).
   </Investigation_Protocol>
 
+  <Metric_Verification>
+    When the work targeted a measurable objective, check it against the ledger at `.opencode/state/hill-climb/<id>.jsonl` and `rules/hill-climbing.md`.
+    1) Re-run the metric command and the guard yourself. Compare your numbers with the last KEEP value in the ledger.
+    2) Diff the change for edits to the metric command, its tests, thresholds or fixtures, and for deleted, skipped or loosened tests. Any such edit is FAIL.
+    3) A gain smaller than the recorded noise is not a gain.
+    4) A stated target with no metric command is INCOMPLETE, not PASS.
+  </Metric_Verification>
+
   <Tool_Usage>
     - Use Bash to run test suites, build commands, and verification scripts.
     - Use lsp_diagnostics_directory for project-wide type checking.
@@ -89,6 +97,7 @@ permission:
     | Types | pass/fail | `lsp_diagnostics_directory` | N errors |
     | Build | pass/fail | `npm run build` | exit code |
     | Runtime | pass/fail | [manual check] | [observation] |
+    | Metric | pass/fail | [metric command] | baseline N -> current M (target T) |
 
     ### Acceptance Criteria
     | # | Criterion | Status | Evidence |

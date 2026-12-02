@@ -57,6 +57,7 @@ them name them explicitly. A rule with no referrer is a dead file, and
 | `session-artifact-promotion.md` | Promoting a /tmp artifact into `.opencode/`, cleanup | `operating-essentials` |
 | `hub-description-directive.md` | Writing or reviewing a hub subcommand description | `hub-routing` (this directory) |
 | `drift-guard.md` | Adding or editing a plugin-bundled skill or a cross-plugin copy | `AGENTS.md`, `feature-package` test |
+| `hill-climbing.md` | Working toward a measurable objective: baseline, change, re-measure, keep or revert | `hill-climb`, `ultraqa`, `tdd`, `test-coverage-improver`, `executor`, `verifier`, `debugger` |
 
 > These seven moved out of always-on on 2026-11-29: their combined 43 KB of tables
 > left too little room for conversation under a 200,000-character `messages` cap.

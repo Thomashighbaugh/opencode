@@ -125,7 +125,8 @@ describe("feature package: hubs", () => {
       "output-compression.md",
       "session-artifact-promotion.md",
       "hub-description-directive.md",
-      "drift-guard.md"
+      "drift-guard.md",
+      "hill-climbing.md"
     ]
     // Referrers live in more than skills: the on-demand hub rules are named from
     // the hub specs and from rules/AGENTS.md, and `hub-state`/`resource-tags` are
@@ -484,7 +485,8 @@ describe("feature package: agents, rules, tools", () => {
       "output-compression.md",
       "session-artifact-promotion.md",
       "hub-description-directive.md",
-      "drift-guard.md"
+      "drift-guard.md",
+      "hill-climbing.md"
     ]
     const real = unregistered.filter((f) => !onDemand.includes(f))
     expect(real, `rule files not in instructions and not known on-demand: ${real.join(", ")}`).toEqual([])

@@ -14,7 +14,7 @@ When improving test coverage:
 1. **Run coverage report** to identify gaps
 2. **Prioritize** critical/complex code paths
 3. **Write tests** for uncovered code
-4. **Verify coverage improved**
+4. **Verify coverage improved** by measuring it: baseline the coverage percentage with the `hill-climb` skill, add one test file per attempt, re-measure, and keep the file only if coverage rose by more than the noise floor and the suite is green (`rules/hill-climbing.md`)
 
 ## Generate Coverage Report
 

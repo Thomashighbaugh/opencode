@@ -27,6 +27,8 @@ Turn vague "it should work" claims into concrete evidence.
 
 ## Rules
 - Do not say a change is complete without evidence.
+- If the task had a measurable objective, re-run its metric command and compare against the ledger at `.opencode/state/hill-climb/<id>.jsonl`. Report baseline, current value and target. Rule: `rules/hill-climbing.md`.
+- Check that the metric command, its tests and its fixtures were not edited to move the number.
 - If a check fails, include the failure clearly.
 - If no realistic verification path exists, say that explicitly instead of bluffing.
 - Prefer concise evidence summaries over noisy logs.

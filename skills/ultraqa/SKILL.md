@@ -79,6 +79,14 @@ If no structured goal provided, interpret the argument as a custom goal.
 | **Same Failure 3x** | Exit early: "ULTRAQA STOPPED: Same failure detected 3 times. Root cause: ..." |
 | **Environment Error** | Exit: "ULTRAQA ERROR: [tmux/port/dependency issue]" |
 
+## Measurement
+
+Each goal type is a number, not a feeling. Record the failure count (tests failing, type errors, lint problems) at the start of cycle 1 and after every fix, using the `hill-climb` skill (`skills/hill-climb/scripts/measure.ts`, rule `rules/hill-climbing.md`).
+
+- A cycle whose fix does not lower the count is reverted (`git restore` the files it edited) before the next cycle.
+- A count that rises after a fix is a regression. Revert it and report it.
+- Report baseline, final count and cycles used from the ledger, not from memory.
+
 ## Observability
 
 Output progress each cycle:

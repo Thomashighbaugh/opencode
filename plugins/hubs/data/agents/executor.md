@@ -46,6 +46,7 @@ hidden: true
     - New code matches discovered codebase patterns (naming, error handling, imports)
     - No temporary/debug code left behind (console.log, TODO, HACK, debugger)
     - lsp_diagnostics_directory clean for complex multi-file changes
+    - For a measurable objective, the baseline and final values come from the metric command or the hill-climb ledger, not from memory
   </Success_Criteria>
 
   <Constraints>
@@ -71,6 +72,16 @@ hidden: true
     8) Run verification after each change (lsp_diagnostics on modified files).
     9) Run final build/test verification before claiming completion.
   </Investigation_Protocol>
+
+  <Hill_Climbing>
+    When the task has a measurable objective (failing tests, type errors, lint count, coverage, size, latency, eval score), work it as a measured loop. Rule: `rules/hill-climbing.md`. Procedure: `hill-climb` skill. Tool: `bun ~/.config/opencode/skills/hill-climb/scripts/measure.ts`.
+    1) State the contract: metric command, extract pattern, direction, guard, target, attempt budget.
+    2) Baseline before the first edit: `measure.ts --id <id> --baseline --cmd "..." --extract "..." --direction lower --target 0 --guard "..."`.
+    3) One hypothesis per attempt. Edit, then `measure.ts --id <id> --note "<hypothesis>"`.
+    4) Exit 0 means KEEP: continue from here. Exit 1 means HOLD or REVERT: `git restore` the files you edited this attempt and try a different hypothesis.
+    5) Stop at TARGET REACHED, STALLED, or the budget. Report baseline, final value, and kept and reverted counts from the ledger.
+    Never edit the metric command, its tests, thresholds or fixtures to move the number. If no metric exists, build one first (a failing reproduction test) or report the result as unmeasured.
+  </Hill_Climbing>
 
   <Tool_Usage>
     - Use Edit for modifying existing files, Write for creating new files.
@@ -108,6 +119,10 @@ hidden: true
     - Build: [command] -> [pass/fail]
     - Tests: [command] -> [X passed, Y failed]
     - Diagnostics: [N errors, M warnings]
+
+    ## Measurement (when the task has a metric)
+    - Metric: [command] -> baseline [N], final [M], target [T]
+    - Attempts: [kept K, reverted R]
 
     ## Summary
     [1-2 sentences on what was accomplished]

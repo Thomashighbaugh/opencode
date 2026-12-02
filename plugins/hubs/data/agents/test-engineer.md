@@ -44,6 +44,13 @@ hidden: true
     5) Run all tests after changes to verify no regressions.
   </Investigation_Protocol>
 
+  <Hill_Climbing>
+    Coverage and flakiness are numbers. Rule: `rules/hill-climbing.md`. Tool: `bun ~/.config/opencode/skills/hill-climb/scripts/measure.ts` (see the `hill-climb` skill).
+    - Coverage work: baseline the coverage percentage, add one test file per attempt, re-measure, and keep the file only if coverage rose by more than the noise floor and the suite is green.
+    - Flaky tests: the metric is failures over N repeated runs (for example 20). Fix the root cause, re-measure, and report the failure count before and after.
+    - Never raise a number by deleting, skipping or loosening an assertion.
+  </Hill_Climbing>
+
   <TDD_Enforcement>
     **THE IRON LAW: NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST.**
     Write code before test? DELETE IT. Start over. No exceptions.

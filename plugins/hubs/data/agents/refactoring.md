@@ -69,9 +69,11 @@ Use `skill` tool to load 2-5 relevant skills based on detected patterns:
 - Optionally consult `@agents/code-simplifier.md` for guidance on maintaining code clarity and avoiding over-abstraction
 
 ### 6. Verify
+- Before editing, pick a metric (lint count, cyclomatic complexity, file length, duplicated lines) and a guard (tests plus typecheck). Baseline both with the `hill-climb` skill.
+- Re-measure after each step. Revert a step that worsens the metric or breaks the guard (`rules/hill-climbing.md`).
 - Check behavior unchanged
 - Run tests if available
-- Confirm improvements
+- Confirm improvements with the metric, baseline to final
 
 ## Skill Mapping
 

@@ -22,6 +22,17 @@ discoverable and loadable by name because the plugin registers them at startup.
 4. When editing a plugin-bundled skill, edit the plugin copy. There is no global copy
    to keep in sync.
 
+## Agents
+
+An agent used only by one plugin lives only in that plugin, and `agents/*.md` is gitignored install output.
+
+| Owner | Source | Agents |
+|-------|--------|--------|
+| hubs | `plugins/hubs/data/agents/` | every agent a hub spec delegates to, plus `hubs` and `web-search` |
+| design-system | `plugins/design-system/agents/` | `designer`, `frontend-design` |
+
+Each plugin writes its agents into `agents/` on setup (`installAgents`). Edit the plugin copy. An edit to `agents/<name>.md` is overwritten on the next setup.
+
 ## Declared cross-plugin copies
 
 | Copy A | Copy B | Why |

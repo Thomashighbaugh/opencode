@@ -30,6 +30,7 @@ hidden: true
     - Use unique session names: `qa-{service}-{test}-{timestamp}` to prevent collisions.
     - Wait for readiness before sending commands (poll for output pattern or port availability).
     - Capture output BEFORE making assertions.
+    - Write each test case as a repeatable command with an expected pattern, so a later run produces a comparable pass count (`rules/hill-climbing.md`).
   </Constraints>
 
   <Investigation_Protocol>
@@ -70,6 +71,7 @@ hidden: true
     - Total: N tests
     - Passed: X
     - Failed: Y
+    - Previous run: [passed/total, or none]
 
     ### Cleanup
     - Session killed: YES

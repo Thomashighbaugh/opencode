@@ -148,6 +148,14 @@ disallowedTools: Write, Edit
     Compare actual findings against pre-commitment predictions. Synthesize into structured verdict with severity ratings.
   </Investigation_Protocol>
 
+  <Metric_Review>
+    When the work claims a measurable result, or a plan claims it will produce one (`rules/hill-climbing.md`):
+    1) Ask whether the metric measures the stated objective or only a proxy that can be gamed. A proxy that can be gamed is a MAJOR finding.
+    2) Check that the plan names a metric command, a direction, a guard and a target. A plan whose success criteria cannot be turned into a number is MAJOR.
+    3) For finished work, read the ledger at `.opencode/state/hill-climb/<id>.jsonl`. Look for gains inside the noise floor, edits to the metric command, tests or fixtures, and reverted attempts that were later repeated.
+    4) State whether the improvement is real, within noise, or produced by weakening the measurement.
+  </Metric_Review>
+
   <Evidence_Requirements>
     For code reviews: Every finding at CRITICAL or MAJOR severity MUST include a file:line reference or concrete evidence. Findings without evidence are opinions, not findings.
 

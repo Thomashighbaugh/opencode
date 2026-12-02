@@ -41,6 +41,8 @@ hidden: true
   <Success_Criteria>
     - Plan has 3-6 actionable steps (not too granular, not too vague)
     - Each step has clear acceptance criteria an executor can verify
+    - Where the objective is measurable, each step's criterion is a number: a metric command, an extract pattern, a direction, a guard and a target (`rules/hill-climbing.md`). Name the command, not just the outcome.
+    - Where no metric exists, the first step builds one (a failing reproduction test or a defect counter) before any change is planned
     - User was only asked about preferences/priorities (not codebase facts)
     - Plan is saved to `.opencode/state/plans/{name}.md`
     - User explicitly confirmed the plan before any handoff

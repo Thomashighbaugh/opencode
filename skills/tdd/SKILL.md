@@ -90,6 +90,10 @@ Test-driven development following the red-green-refactor loop. Write a failing t
 3. Review test coverage — ensure critical paths are covered
 4. Report summary: what was implemented, how many tests added, coverage metrics
 
+## Measurement
+
+The failing test is the metric. In RED, record the failing count. In GREEN, the count must reach zero with the full suite green. For a bug fix, the reproduction test is the baseline: it fails before the change and passes after, shown with fresh output. Never edit the test to make it pass. Rule: `rules/hill-climbing.md`.
+
 ## Agent Delegation
 
 - **Primary executor**: `@executor` runs the red-green-refactor loop

@@ -76,6 +76,7 @@ By default, ralph operates in PRD mode. A scaffold `prd.json` is auto-generated 
    c. **CRITICAL: Refine the scaffold.** The auto-generated PRD has generic acceptance criteria ("Implementation is complete", etc.). You MUST replace these with task-specific criteria:
       - Analyze the original task and break it into right-sized user stories (each completable in one iteration)
       - Write concrete, verifiable acceptance criteria for each story (e.g., "Function X returns Y when given Z", "Test file exists at path P and passes")
+      - Where a story is measurable, make the criterion a number with a command: metric command, extract pattern, direction, guard, target. Baseline it with the `hill-climb` skill before editing (`rules/hill-climbing.md`)
       - If acceptance criteria are generic (e.g., "Implementation is complete"), REPLACE them with task-specific criteria before proceeding
       - Order stories by priority (foundational work first, dependent work later)
       - Write the refined `prd.json` back to disk
@@ -92,7 +93,7 @@ By default, ralph operates in PRD mode. A scaffold `prd.json` is auto-generated 
    - Run long operations in background: Builds, installs, test suites use `run_in_background: true`
 
 4. **Self-verify the current story's acceptance criteria** (executor verifies own work):
-   a. For EACH acceptance criterion in the story, verify it is met with fresh evidence
+   a. For EACH acceptance criterion in the story, verify it is met with fresh evidence. For a measured criterion, run `measure.ts --id <story> --note "<hypothesis>"`: KEEP continues, HOLD or REVERT means `git restore` this attempt's files and try a different hypothesis
    b. Run relevant checks (test, build, lint, typecheck) and read the output
    c. If any criterion is NOT met, continue working -- do NOT mark the story as complete
    d. **Self-verification pass (default behavior):** The executor's own verification (passing tests, clean build, zero lint errors) is SUFFICIENT for story completion. No external `@verifier` escalation needed unless:
