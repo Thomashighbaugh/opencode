@@ -55,12 +55,18 @@ export function editTarget(root: string, input: any): string | null {
   return rel
 }
 
+/** Code-shaped: camelCase, snake_case, SCREAMING_CASE, or anything with a digit or $. Plain Capitalised prose words are skipped. */
+function codeShaped(id: string): boolean {
+  if (/^[A-Z][a-z]+$/.test(id)) return false
+  return /[a-z][A-Z]/.test(id) || id.includes("_") || id.includes("$") || /\d/.test(id) || /^[a-z]+$/.test(id) || /^[A-Z]+$/.test(id)
+}
+
 /** Identifiers present in `after` and not in `before`, and the reverse. Deterministic, capped. */
 export function changedIdentifiers(before: string, after: string, cap = 6): { added: string[]; removed: string[] } {
   const ids = (text: string): Set<string> => {
     const out = new Set<string>()
     for (const match of String(text ?? "").match(IDENTIFIER) ?? []) {
-      if (match && !NOISE.has(match)) out.add(match)
+      if (match && !NOISE.has(match) && codeShaped(match)) out.add(match)
     }
     return out
   }

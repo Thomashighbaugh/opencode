@@ -45,6 +45,14 @@ describe("changedIdentifiers", () => {
     expect(changedIdentifiers("", after).added.length).toBe(6)
     expect(changedIdentifiers("", "")).toEqual({ added: [], removed: [] })
   })
+
+  test("drops plain prose words, keeps code names", () => {
+    const { added } = changedIdentifiers("", "Field and Session together call createSession and SESSION_KEY")
+    expect(added).toContain("createSession")
+    expect(added).toContain("SESSION_KEY")
+    expect(added).not.toContain("Field")
+    expect(added).not.toContain("Session")
+  })
 })
 
 describe("editMemory", () => {
