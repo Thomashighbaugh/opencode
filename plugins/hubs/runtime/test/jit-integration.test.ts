@@ -251,7 +251,7 @@ describe("coverage of every edit tool and every skip rule", () => {
     setEnv({})
     const { ctx, tool } = host(dir)
     await plugin.setup(ctx)
-    await settle(tool, { tool: "multi-edit", status: "completed", sessionID: "s1", input: { glob: "src/**/*.ts" }, result: { content: "ok" } })
+    await settle(tool, { tool: "multi-edit", status: "completed", sessionID: "s1", input: { glob: "src/**/*.ts", replacement: "const alphaCache = 1" }, result: { content: "ok" } })
     expect(memoriesAbout("src/deep/a.ts").length).toBe(1)
 
     const read = readEvent("src/deep/a.ts")
@@ -285,6 +285,30 @@ describe("coverage of every edit tool and every skip rule", () => {
     const lines = read.result.content.split("\n").filter((l: string) => l.startsWith("- ["))
     expect(lines.length).toBe(3)
     expect(read.result.content).toContain("note 4")
+  })
+
+  test("prose edits write nothing", async () => {
+    setEnv({})
+    const { ctx, tool } = host(dir)
+    await plugin.setup(ctx)
+    await settle(tool, { tool: "edit", status: "completed", sessionID: "s1", input: { path: "AGENTS.md", oldString: "one sentence", newString: "another sentence" }, result: { content: "ok" } })
+    expect(memoriesAbout("AGENTS.md")).toEqual([])
+  })
+
+  test("a second plugin instance replaces the note rather than duplicating it", async () => {
+    setEnv({})
+    const first = host(dir)
+    await plugin.setup(first.ctx)
+    await settle(first.tool, editEvent("src/a.ts", "", "const alphaCache = 1"))
+
+    const second = host(dir)
+    await plugin.setup(second.ctx)
+    await settle(second.tool, editEvent("src/a.ts", "", "const betaCache = 2"))
+
+    const rows = memoriesAbout("src/a.ts")
+    expect(rows.length).toBe(1)
+    expect(rows[0]).toContain("betaCache")
+    expect(rows[0]).not.toContain("alphaCache")
   })
 })
 

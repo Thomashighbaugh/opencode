@@ -170,4 +170,33 @@ describe("MemoryService.memoriesForFile", () => {
     expect(hits.map((h) => h.content)).toContain("cache key is the dir")
     svc.close()
   })
+
+  test("learn does not duplicate the FTS row, so forget works", async () => {
+    const svc = new MemoryService(dir)
+    const { id } = await svc.learn({ content: "one lexical row", category: "gotcha", files: ["src/a.ts"] })
+    const raw = (svc.db as any).db
+    const rows = raw.query("SELECT COUNT(*) n FROM memories_fts WHERE rowid = ?").get(id) as any
+    expect(Number(rows.n)).toBe(1)
+    expect(() => svc.forget(id)).not.toThrow()
+    expect(svc.get(id)).toBeNull()
+    expect(Number((raw.query("SELECT COUNT(*) n FROM memories_fts WHERE rowid = ?").get(id) as any).n)).toBe(0)
+    svc.close()
+  })
+
+  test("forget works on a database that carries the old FTS triggers", async () => {
+    const svc = new MemoryService(dir)
+    const raw = (svc.db as any).db
+    const { id } = await svc.learn({ content: "legacy trigger row", category: "gotcha" })
+    // Recreate what older hub versions wrote: triggers that maintain FTS.
+    raw.exec("CREATE TRIGGER memories_ai AFTER INSERT ON memories BEGIN INSERT INTO memories_fts(rowid, title, content) VALUES (new.id, new.title, new.content); END")
+    raw.exec("CREATE TRIGGER memories_ad AFTER DELETE ON memories BEGIN INSERT INTO memories_fts(memories_fts, rowid, title, content) VALUES('delete', old.id, old.title, old.content); END")
+    raw.exec("CREATE TRIGGER memories_au AFTER UPDATE ON memories BEGIN INSERT INTO memories_fts(memories_fts, rowid, title, content) VALUES('delete', old.id, old.title, old.content); INSERT INTO memories_fts(rowid, title, content) VALUES (new.id, new.title, new.content); END")
+    expect(() => svc.forget(id)).not.toThrow()
+    expect(svc.get(id)).toBeNull()
+    const left = raw.query("SELECT COUNT(*) n FROM memories_fts WHERE rowid = ?").get(id) as any
+    expect(Number(left.n)).toBe(0)
+    const stillThere = raw.query("SELECT COUNT(*) n FROM sqlite_master WHERE type='trigger' AND name='memories_ad'").get() as any
+    expect(Number(stillThere.n)).toBe(1)
+    svc.close()
+  })
 })

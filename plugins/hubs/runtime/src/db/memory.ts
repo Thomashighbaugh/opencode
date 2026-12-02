@@ -230,6 +230,18 @@ export class MemoryDb {
     }
   }
 
+  /** True when this database has the FTS triggers written by older hub versions. */
+  private usesFtsTriggers(): boolean {
+    try {
+      const row = this.db!.query(
+        "SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'trigger' AND name IN ('memories_ai','memories_ad','memories_au')",
+      ).get() as any
+      return Number(row?.n ?? 0) === 3
+    } catch {
+      return false
+    }
+  }
+
   private mapRow(row: any): Memory {
     return {
       id: Number(row.id),
@@ -309,10 +321,15 @@ export class MemoryDb {
         this.db.query("INSERT INTO memories_vec (memory_id, embedding) VALUES (?, ?)").run(id, JSON.stringify(input.embedding))
       } catch {}
     }
-    // Index in FTS for lexical search
-    try {
-      this.db.query("INSERT INTO memories_fts(rowid, title, content) VALUES (?, ?, ?)").run(id, input.title ?? null, content)
-    } catch {}
+    // Old databases carry FTS triggers; fresh ones do not. Maintain the index
+    // here only when the triggers are absent, or every insert would be doubled
+    // and the triggers' FTS "delete" would fail on the duplicate.
+    if (!this.usesFtsTriggers()) {
+      try {
+        this.db.query("DELETE FROM memories_fts WHERE rowid = ?").run(id)
+        this.db.query("INSERT INTO memories_fts(rowid, title, content) VALUES (?, ?, ?)").run(id, input.title ?? null, content)
+      } catch {}
+    }
     this.audit(id, "insert", content.slice(0, 200))
     return { id, action: "inserted", memory: this.get(id)! }
   }
@@ -376,6 +393,22 @@ export class MemoryDb {
       try {
         this.db.query("DELETE FROM memories_fts WHERE rowid = ?").run(id)
       } catch {}
+      return
+    } catch {
+      // Legacy triggers delete through the FTS5 "delete" command, which can
+      // throw and leave the row in place. Fall through to the trigger-safe path.
+    }
+    try {
+      const defs = this.db.query(
+        "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND name IN ('memories_ai','memories_ad','memories_au')",
+      ).all() as Array<{ name: string; sql: string }>
+      for (const d of defs) this.db.exec(`DROP TRIGGER IF EXISTS ${d.name}`)
+      try {
+        this.db.query("DELETE FROM memories_fts WHERE rowid = ?").run(id)
+        this.db.query("DELETE FROM memories WHERE id = ?").run(id)
+      } finally {
+        for (const d of defs) this.db.exec(d.sql)
+      }
     } catch {}
   }
 

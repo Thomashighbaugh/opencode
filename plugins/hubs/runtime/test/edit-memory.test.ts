@@ -63,9 +63,10 @@ describe("editMemory", () => {
     expect(note?.category).toBe("workflow")
   })
 
-  test("works for write, and says nothing when nothing changed", () => {
+  test("works for write, and skips when nothing changed or the file is prose", () => {
     expect(editMemory(root, editEvent({ path: "src/new.ts", content: "export const parseRetry = 1" }, "write"))?.content).toContain("added parseRetry")
-    expect(editMemory(root, editEvent({ path: "src/a.ts", oldString: "x", newString: "x" }))?.content).toBe("Edited src/a.ts with edit.")
+    expect(editMemory(root, editEvent({ path: "src/a.ts", oldString: "x", newString: "x" }))).toBe(null)
+    expect(editMemory(root, editEvent({ path: "README.md", newString: "some new prose sentence" }))).toBe(null)
   })
 
   test("ignores other tools and failed edits", () => {
@@ -103,13 +104,14 @@ describe("recordEditMemory", () => {
     svc.close()
   })
 
-  test("separate files and separate sessions get separate memories", async () => {
+  test("separate files get separate memories, and a later session replaces, not duplicates", async () => {
     const svc = new MemoryService(dir)
     const state: EditMemoryState = new Map()
     await recordEditMemory(dir, { tool: "edit", status: "completed", input: { path: "src/a.ts", newString: "alphaOne" } }, svc, state, "s1")
     await recordEditMemory(dir, { tool: "edit", status: "completed", input: { path: "src/b.ts", newString: "betaTwo" } }, svc, state, "s1")
     await recordEditMemory(dir, { tool: "edit", status: "completed", input: { path: "src/a.ts", newString: "gammaThree" } }, svc, state, "s2")
-    expect(count(svc, "src/a.ts").length).toBe(2)
+    expect(count(svc, "src/a.ts").length).toBe(1)
+    expect(count(svc, "src/a.ts")[0].content).toContain("gammaThree")
     expect(count(svc, "src/b.ts").length).toBe(1)
     svc.close()
   })

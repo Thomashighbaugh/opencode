@@ -28,6 +28,14 @@ export const EDIT_MEMORY_TOOLS: ReadonlySet<string> = new Set([
 
 const SKIP_DIRS = new Set([".git", "node_modules", "dist", "build", "result", "target", ".direnv", ".venv", "__pycache__"])
 
+// Prose edits are not worth a memory: a note about which English words a
+// markdown edit introduced is noise, and it crowds the injection slot.
+const CODE_EXT: ReadonlySet<string> = new Set([
+  "ts", "tsx", "js", "jsx", "mjs", "cjs", "py", "rs", "go", "java", "kt", "rb", "php",
+  "c", "cc", "cpp", "h", "hpp", "cs", "swift", "sh", "bash", "zsh", "lua", "sql",
+  "json", "jsonc", "yaml", "yml", "toml", "ini", "nix", "css", "scss", "html", "vue", "svelte",
+])
+
 // Identifiers worth naming: long enough to carry meaning, not language noise.
 const IDENTIFIER = /[A-Za-z_$][A-Za-z0-9_$]{2,}/g
 const NOISE: ReadonlySet<string> = new Set([
@@ -109,8 +117,13 @@ export function editMemory(root: string, event: any): EditNote | null {
   if (!target) return null
 
   const before = String(input.oldString ?? input.content_before ?? "")
-  const after = String(input.newString ?? input.content ?? "")
+  const after = String(input.newString ?? input.content ?? input.replacement ?? "")
   const { added, removed } = changedIdentifiers(before, after)
+  if (!added.length && !removed.length) return null
+
+  const isGlob = target.includes("*") || target.includes("?")
+  const ext = target.split(".").pop()?.toLowerCase() ?? ""
+  if (!isGlob && !CODE_EXT.has(ext)) return null
 
   const parts: string[] = []
   if (added.length) parts.push(`added ${added.join(", ")}`)
@@ -127,7 +140,7 @@ export function editMemory(root: string, event: any): EditNote | null {
   }
 }
 
-/** Per-session, per-target memory id so later edits replace the earlier note. */
+/** Per-session, per-target memory id so a repeated identical edit reinforces rather than writes. */
 export type EditMemoryState = Map<string, { id: number; content: string }>
 
 export async function recordEditMemory(
@@ -143,13 +156,13 @@ export async function recordEditMemory(
   const prev = state.get(key)
 
   if (prev && prev.content === note.content) {
-    // Identical edit again: reinforce instead of writing a row.
     const again = await memory.learn({ ...note, origin: "agent-observation" })
     state.set(key, { id: again.id, content: note.content })
     return again.id
   }
-  if (prev) memory.forget(prev.id)
-
+  // One note per file, not per session: a later edit replaces the earlier note,
+  // including notes written before a plugin restart or by another session.
+  memory.forgetByTitle(note.title)
   const learned = await memory.learn({ ...note, origin: "agent-observation" })
   state.set(key, { id: learned.id, content: note.content })
   return learned.id

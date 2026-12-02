@@ -282,6 +282,20 @@ export class MemoryService {
     this.db.forget(id)
   }
 
+  /** Forget every memory whose title matches exactly; returns how many were removed. */
+  forgetByTitle(title: string): number {
+    const raw = (this.db as any).db
+    if (!raw || !title) return 0
+    let ids: number[] = []
+    try {
+      ids = (raw.query("SELECT id FROM memories WHERE title = ? LIMIT 50").all(title) as any[]).map((r) => Number(r.id))
+    } catch {
+      return 0
+    }
+    for (const id of ids) this.db.forget(id)
+    return ids.length
+  }
+
   get(id: number): Memory | null {
     return this.db.get(id)
   }
