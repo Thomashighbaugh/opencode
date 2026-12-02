@@ -245,6 +245,39 @@ export class MemoryService {
     return "related_to"
   }
 
+  // ── JIT lookups (file-scoped memories) ─────────────────────────────
+
+  /**
+   * Active, non-private memories whose memory_files entry covers `rel`.
+   * `covers` is injected so the glob rule lives with the caller (jit.ts).
+   * Ordered by importance then recency; the caller caps the display.
+   */
+  memoriesForFile(rel: string, covers: (pattern: string, rel: string) => boolean, limit = 10): Memory[] {
+    const raw = (this.db as any).db
+    if (!raw) return []
+    let rows: Array<{ id: number }> = []
+    try {
+      rows = raw.query(
+        "SELECT DISTINCT mf.memory_id AS id, m.importance AS importance, m.updated_at AS updated_at FROM memory_files mf JOIN memories m ON m.id = mf.memory_id WHERE m.status = 'active' AND coalesce(m.is_private, 0) = 0 ORDER BY m.importance DESC, m.updated_at DESC, mf.memory_id DESC LIMIT 500",
+      ).all() as any[]
+    } catch {
+      return []
+    }
+    const out: Memory[] = []
+    const seen = new Set<number>()
+    for (const r of rows) {
+      const id = Number(r.id)
+      if (seen.has(id)) continue
+      seen.add(id)
+      const m = this.get(id)
+      if (!m || m.isPrivate) continue
+      if (!this.db.files(id).some((p) => covers(p, rel))) continue
+      out.push(m)
+      if (out.length >= limit) break
+    }
+    return out
+  }
+
   forget(id: number): void {
     this.db.forget(id)
   }

@@ -30,6 +30,7 @@ import { buildIntelDigest } from "./src/intel.ts"
 import { qualityNudge, verbosityNudge } from "./src/nudges.ts"
 import { MemoryService } from "./src/memory.ts"
 import { latestPrompt, memoryContextBlock, promoteArtifact, promoteDecisions, sweepDue, writeMemoryState } from "./src/inject.ts"
+import { appendToResult, jitBlock, jitEnabled, runtimeJitDeps } from "./src/jit.ts"
 import { graphRecall } from "../data/skills/graph-context/scripts/graphlib.ts"
 import { queryChunks } from "../../../skills/vectorize-context/scripts/veclib.ts"
 import { extractDecisions } from "./src/decisions.ts"
@@ -500,6 +501,30 @@ export default {
       }
     } catch (e) {
       console.error("[hubs] tool.hook error:", e)
+    }
+
+    // ── JIT memory: memory tied to the file or error in hand ────────
+    // Registered after the compression hook, so compression never strips it.
+    // Reads memory only; each memory is shown at most once per session.
+    try {
+      if (ctx.tool?.hook && MEMORY_ENABLED && jitEnabled()) {
+        const jitSeen = new Map<string, Set<number>>()
+        const jitDeps = runtimeJitDeps(memory, directory)
+        cleanups.push(await ctx.tool.hook("execute.after", async (event: any) => {
+          try {
+            if (event?.status !== "completed" || !event?.sessionID) return
+            const sid = String(event.sessionID)
+            const seen = jitSeen.get(sid) ?? new Set<number>()
+            jitSeen.set(sid, seen)
+            const block = await jitBlock(directory, event, jitDeps, seen)
+            if (block) appendToResult(event.result, block)
+          } catch {
+            // JIT memory is advisory; never break a tool result over it.
+          }
+        }))
+      }
+    } catch (e) {
+      console.error("[hubs] jit hook error:", e)
     }
 
     // ── Session hooks ───────────────────────────────────────────────
