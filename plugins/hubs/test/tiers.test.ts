@@ -54,13 +54,13 @@ describe("classify", () => {
   test("the most severe subject decides, and every reason is kept", () => {
     const r = classify(["README.md", "plugins/hubs/src/loop.ts"], ["git status"])
     expect(r.tier).toBe("cleanup")
-    expect(r.requires).toEqual(["green", "trace"])
+    expect(r.requires).toEqual(["green", "trace", "verifier"])
     expect(r.reasons.map((x) => x.subject)).toEqual(["README.md", "plugins/hubs/src/loop.ts"])
   })
 
-  test("a push raises docs-only work to the no-undo tier", () => {
+  test("a push makes docs-only work need a person", () => {
     const r = classify(["README.md"], ["git push"])
     expect(r.tier).toBe("no-undo")
-    expect(r.requires).toContain("trace")
+    expect(r.requires).toContain("person")
   })
 })

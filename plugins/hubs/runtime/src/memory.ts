@@ -330,31 +330,6 @@ export class MemoryService {
     return "pattern"
   }
 
-  // Link active memories that have no graph links yet (learned before linking
-  // ran under Bun). Returns how many memories gained at least one link.
-  backfillLinks(limit = 200): number {
-    const raw = (this.db as any).db
-    if (!raw) return 0
-    let rows: Array<{ id: number; content: string }> = []
-    try {
-      rows = raw.query(
-        "SELECT m.id AS id, m.content AS content FROM memories m WHERE m.status = 'active' AND NOT EXISTS (SELECT 1 FROM memory_links l WHERE l.memory_id = m.id) ORDER BY m.id DESC LIMIT ?",
-      ).all(limit) as any[]
-    } catch {
-      return 0
-    }
-    const linkedCount = (): number => {
-      try {
-        return Number((raw.query("SELECT COUNT(DISTINCT memory_id) AS n FROM memory_links").get() as any)?.n ?? 0)
-      } catch {
-        return 0
-      }
-    }
-    const before = linkedCount()
-    for (const r of rows) this.linkToGraph(Number(r.id), String(r.content))
-    return Math.max(0, linkedCount() - before)
-  }
-
   // ── Graph linkage (write path) ───────────────────────────────────────
 
   /**

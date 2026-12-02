@@ -249,35 +249,6 @@ export function executeSubcommand(
   }
 }
 
-// ── Loop and memory hand-off ─────────────────────────────────────────
-// A runnable design check (the taste gate) ends its result with one
-// [design-check] JSON line. The hubs plugin reads it in execute.after: a
-// failure becomes an attempt on the active loop contract and a gotcha memory
-// linked to design-check:<subcommand>, so the lesson recurs via recall. This
-// plugin imports nothing from hubs.
-
-export const DESIGN_CHECK_MARK = "[design-check]"
-
-export function tasteGateCommand(target?: string): string {
-  const gate = path.join(PLUGIN_DIR, "scripts", "taste-skill", "gate.mjs")
-  return `node ${JSON.stringify(gate)}${target ? ` ${JSON.stringify(target)}` : ""}`
-}
-
-function firstFailure(text: string): string {
-  const lines = String(text ?? "").split("\n").map((l) => l.trim()).filter(Boolean)
-  return (lines.find((l) => /fail|error|violation|\u2717|\u00d7/i.test(l)) ?? lines[0] ?? "taste gate failed").slice(0, 200)
-}
-
-export function designCheckLine(
-  subcommand: string,
-  target: string | undefined,
-  result: { ok: boolean; output: string; error?: string; stderr?: string },
-): string | null {
-  if (actionFor(subcommand).type !== "taste") return null
-  const saw = result.ok ? null : firstFailure(`${result.stderr ?? ""}\n${result.output ?? ""}\n${result.error ?? ""}`)
-  return `${DESIGN_CHECK_MARK} ${JSON.stringify({ subcommand, target: target ?? null, ok: result.ok, saw, check: tasteGateCommand(target) })}`
-}
-
 /** List all menu items. */
 export function listMenuItems(): MenuItem[] {
   return buildMenuItems()

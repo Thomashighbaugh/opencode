@@ -57,8 +57,6 @@ export interface LoopContract {
   /** HEAD when the contract started; the tier gate diffs against it. */
   baseRef: string | null
   verdicts: Verdict[]
-  // File hashes frozen when the contract settled green (src/freeze.ts).
-  frozen?: Record<string, string>
 }
 
 /** An independent review recorded against the contract. */

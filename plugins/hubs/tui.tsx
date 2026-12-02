@@ -21,6 +21,8 @@ import { REQUIRED_MODELS, isCached } from "../../skills/vectorize-context/script
 
 import { hub, hubNames, render, renderIndex, route, getDelegation } from "./src/core"
 import { loadSubcommandSpecFull } from "./data/hub-data"
+import { grantApproval } from "./src/approvals"
+import { listContracts } from "./src/loop"
 import {
   extractLoadedSkills,
   type SkillScope,
@@ -356,6 +358,36 @@ export default definePlugin({
       if (tokens !== undefined) void mutatePrefs((draft) => void (draft.tokens = tokens))
     }
 
+    // ───────── person approvals (no-undo tier) ─────────
+    // Runs in the TUI process on a person's keypress, not through a tool call,
+    // so the agent's wallGuard never sees it. That separation is the wall.
+    const openApprove = async () => {
+      const root = directory ?? process.cwd()
+      let pending: string[] = []
+      try {
+        pending = listContracts(root).filter((c) => c.outcome === null).map((c) => c.slug)
+      } catch {}
+      const kind = await ctx.ui.dialog.select<string>({
+        title: "Approve one no-undo step (single use, 15 minutes)",
+        placeholder: "Filter",
+        options: [
+          { title: "publish", value: "publish", description: "The next git push, package publish, or GitHub release/merge" },
+          ...pending.map((slug) => ({
+            title: `loop ${slug}`,
+            value: `loop-${slug}`,
+            description: "Let this contract settle green at the no-undo tier",
+          })),
+        ],
+      })
+      if (!kind) return
+      try {
+        const approval = grantApproval(root, kind)
+        toast(`Approved ${kind} until ${approval.expiresAt.slice(11, 16)} UTC`)
+      } catch (e: any) {
+        toast(String(e?.message ?? e), "error")
+      }
+    }
+
     ctx.keymap.layer(() => ({
       mode: "global",
       commands: [
@@ -373,6 +405,14 @@ export default definePlugin({
           palette: true,
           slash: { name: "hubs-settings" },
           run: () => void openSettings(),
+        },
+        {
+          id: "hubs.approve",
+          title: "Hubs — approve a no-undo step",
+          group: "Hubs",
+          palette: true,
+          slash: { name: "hubs-approve" },
+          run: () => void openApprove(),
         },
       ],
     }))

@@ -15,14 +15,16 @@ export const TIER_ORDER: readonly Tier[] = ["one-click", "cleanup", "no-undo"]
 /** What each tier needs before work leaves the node. */
 export const REQUIRES: Readonly<Record<Tier, readonly string[]>> = {
   "one-click": ["green"],
-  cleanup: ["green", "trace"],
-  "no-undo": ["green", "trace"],
+  cleanup: ["green", "trace", "verifier"],
+  "no-undo": ["green", "person"],
 }
 
 export interface TierRule {
   tier: Tier
   pattern: RegExp
   why: string
+  /** Set when the command may run only after a one-shot person approval. */
+  approval?: "publish"
 }
 
 /** Checked in order; the first match decides a path's tier. Severe rules come first. */
@@ -44,9 +46,9 @@ export const PATH_RULES: readonly TierRule[] = [
 
 /** Commands that raise the tier. A command matching nothing adds no requirement. */
 export const COMMAND_RULES: readonly TierRule[] = [
-  { tier: "no-undo", pattern: /\bgit\s+push\b/, why: "publishes to a remote" },
-  { tier: "no-undo", pattern: /\b(npm|bun|pnpm|yarn)\s+publish\b/, why: "publishes a package" },
-  { tier: "no-undo", pattern: /\bgh\s+(release\s+create|pr\s+merge|repo\s+delete)\b/, why: "acts on GitHub" },
+  { tier: "no-undo", pattern: /\bgit\s+push\b/, why: "publishes to a remote", approval: "publish" },
+  { tier: "no-undo", pattern: /\b(npm|bun|pnpm|yarn)\s+publish\b/, why: "publishes a package", approval: "publish" },
+  { tier: "no-undo", pattern: /\bgh\s+(release\s+create|pr\s+merge|repo\s+delete)\b/, why: "acts on GitHub", approval: "publish" },
   { tier: "no-undo", pattern: /\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f)/, why: "discards local work" },
   { tier: "no-undo", pattern: /\brm\s+-[a-z]*(r[a-z]*f|f[a-z]*r)/i, why: "recursive delete" },
   { tier: "no-undo", pattern: /\b(drop|truncate)\s+table\b/i, why: "drops data" },
@@ -58,6 +60,7 @@ export interface TierReason {
   kind: "path" | "command"
   tier: Tier
   why: string
+  approval?: "publish"
 }
 
 export interface Classification {
@@ -86,7 +89,9 @@ export function classifyCommand(command: string): TierReason | null {
   const subject = command.trim()
   const rule = COMMAND_RULES.find((r) => r.pattern.test(subject))
   if (!rule) return null
-  return { subject, kind: "command", tier: rule.tier, why: rule.why }
+  const reason: TierReason = { subject, kind: "command", tier: rule.tier, why: rule.why }
+  if (rule.approval) reason.approval = rule.approval
+  return reason
 }
 
 export function classify(paths: string[] = [], commands: string[] = []): Classification {

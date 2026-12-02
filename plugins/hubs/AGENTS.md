@@ -16,8 +16,8 @@ required at runtime.
 | `tui.tsx` | TUI part. Per-hub slash commands + `ui.dialog.select` picker, `/hubs-settings`, and a `sidebar.content` panel with one block per hub menu. Left-click a hub row expands its subcommands inline; right-click opens the same picker dialog the MCP list uses. |
 | `src/core.ts` | Registry + router. `route()` payloads match the V1 `hubMenu` tool; legacy `hub/sub` pairs resolve through `LEGACY_ROUTE_MAP`. |
 | `tools/library/` | `hubDocs` document store: ingest/get/list/search/annotate/refresh/prune/migrate over `.opencode/context/library/`. Registered by `index.ts`; no separate plugin, no CLI, no network code. |
-| `tools/loop/` | `loopContract` tool (start/check/attempt/verdict/status), the `fenceGuard` execute.before hook, and `memory.ts`, which turns a settled contract into gotcha memories plus a `loop:<slug>` graph node and recalls earlier dead ends on start. |
-| `src/loop.ts`, `src/tiers.ts`, `src/gate.ts` | Pure core for loops: the contract and `decide()`, the path/command undo-tier table, and the tier gate. |
+| `tools/loop/` | `loopContract` tool (start/check/attempt/verdict/status), the `fenceGuard` and `wallGuard` execute.before hooks, and `memory.ts`, which turns a settled contract into gotcha memories plus a `loop:<slug>` graph node and recalls earlier dead ends on start. |
+| `src/loop.ts`, `src/tiers.ts`, `src/gate.ts`, `src/approvals.ts` | Pure core for loops: the contract and `decide()`, the path/command undo-tier table, the tier gate, and one-shot person approvals. |
 | `src/skills.ts` | Vendored skill corpus, hub→skill mapping, token estimates, load-state extraction. |
 | `src/agents.ts` | Vendored agents the subcommands delegate to, plus write-if-changed installation into the host `agents/` dir (`ctx.agent.transform` has no `add` in V2). |
 | `data/` | Vendored: `hubs/**` (56 specs + registry), `hub-data.ts`, `legacy-routes.ts`, `state-utils.ts`, 11 `<hub>.ts` manifests, `rules/` (6 inlined rule files), `skills/` (64 cited skills), `agents/` (31 coupled agents). |
@@ -44,13 +44,12 @@ check runs the green checks and gates a green result on the undo tier of the cha
 | Tier | Needs |
 | --- | --- |
 | one-click | green |
-| cleanup | green and a trace |
-| no-undo | green and a trace |
-
-No tier waits on a person or a reviewer. When the user asks for something (a push, a publish, a migration), the request is the approval.
+| cleanup | green, a trace, and a @verifier verdict recorded after the last run (action=verdict by=verifier) |
+| no-undo | green and a person: /hubs-approve loop <slug> in the TUI |
 
 A path the table does not list counts as cleanup.
 
+Publish commands (git push, npm/bun publish, gh release create, gh pr merge, gh repo delete) are blocked by wallGuard unless a person has granted a one-shot approval with /hubs-approve. An approval lasts 15 minutes and is used up by one command. Agents cannot write to .opencode/state/approvals/.
 
 Known gap: the fence does not parse shell writes (>, tee, mv). It covers the edit-family tools only.
 

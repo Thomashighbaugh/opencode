@@ -24,7 +24,7 @@ import {
   formatMenu,
   actionFor,
 } from "./src/menu.ts"
-import { designCheckLine, executeSubcommand, listMenuItems, setProjectRoot } from "./src/actions.ts"
+import { executeSubcommand, listMenuItems, setProjectRoot } from "./src/actions.ts"
 
 const sessionResults = new Map<string, string>()
 
@@ -86,9 +86,7 @@ export default {
                 const result = executeSubcommand(sub, tgt)
                 // Cache for session reference
                 try { sessionResults.set(context.sessionID, result.output) } catch {}
-                const base = result.ok ? result.output : `design-system error (${sub}): ${result.error}`
-                const check = designCheckLine(sub, tgt, result as any)
-                return { content: check ? `${base}\n\n${check}` : base }
+                return { content: result.ok ? result.output : `design-system error (${sub}): ${result.error}` }
               },
             })
           } catch (e) {
