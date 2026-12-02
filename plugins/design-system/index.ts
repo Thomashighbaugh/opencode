@@ -25,7 +25,7 @@ import {
   actionFor,
 } from "./src/menu.ts"
 import { executeSubcommand, listMenuItems, setProjectRoot } from "./src/actions.ts"
-import { installAgents } from "./src/agents.ts"
+import { registerAgents } from "./src/agents.ts"
 
 const sessionResults = new Map<string, string>()
 
@@ -47,7 +47,11 @@ export default {
   id: "design-system",
   async setup(ctx: any) {
     await registerBundledSkill(ctx, "antislop-ui")
-    installAgents()
+    if (ctx?.agent?.transform) {
+      await ctx.agent.transform((editor: any) => {
+        registerAgents(editor)
+      })
+    }
     const directory: string = ctx?.location?.directory ?? ctx?.directory ?? process.cwd()
     setProjectRoot(directory)
     const cfg = config()

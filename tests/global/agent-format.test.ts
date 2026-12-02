@@ -2,21 +2,30 @@ import { describe, it, expect } from "vitest"
 import * as fs from "fs"
 import * as path from "path"
 
-const AGENTS_DIR = path.resolve(__dirname, "..", "..", "agents")
+const ROOT = path.resolve(__dirname, "..", "..")
+
+// Shared agents live in agents/. An agent only one plugin uses lives in that
+// plugin (rules/drift-guard.md). All of them are held to the same format.
+const AGENT_DIRS = [
+  path.join(ROOT, "agents"),
+  path.join(ROOT, "plugins", "hubs", "data", "agents"),
+  path.join(ROOT, "plugins", "design-system", "agents")
+]
 
 function getAgentFiles(): Array<{ name: string; path: string; content: string }> {
-  if (!fs.existsSync(AGENTS_DIR)) return []
-  return fs
-    .readdirSync(AGENTS_DIR)
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => {
-      const filePath = path.join(AGENTS_DIR, f)
-      return {
-        name: f.replace(/\.md$/, ""),
-        path: filePath,
-        content: fs.readFileSync(filePath, "utf-8")
-      }
-    })
+  return AGENT_DIRS.filter((dir) => fs.existsSync(dir)).flatMap((dir) =>
+    fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => {
+        const filePath = path.join(dir, f)
+        return {
+          name: f.replace(/\.md$/, ""),
+          path: filePath,
+          content: fs.readFileSync(filePath, "utf-8")
+        }
+      })
+  )
 }
 
 function hasFrontmatter(content: string): boolean {

@@ -4,7 +4,7 @@
 # skills
 
 ## Purpose
-74 global workflow skills organized into functional hubs; plugin-owned skills live inside their plugin. Each skill provides domain-specific instructions, workflows, and bundled resources (scripts, references, templates) that agents load at runtime.
+56 global workflow skills organized into functional hubs; plugin-owned skills live inside their plugin. Each skill provides domain-specific instructions, workflows, and bundled resources (scripts, references, templates) that agents load at runtime.
 
 ## For AI Agents
 

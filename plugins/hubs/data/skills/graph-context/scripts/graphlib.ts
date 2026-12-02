@@ -1875,7 +1875,15 @@ export async function backfillFromWiki(inputDir) {
     }
 
     const agentMds = []
-    const agentDirs = [paths.agentsDir, path.join(process.env.HOME || "", ".config", "opencode", "agents")]
+    // Agents only one plugin uses live in that plugin, so the agent nodes come from
+    // the project agents dir, the global agents dir and the plugin agent dirs.
+    const globalConfig = path.join(process.env.HOME || "", ".config", "opencode")
+    const agentDirs = [
+      paths.agentsDir,
+      path.join(globalConfig, "agents"),
+      path.join(paths.projectRoot, "plugins", "hubs", "data", "agents"),
+      path.join(paths.projectRoot, "plugins", "design-system", "agents"),
+    ]
     for (const dir of agentDirs) {
       if (fs.existsSync(dir)) {
         const found = await walk(dir)

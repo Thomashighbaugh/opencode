@@ -21,9 +21,6 @@ opencode-notifier.json
 .opencode/cache/
 **/.opencode/state/
 **/.opencode/cache/
-# Agents are owned by plugins (plugins/hubs/data/agents, plugins/design-system/agents).
-# Each plugin installs them here on setup; edit the plugin copy, never this one.
-agents/*.md
 # Python bytecode
 __pycache__/
 *.pyc

@@ -1,45 +1,90 @@
 import { describe, expect, test } from "bun:test"
-import fs from "node:fs"
-import os from "node:os"
-import path from "node:path"
 
-import { agentsRoot, installAgents, loadVendoredAgents, normalizeAgent } from "../src/agents"
+import { agentsRoot, loadVendoredAgents, parseAgent, registerAgents } from "../src/agents"
 
-describe("vendored agents", () => {
-  test("ships the agents the hub specs delegate to", () => {
+const ALL = "\u002a"
+
+describe("agent parsing", () => {
+  test("body becomes the system prompt and frontmatter is excluded", () => {
+    const spec = parseAgent("demo", "---\ndescription: Demo agent\nmode: primary\nhidden: true\n---\n<Agent_Prompt>\nbody\n</Agent_Prompt>\n")
+    expect(spec.description).toBe("Demo agent")
+    expect(spec.hidden).toBe(true)
+    expect(spec.system).toBe("<Agent_Prompt>\nbody\n</Agent_Prompt>")
+    expect(spec.system).not.toContain("description:")
+  })
+
+  test("hubs is the only primary agent; the source mode is ignored", () => {
+    const source = "---\ndescription: x\nmode: primary\n---\nbody\n"
+    expect(parseAgent("hubs", source).mode).toBe("primary")
+    expect(parseAgent("executor", source).mode).toBe("subagent")
+  })
+
+  test("disallowedTools becomes an edit deny", () => {
+    const spec = parseAgent("a", "---\ndescription: x\ndisallowedTools: Write, Edit\n---\nbody\n")
+    expect(spec.permissions).toEqual([{ action: "edit", resource: ALL, effect: "deny" }])
+  })
+
+  test("permission map: bash to shell, write and edit to one edit rule, task to subagent", () => {
+    const spec = parseAgent(
+      "a",
+      "---\ndescription: x\npermission:\n  bash: ask\n  write: deny\n  edit: deny\n  task: ask\n  runSkillScript: allow\n---\nbody\n",
+    )
+    expect(spec.permissions).toEqual([
+      { action: "shell", resource: ALL, effect: "ask" },
+      { action: "edit", resource: ALL, effect: "deny" },
+      { action: "subagent", resource: ALL, effect: "ask" },
+      { action: "runSkillScript", resource: ALL, effect: "allow" },
+    ])
+  })
+
+  test("tools map: only false entries become denies, web names are mapped", () => {
+    const spec = parseAgent(
+      "a",
+      "---\ndescription: x\ntemperature: 0.4\ntools:\n  read: true\n  write: false\n  web_search: false\n  bash: true\n---\nbody\n",
+    )
+    expect(spec.permissions).toEqual([
+      { action: "edit", resource: ALL, effect: "deny" },
+      { action: "websearch", resource: ALL, effect: "deny" },
+    ])
+  })
+
+  test("a file with no frontmatter keeps its whole text as the system prompt", () => {
+    const spec = parseAgent("a", "plain body")
+    expect(spec.system).toBe("plain body")
+    expect(spec.permissions).toEqual([])
+  })
+})
+
+describe("registration", () => {
+  test("registerAgents creates each agent through editor.update", () => {
+    const store: Record<string, any> = {}
+    const editor = {
+      update(id: string, fn: (agent: any) => void) {
+        const agent = store[id] ?? {}
+        fn(agent)
+        store[id] = agent
+      },
+    }
+    const ids = registerAgents(editor, [
+      { id: "one", path: "one.md", content: "---\ndescription: First\nhidden: true\ndisallowedTools: Edit\n---\nPrompt one\n" },
+    ])
+    expect(ids).toEqual(["one"])
+    expect(store.one.description).toBe("First")
+    expect(store.one.mode).toBe("subagent")
+    expect(store.one.hidden).toBe(true)
+    expect(store.one.system).toBe("Prompt one")
+    expect(store.one.permissions).toEqual([{ action: "edit", resource: ALL, effect: "deny" }])
+  })
+
+  test("every bundled agent parses with a description and a prompt", () => {
     const agents = loadVendoredAgents()
-    expect(agents.length).toBeGreaterThanOrEqual(30)
-    for (const agent of agents) {
-      expect(agent.content.length).toBeGreaterThan(0)
-      expect(fs.existsSync(agent.path)).toBe(true)
-    }
-    expect(agents.map((agent) => agent.id)).toContain("executor")
-    expect(agents.map((agent) => agent.id)).toContain("hubs")
-    expect(agents.map((agent) => agent.id)).toContain("critic")
+    expect(agents.length).toBeGreaterThan(0)
     expect(agentsRoot()).toContain("data/agents")
-  })
-
-  test("hubs is the only primary agent after normalization", () => {
-    for (const agent of loadVendoredAgents()) {
-      const normalized = normalizeAgent(agent.id, agent.content)
-      const mode = /^mode:\s*(\w+)/m.exec(normalized.split("---")[1] ?? "")?.[1]
-      expect(mode, agent.id).toBe(agent.id === "hubs" ? "primary" : "subagent")
+    for (const agent of agents) {
+      const spec = parseAgent(agent.id, agent.content)
+      expect(spec.description.length, agent.id).toBeGreaterThan(0)
+      expect(spec.system, agent.id).toContain("<Agent_Prompt>")
+      expect(spec.mode, agent.id).toBe(agent.id === "hubs" ? "primary" : "subagent")
     }
-  })
-
-  test("installs into a config dir idempotently", () => {
-    const destination = fs.mkdtempSync(path.join(os.tmpdir(), "hubs-agents-"))
-    const first = installAgents(destination)
-    expect(first.written.length).toBe(loadVendoredAgents().length)
-    expect(first.unchanged.length).toBe(0)
-
-    const second = installAgents(destination)
-    expect(second.written.length).toBe(0)
-    expect(second.unchanged.length).toBe(first.written.length)
-
-    for (const id of first.written) {
-      expect(fs.existsSync(path.join(destination, `${id}.md`))).toBe(true)
-    }
-    fs.rmSync(destination, { recursive: true, force: true })
   })
 })

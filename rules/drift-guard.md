@@ -24,14 +24,15 @@ discoverable and loadable by name because the plugin registers them at startup.
 
 ## Agents
 
-An agent used only by one plugin lives only in that plugin, and `agents/*.md` is gitignored install output.
+An agent used only by one plugin lives only in that plugin. An agent with more than one consumer lives only in `agents/`. There is one copy of each, so nothing can drift.
 
 | Owner | Source | Agents |
 |-------|--------|--------|
-| hubs | `plugins/hubs/data/agents/` | every agent a hub spec delegates to, plus `hubs` and `web-search` |
+| hubs | `plugins/hubs/data/agents/` | `analyst`, `config-orchestrator`, `convention-extractor`, `effort-estimator`, `explore`, `git-master`, `prompt-simplifier`, `requirements-analyzer`, `security-reviewer`, `skill-creator`, `stack-detector`, `test-engineer`, `tracer`, `web-search` |
 | design-system | `plugins/design-system/agents/` | `designer`, `frontend-design` |
+| shared | `agents/` | `hubs`, `architect`, `code-reviewer`, `code-simplifier`, `commit-drafter`, `critic`, `debugger`, `deep-thinker`, `document-specialist`, `executor`, `planner`, `qa-tester`, `refactoring`, `scientist`, `verifier`, `writer` |
 
-Each plugin writes its agents into `agents/` on setup (`installAgents`). Edit the plugin copy. An edit to `agents/<name>.md` is overwritten on the next setup.
+A plugin registers its agents at setup with `ctx.agent.transform` (`editor.update` creates an agent when the id is new). It writes nothing into `agents/`. The host discovers `agents/*.md` itself, and those files are tracked in git.
 
 ## Declared cross-plugin copies
 

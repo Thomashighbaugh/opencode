@@ -1,7 +1,7 @@
 ---
 description: Focused task executor for implementation work
-mode: subagent
 hidden: true
+mode: subagent
 ---
 
 <Agent_Prompt>

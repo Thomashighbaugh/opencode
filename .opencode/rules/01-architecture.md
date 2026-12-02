@@ -19,7 +19,7 @@ plugins/              OpenCode 2 plugin packages, auto-discovered
   todo/               Human todo list
   toon/               TOON compaction
   ax-guard/           Rejects curl in favour of ax
-agents/               hubs (primary) plus 31 subagents
+agents/               hubs (primary) plus 15 shared subagents (plugin-only agents live in their plugin)
 skills/               Global skills, one directory per skill with SKILL.md
 tools/                TypeScript tools registered by plugin packages
 rules/                Always-on and on-demand behaviour rules

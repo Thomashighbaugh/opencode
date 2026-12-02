@@ -1,52 +1,61 @@
 // Agents owned by design-system (designer, frontend-design). Nothing else uses them,
-// so they live here and are installed into the host agents/ directory on setup.
-// The V2 agent editor has no add(), so a plugin can only ship these as files.
+// so the plugin keeps the only copy under agents/ and registers it at setup through
+// ctx.agent.transform. editor.update creates an agent when the id is new
+// (https://opencode.ai/docs/build/plugins/server). Nothing is written to the host.
 import fs from "node:fs"
-import os from "node:os"
 import path from "node:path"
+
+export interface DesignAgent {
+  id: string
+  description: string
+  hidden: boolean
+  system: string
+}
 
 export function agentsRoot(): string {
   return path.join(__dirname, "..", "agents")
 }
 
-export function configAgentsDir(): string {
-  const config = process.env.OPENCODE_CONFIG_DIR ?? path.join(os.homedir(), ".config", "opencode")
-  return path.join(config, "agents")
+export function parseAgent(id: string, content: string): DesignAgent {
+  const text = content.replace(/\r\n/g, "\n")
+  let head = ""
+  let body = text
+  if (text.startsWith("---\n")) {
+    const end = text.indexOf("\n---", 4)
+    if (end >= 0) {
+      head = text.slice(4, end)
+      const after = text.indexOf("\n", end + 1)
+      body = after < 0 ? "" : text.slice(after + 1)
+    }
+  }
+  const field = (name: string): string => {
+    for (const line of head.split("\n")) {
+      if (line.startsWith(name + ":")) return line.slice(name.length + 1).trim().replace(/^["']|["']$/g, "")
+    }
+    return ""
+  }
+  return { id, description: field("description"), hidden: field("hidden") === "true", system: body.trim() }
+}
+
+export function loadAgents(): DesignAgent[] {
+  const root = agentsRoot()
+  if (!fs.existsSync(root)) return []
+  return fs
+    .readdirSync(root)
+    .filter((file) => file.endsWith(".md"))
+    .sort()
+    .map((file) => parseAgent(file.slice(0, -3), fs.readFileSync(path.join(root, file), "utf-8")))
 }
 
 // Every bundled agent is a subagent. Only the hubs agent is primary.
-export function normalizeAgent(content: string): string {
-  if (!content.startsWith("---\n")) return content
-  const end = content.indexOf("\n---", 4)
-  if (end < 0) return content
-  const lines = content
-    .slice(4, end)
-    .split("\n")
-    .filter((line) => !line.startsWith("mode:"))
-  lines.push("mode: subagent")
-  return `---\n${lines.join("\n")}\n---${content.slice(end + 4)}`
-}
-
-export function installAgents(destination = configAgentsDir()): { written: string[]; unchanged: string[] } {
-  const written: string[] = []
-  const unchanged: string[] = []
-  const root = agentsRoot()
-  try {
-    if (!fs.existsSync(root)) return { written, unchanged }
-    fs.mkdirSync(destination, { recursive: true })
-    for (const file of fs.readdirSync(root).filter((f) => f.endsWith(".md")).sort()) {
-      const id = file.slice(0, -3)
-      const target = path.join(destination, file)
-      const content = normalizeAgent(fs.readFileSync(path.join(root, file), "utf-8"))
-      if (fs.existsSync(target) && fs.readFileSync(target, "utf-8") === content) {
-        unchanged.push(id)
-        continue
-      }
-      fs.writeFileSync(target, content)
-      written.push(id)
-    }
-  } catch {
-    // A read-only config must not take the plugin down.
+export function registerAgents(editor: any, agents: DesignAgent[] = loadAgents()): string[] {
+  for (const agent of agents) {
+    editor.update(agent.id, (target: any) => {
+      target.description = agent.description
+      target.mode = "subagent"
+      target.hidden = agent.hidden
+      target.system = agent.system
+    })
   }
-  return { written, unchanged }
+  return agents.map((agent) => agent.id)
 }

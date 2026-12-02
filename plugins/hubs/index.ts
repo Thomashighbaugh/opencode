@@ -5,7 +5,8 @@
  * project documents. The loader accepts `{ id, setup }` all the same.
  *
  * Registers, once:
- *   - the vendored skill corpus (47 skills) via ctx.skill.transform
+ *   - the skills only hubs uses (data/skills) via ctx.skill.transform
+ *   - the agents only hubs uses (data/agents) via ctx.agent.transform
  *   - the `hubMenu` tool via ctx.tool.transform (native tool list, as in V1)
  */
 
@@ -15,7 +16,7 @@ import path from "node:path"
 import { hubNames, hubSummaries, render, renderIndex, resume, route, status } from "./src/core"
 import runtime from "./runtime/index.ts"
 import { loadVendoredSkills } from "./src/skills"
-import { installAgents, loadVendoredAgents } from "./src/agents"
+import { loadGlobalAgents, loadVendoredAgents, registerAgents } from "./src/agents"
 import { registerLibraryTool } from "./tools/library/index.ts"
 
 /**
@@ -26,7 +27,9 @@ import { registerLibraryTool } from "./tools/library/index.ts"
  * model aware without exposing 30 names in the user's autocomplete.
  */
 function dispatcherRoster(): string {
-  const agents = loadVendoredAgents().filter((a) => a.id !== "hubs")
+  const byId = new Map<string, { id: string; content: string }>()
+  for (const a of [...loadGlobalAgents(), ...loadVendoredAgents()]) byId.set(a.id, a)
+  const agents = [...byId.values()].filter((a) => a.id !== "hubs")
   if (agents.length === 0) return ""
   const lines = agents.map((a) => {
     const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(a.content)
@@ -136,9 +139,11 @@ export default {
       }
     })
 
-    // Agents are files in V2 (the agent transform has no `add`), so the
-    // package installs its coupled agent definitions beside the config.
-    installAgents()
+    // editor.update creates an agent when the id is new, so the plugin registers
+    // its own agents directly and keeps no copy in the host agents/ directory.
+    await ctx.agent.transform((editor: any) => {
+      registerAgents(editor)
+    })
 
     await ctx.tool.transform((editor: any) => {
       editor.add({

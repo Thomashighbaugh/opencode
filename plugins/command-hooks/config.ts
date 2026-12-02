@@ -254,9 +254,13 @@ export function mergeConfigs(
  * override beats the global one.
  */
 export function loadAgentHooks(agentName: string, projectDir: string | undefined): CommandHooksConfig | null {
+  const configDir = process.env.OPENCODE_CONFIG_DIR || path.join(os.homedir(), '.config', 'opencode')
   const roots = [
     projectDir ? path.join(path.resolve(projectDir), 'agents') : null,
-    path.join(process.env.OPENCODE_CONFIG_DIR || path.join(os.homedir(), '.config', 'opencode'), 'agents'),
+    path.join(configDir, 'agents'),
+    // Agents only one plugin uses live in that plugin.
+    path.join(configDir, 'plugins', 'hubs', 'data', 'agents'),
+    path.join(configDir, 'plugins', 'design-system', 'agents'),
   ].filter((r): r is string => Boolean(r))
 
   for (const root of roots) {

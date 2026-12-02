@@ -13,12 +13,12 @@ description: Authoritative reference for the OpenCode Hubs global configuration 
 ~/.config/opencode/
 ├── opencode.jsonc        # Main configuration (providers, plugins, instructions, permissions, MCP)
 ├── AGENTS.md             # This file — root instructions, agent catalog, available skills
-├── agents/               # Agent definitions (32 files: hubs + 31 subagents)
+├── agents/               # Shared agent definitions (16 files: hubs + 15 subagents); plugin-only agents live in their plugin
 │   ├── hubs.md           # Primary agent (mode: primary)
 │   ├── executor.md       # Subagents (mode: subagent)
 │   ├── architect.md
-│   └── ...                # 31 subagents
-├── skills/               # Reusable workflow skills (74 skills)
+│   └── ...                # 15 shared subagents
+├── skills/               # Reusable workflow skills (56 global skills)
 │   ├── provision/
 │   │   └── SKILL.md      # Entry point with YAML frontmatter
 │   ├── ralph/

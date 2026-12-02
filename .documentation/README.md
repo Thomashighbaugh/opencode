@@ -30,7 +30,7 @@ Technical documentation for this OpenCode agent harness. Start at
 | [Memory System](memory-system.md) | `.opencode/context/`, `/hubs-08-remember` | Durable context, state vs context, the self-maintaining wiki |
 | [Knowledge Plane](knowledge-plane.md) | `skills/graph-context/`, `skills/vectorize-context/` | Graph + vector hybrid retrieval, structural invariants, incremental rebuilds |
 | [Orchestration](subagent-orchestration.md) | `agents/`, `modes.ts` | 31 subagents, the dispatch policy, mode detection |
-| [Rules & Skills](rules-and-skills.md) | `rules/`, `skills/`, `tools/` | 31 rules, 74 skills, 30 tools, MCP servers |
+| [Rules & Skills](rules-and-skills.md) | `rules/`, `skills/`, `tools/` | 31 rules, 56 global skills, 30 tools, MCP servers |
 | [Efficiency](request-token-efficiency.md) | `cache-utils`, `runtime`, `child-registry` | Request and token budgets, and how they are measured |
 | [Testing Strategy](testing-strategy.md) | `tests/global/`, `skills/*/tests/` | 998 Vitest tests, 143 Bun tests, and the defects they caught |
 

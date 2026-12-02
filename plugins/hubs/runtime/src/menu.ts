@@ -81,7 +81,9 @@ export async function runMenuAction(
   sessionID?: string,
   query?: string,
 ): Promise<string> {
-  const id = sessionID ?? String(ctx.data.session.message.list?.()?.sessionID ?? ctx.ui.router.current()?.sessionID ?? "")
+  // This runs in the server plugin, where ctx has no `data` or `ui` (those are TUI-only).
+  // The calling tool passes context.sessionID, so that is the only source of the id.
+  const id = sessionID ?? ""
 
   switch (sub) {
     case "status": {
@@ -104,7 +106,8 @@ export async function runMenuAction(
     case "compact": {
       if (!id) return "No active session"
       try {
-        await ctx.client.session.compact?.({ sessionID: id })
+        // Server API: ctx.session.compact. ctx.client belongs to the TUI context.
+        await ctx.session.compact({ sessionID: id })
         return `Compact triggered for session ${id.slice(0, 12)}`
       } catch {
         return "Compact API not available"

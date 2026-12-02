@@ -16,6 +16,30 @@ import type { ToolDefinition } from "./types"
 const USER_CONFIG_DIR = process.env.OPENCODE_CONFIG_DIR || path.join(homedir(), '.config', 'opencode')
 const SKILLS_DIR = path.join(USER_CONFIG_DIR, 'skills')
 
+// Skills only one plugin uses live in that plugin (rules/drift-guard.md), so the
+// categories read every skill root, not just skills/.
+const SKILL_ROOTS = [
+  SKILLS_DIR,
+  path.join(USER_CONFIG_DIR, 'plugins', 'hubs', 'data', 'skills'),
+  path.join(USER_CONFIG_DIR, 'plugins', 'design-system', 'skills'),
+  path.join(USER_CONFIG_DIR, 'plugins', 'hooks', 'skills'),
+  path.join(USER_CONFIG_DIR, 'plugins', 'command-hooks', 'skills'),
+]
+
+function allSkillDirs(): string[] {
+  const seen = new Set<string>()
+  const dirs: string[] = []
+  for (const root of SKILL_ROOTS) {
+    if (!fs.existsSync(root)) continue
+    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+      if (!entry.isDirectory() || seen.has(entry.name)) continue
+      seen.add(entry.name)
+      dirs.push(path.join(root, entry.name))
+    }
+  }
+  return dirs
+}
+
 // ─── Types ───────────────────────────────────────────────────────────────
 
 interface SkillMeta {
@@ -333,16 +357,9 @@ function categorizeSkill(meta: SkillMeta): string {
 }
 
 function getAllCategorizedSkills(): CategoryGroup[] {
-  if (!fs.existsSync(SKILLS_DIR)) {
-    return []
-  }
-
   const categoryMap = new Map<string, SkillMeta[]>()
-  const entries = fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
 
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue
-    const skillDir = path.join(SKILLS_DIR, entry.name)
+  for (const skillDir of allSkillDirs()) {
     const meta = parseSkillMeta(skillDir)
     if (!meta) continue
 
@@ -381,12 +398,7 @@ function searchAllSkills(query: string): SkillMeta[] {
   const lowerQuery = query.toLowerCase()
   const results: SkillMeta[] = []
 
-  if (!fs.existsSync(SKILLS_DIR)) return results
-
-  const entries = fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue
-    const skillDir = path.join(SKILLS_DIR, entry.name)
+  for (const skillDir of allSkillDirs()) {
     const meta = parseSkillMeta(skillDir)
     if (!meta) continue
 

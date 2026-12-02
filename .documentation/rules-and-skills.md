@@ -71,7 +71,7 @@ description: Test-driven development loop — red-green-refactor until covered.
 ---
 ```
 
-74 skills across functional categories — Init, Ideation, Orchestration, Harvest, UX, External,
+56 global skills across functional categories — Init, Ideation, Orchestration, Harvest, UX, External,
 Meta, QA, Docs.
 
 ### Frontmatter is not cosmetic

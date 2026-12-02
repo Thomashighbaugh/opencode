@@ -67,7 +67,13 @@ export function validateTarget(
       ]
       break
     case 'agent':
-      relativePaths = [path.join('agents', `${target.replace(/^@/, '')}.md`)]
+      // Shared agents live in agents/. An agent only one plugin uses lives in that
+      // plugin (rules/drift-guard.md), so resolve there second.
+      relativePaths = [
+        path.join('agents', `${target.replace(/^@/, '')}.md`),
+        path.join('plugins', 'hubs', 'data', 'agents', `${target.replace(/^@/, '')}.md`),
+        path.join('plugins', 'design-system', 'agents', `${target.replace(/^@/, '')}.md`),
+      ]
       break
     case 'command':
       relativePaths = [path.join('commands', `${target}.md`)]

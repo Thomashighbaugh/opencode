@@ -47,7 +47,9 @@ function getAgentPath(agentName: string, projectRoot: string): string | null {
   // Project-level first (takes precedence), then user-wide
   const searchPaths = [
     path.join(projectRoot, '.opencode', 'agents', `${agentName}.md`),
-    path.join(USER_CONFIG_DIR, 'agents', `${agentName}.md`)
+    path.join(USER_CONFIG_DIR, 'agents', `${agentName}.md`),
+    path.join(USER_CONFIG_DIR, 'plugins', 'hubs', 'data', 'agents', `${agentName}.md`),
+    path.join(USER_CONFIG_DIR, 'plugins', 'design-system', 'agents', `${agentName}.md`)
   ]
   for (const p of searchPaths) {
     if (fs.existsSync(p)) return p
@@ -79,7 +81,9 @@ export default {
         return { content: withToolCache("listAgents", args, () => {
           const agentPaths = [
             { type: 'project', path: path.join(projectRoot, '.opencode', 'agents') },
-            { type: 'user', path: path.join(USER_CONFIG_DIR, 'agents') }
+            { type: 'user', path: path.join(USER_CONFIG_DIR, 'agents') },
+            { type: 'plugin', path: path.join(USER_CONFIG_DIR, 'plugins', 'hubs', 'data', 'agents') },
+            { type: 'plugin', path: path.join(USER_CONFIG_DIR, 'plugins', 'design-system', 'agents') }
           ]
           
           const agents: Array<{name: string; description: string; model?: string; mode?: string; path: string; source: string}> = []
@@ -153,7 +157,9 @@ export default {
           const keyword = args.capability.toLowerCase()
           const agentPaths = [
             { type: 'project', path: path.join(projectRoot, '.opencode', 'agents') },
-            { type: 'user', path: path.join(USER_CONFIG_DIR, 'agents') }
+            { type: 'user', path: path.join(USER_CONFIG_DIR, 'agents') },
+            { type: 'plugin', path: path.join(USER_CONFIG_DIR, 'plugins', 'hubs', 'data', 'agents') },
+            { type: 'plugin', path: path.join(USER_CONFIG_DIR, 'plugins', 'design-system', 'agents') }
           ]
           
           const matches: Array<{name: string; description: string; matchReason: string}> = []

@@ -5,7 +5,7 @@
 ## Overview
 
 - **1 primary agent** (`hubs`), the only entry point, plus **31 subagents** (`mode: subagent`).
-- **74 global skills** in `skills/`, plus plugin-bundled skills (hubs, command-hooks, hooks,
+- **56 global skills** in `skills/`, plus plugin-bundled skills (hubs, command-hooks, hooks,
   design-system) registered by their plugins via `ctx.skill.transform`; **30 TypeScript tools**
   (`tools/`, registered by `plugins/tools/`); **56 hub subcommands (171 modes)** across **11 hub menus**.
 - A skill owned by a plugin lives only inside that plugin. `skills/` is for unowned skills.
@@ -70,8 +70,10 @@ clear the active mode.
 
 ## Agents
 
-`agents/` holds `hubs.md` plus 31 subagents. Agents named in a hub spec's `agent:` field live in
-`plugins/hubs/data/agents/` and are installed by the plugin; edit the plugin copy, not a duplicate.
+There is 1 primary agent and 31 subagents, one copy of each. `agents/` holds `hubs.md` and the 15 subagents
+with more than one consumer. The 14 subagents only the hubs plugin uses live in `plugins/hubs/data/agents/`,
+and `designer` and `frontend-design` live in `plugins/design-system/agents/`. Each plugin registers its own
+through `ctx.agent.transform` and writes nothing into `agents/`. Edit the one copy (`rules/drift-guard.md`).
 
 - Planning: `planner`, `analyst`, `architect`, `deep-thinker`, `requirements-analyzer`, `effort-estimator`
 - Implementation: `executor`, `refactoring`, `code-simplifier`, `frontend-design`, `designer`, `skill-creator`
@@ -141,8 +143,8 @@ The complete delegation table is `rules/hub-routing.md`.
 ~/.config/opencode/
 ├── opencode.jsonc       # V2 config
 ├── AGENTS.md            # this file
-├── agents/              # hubs.md + 31 subagents
-├── skills/              # 74 global skills; plugin-owned skills live in their plugin
+├── agents/              # hubs.md + 15 shared subagents; plugin-only agents live in their plugin
+├── skills/              # 56 global skills; plugin-owned skills live in their plugin
 ├── tools/               # 30 TypeScript tools
 ├── rules/               # always-on and on-demand rules
 ├── plugins/             # hubs (memory + token efficiency), hooks, command-hooks, design-system, toon, todo, tools, ax-guard

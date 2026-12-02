@@ -17,7 +17,7 @@ first, then the three decisions in [Engineering decisions](#engineering-decision
 | Primary agent | 1 (`hubs`) |
 | Subagents | 31 specialists across planning, implementation, review, research, and workflow |
 | Command menus | 11 lifecycle hubs, 56 subcommands, 171 modes |
-| Skills | 74 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
+| Skills | 56 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
 | Tools | 30 TypeScript tools registered through the V2 plugin API |
 | Plugins | 9 packages |
 | Retrieval | 1,482 context chunks and 4,283 code chunks, plus a 6,528-node knowledge graph |

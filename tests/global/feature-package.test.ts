@@ -141,6 +141,11 @@ describe("feature package: hubs", () => {
       ...glob.sync(path.join(CONFIG_DIR, "skills", "*", "SKILL.md")),
       ...glob.sync(path.join(CONFIG_DIR, "skills", "*", "references", "*.md")),
       ...glob.sync(path.join(CONFIG_DIR, "agents", "*.md")),
+      // Agents and skills only one plugin uses live in that plugin (rules/drift-guard.md).
+      ...glob.sync(path.join(CONFIG_DIR, "plugins", "hubs", "data", "agents", "*.md")),
+      ...glob.sync(path.join(CONFIG_DIR, "plugins", "design-system", "agents", "*.md")),
+      ...glob.sync(path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills", "*", "SKILL.md")),
+      ...glob.sync(path.join(CONFIG_DIR, "plugins", "hubs", "data", "skills", "*", "references", "*.md")),
       ...glob.sync(path.join(CONFIG_DIR, "rules", "*.md")),
       ...glob.sync(path.join(CONFIG_DIR, "plugins", "hubs", "data", "hubs", "*", "*.ts"))
     ]
