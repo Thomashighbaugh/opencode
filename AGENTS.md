@@ -5,9 +5,9 @@
 ## Overview
 
 - **1 primary agent** (`hubs`), the only entry point, plus **31 subagents** (`mode: subagent`).
-- **56 global skills** in `skills/`, plus plugin-bundled skills (hubs, command-hooks, hooks,
-  design-system) registered by their plugins via `ctx.skill.transform`; **30 TypeScript tools**
-  (`tools/`, registered by `plugins/tools/`); **56 hub subcommands (171 modes)** across **11 hub menus**.
+- **55 global skills** in `skills/`, plus plugin-bundled skills (hubs, command-hooks, hooks,
+  design-system) registered by their plugins via `ctx.skill.transform`; **28 TypeScript tools**
+  (`tools/`, registered by `plugins/tools/`); **57 hub subcommands (171 modes)** across **11 hub menus**.
 - A skill owned by a plugin lives only inside that plugin. `skills/` is for unowned skills.
   See `rules/drift-guard.md`.
 - **V2 config only** in `opencode.jsonc`: `providers`, `agents`, `plugins`, `mcp.servers`,
@@ -97,7 +97,7 @@ A bare subcommand lists its modes with a description each. Modifiers combine wit
 
 | Command | # | Subcommands |
 |--------|--:|-------------|
-| `/hubs-00-bootstrap` | 7 | constitution, doctor, map, migrate, refresh, reset, setup |
+| `/hubs-00-bootstrap` | 8 | constitution, doctor, graph, map, migrate, refresh, reset, setup |
 | `/hubs-01-assets` | 10 | config, edit, find, inspect, new, package, prompt, remove, sync, validate |
 | `/hubs-02-research` | 5 | codebase, data, evaluate, lookup, web |
 | `/hubs-03-think` | 5 | challenge, ideate, model, plan, requirements |
@@ -144,10 +144,10 @@ The complete delegation table is `rules/hub-routing.md`.
 ├── opencode.jsonc       # V2 config
 ├── AGENTS.md            # this file
 ├── agents/              # hubs.md + 15 shared subagents; plugin-only agents live in their plugin
-├── skills/              # 56 global skills; plugin-owned skills live in their plugin
-├── tools/               # 30 TypeScript tools
+├── skills/              # 55 global skills; plugin-owned skills live in their plugin
+├── tools/               # 28 TypeScript tools
 ├── rules/               # always-on and on-demand rules
-├── plugins/             # hubs (memory + token efficiency), hooks, command-hooks, design-system, toon, todo, tools, ax-guard
+├── plugins/             # hubs (memory + token efficiency), hooks, command-hooks, design-system, browse, toon, todo, tools, ax-guard
 ├── templates/           # agents, rules, tools, project archetypes
 └── .opencode/           # state (ignored), context (committed), cache (ignored), docs
 ```
@@ -164,3 +164,8 @@ The complete delegation table is `rules/hub-routing.md`.
   there before searching again.
 - **`ax`** for every HTTP fetch: `ax URL --body` (JSON), `--md` (page), `--outline` / `--locate`
   (structure). Never `curl`, never a `python3 -c` or `node -e` parser. Playbook: `skills/ax/SKILL.md`.
+- **browse MCP** for driving a real browser (`tools["browse"]`). The `browse` plugin starts the
+  Chromium it needs on X display `:99` at session start — never on the desktop session `:1` — so it
+  is usually already connected. If `browse.status` says otherwise, `browse-browser` with `status`
+  diagnoses it (`start`, `restart`, `pair`). Extension and profile live in the gitignored
+  `.opencode/state/browse/`, so a pairing survives sessions, projects and reboots.
