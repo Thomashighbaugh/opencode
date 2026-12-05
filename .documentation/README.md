@@ -19,7 +19,7 @@ Technical documentation for this OpenCode agent harness. Start at
 | Page | Component | What it does |
 | ---- | --------- | ------------ |
 | [Hub Library](hub-library.md) | `plugins/hubs/tools/library/` | `hubDocs` capture store: ingest/dedupe/split/search/prune over `.opencode/context/library/` |
-| [Hub Plugin](../plugins/hubs/AGENTS.md) | `plugins/hubs/` | Picker, 56 subcommands across 11 lifecycle menus, vendored corpus, agents, `hubDocs` |
+| [Hub Plugin](../plugins/hubs/AGENTS.md) | `plugins/hubs/` | Picker, 57 subcommands across 11 lifecycle menus, vendored corpus, agents, `hubDocs` |
 | [Event Interception](plugins-hooks.md) | `plugins/hooks/` | 8 hook points, caching, modes, focus, telemetry, knowledge sync |
 | [Command Hooks](plugins-command-hooks.md) | `plugins/command-hooks/` | Declarative shell hooks on tool and session events, output injected into context |
 

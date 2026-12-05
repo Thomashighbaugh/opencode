@@ -16,13 +16,21 @@ first, then the three decisions in [Engineering decisions](#engineering-decision
 |---|---|
 | Primary agent | 1 (`hubs`) |
 | Subagents | 31 specialists across planning, implementation, review, research, and workflow |
-| Command menus | 11 lifecycle hubs, 56 subcommands, 171 modes |
-| Skills | 56 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
+| Command menus | 11 lifecycle hubs, 57 subcommands, 171 modes |
+| Skills | 55 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
 | Tools | 30 TypeScript tools registered through the V2 plugin API |
-| Plugins | 9 packages |
-| Retrieval | 1,482 context chunks and 4,283 code chunks, plus a 6,528-node knowledge graph |
+| Plugins | 11 packages |
+| Retrieval | 1,482 context chunks and 4,450 code chunks, plus a 6,808-node knowledge graph |
 | Memory | local SQLite with per-turn injection |
-| Tests | 998 Node tests, 143 Bun tests, CI on every push |
+| Tests | 964 Node tests, 312 Bun tests, CI on every push |
+
+## Architecture
+
+![Component map of the harness](.documentation/architecture.svg)
+
+The map as editable Mermaid source: [architecture.mmd](.documentation/architecture.mmd). It traces a slash
+command through the router, the subcommand spec, skills, agents, and tools, then the prompt assembly, the
+model, the hook plugins, the knowledge plane, the MCP servers, and the design-system plugin.
 
 ## What this is
 

@@ -2,6 +2,10 @@
 
 How the pieces fit, and why the boundaries are where they are.
 
+![Component map](architecture.svg)
+
+Source: [architecture.mmd](architecture.mmd).
+
 ---
 
 ## The shape

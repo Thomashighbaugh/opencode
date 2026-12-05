@@ -1,0 +1,77 @@
+flowchart TD
+  U["User"] -->|"slash command or prompt"| TUI["OpenCode TUI"]
+  TUI --> HUB["hubMenu router"]
+
+  subgraph HUBS["Hubs plugin"]
+    HUB --> MENUS["11 menus<br/>57 subcommands"]
+    MENUS --> SPEC["Subcommand spec<br/>tools, rules, skills, warnings"]
+    SPEC --> MODES["Modes<br/>--mode ralph, --harden, ..."]
+    SPEC --> DELEG["Delegation"]
+  end
+
+  DELEG --> SK["Skills<br/>global + plugin-bundled"]
+  DELEG --> AG["Agents<br/>1 primary + 31 subagents"]
+  DELEG --> TL["Tools<br/>28 TypeScript"]
+
+  subgraph PROMPT["Prompt assembly"]
+    AGENTS["AGENTS.md"] --> SP["System prompt"]
+    RULES["rules/<br/>always-on + on-demand"] --> SP
+    SK -->|"catalog"| SP
+  end
+
+  subgraph MODEL["Model"]
+    SP --> LLM["Provider"]
+    TUI --> LLM
+    LLM -->|"assistant turns"| TUI
+    LLM -->|"tool calls"| TL
+  end
+
+  TL --> REPO[("Repository")]
+  AG --> LLM
+  SK --> AG
+
+  subgraph HOOKS["Hook plugins"]
+    HK["hooks<br/>modes, goal, telemetry"]
+    CH["command-hooks<br/>event validation"]
+    AC["auto-commit<br/>idle"]
+  end
+
+  TUI -.-> HK
+  TL -.-> CH
+  REPO -.-> AC
+
+  subgraph KNOW["Knowledge plane"]
+    CTX[".opencode/context/<br/>committed"] --> VEC["vectorize"]
+    SRC["source tree"] --> VEC
+    VEC --> CDB[("context.db")]
+    VEC --> KDB[("code.db")]
+    CTX --> GB["graph build"]
+    SRC --> GB
+    GB --> GDB[("graph.db")]
+    MEM[("memory.db")] --> RT["hubs/runtime<br/>memory + token"]
+  end
+
+  CDB -->|"Relevant_Context"| SP
+  KDB -->|"Relevant_Code"| SP
+  GDB -->|"structure"| TL
+  RT -->|"memories"| SP
+  RT -->|"savings, fill"| TUI
+
+  subgraph MCP["MCP servers"]
+    C7["context7"]
+    SX["searxng"]
+    GG["gh_grep"]
+    BR["browse"]
+  end
+
+  TL --> MCP
+
+  subgraph DS["Design-system plugin"]
+    DSM["design_system menu"]
+    DSM --> DSK["design commands"]
+    DSM --> DSA["designer, frontend-design"]
+  end
+
+  TUI --> DSM
+  DSK --> SK
+  DSA --> AG
