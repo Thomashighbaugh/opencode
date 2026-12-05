@@ -18,9 +18,9 @@ first, then the three decisions in [Engineering decisions](#engineering-decision
 | Subagents | 31 specialists across planning, implementation, review, research, and workflow |
 | Command menus | 11 lifecycle hubs, 57 subcommands, 171 modes |
 | Skills | 55 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
-| Tools | 30 TypeScript tools registered through the V2 plugin API |
+| Tools | 28 TypeScript tools registered through the V2 plugin API |
 | Plugins | 11 packages |
-| Retrieval | 1,482 context chunks and 4,450 code chunks, plus a 6,808-node knowledge graph |
+| Retrieval | 1,482 context chunks and 4,450 code chunks, plus a 6,812-node knowledge graph |
 | Memory | local SQLite with per-turn injection |
 | Tests | 964 Node tests, 312 Bun tests, CI on every push |
 
@@ -51,7 +51,7 @@ Off-the-shelf coding agents handle one task well and drift over a working week. 
 re-litigated, the same files get re-read, and rules decay into suggestions. The harness encodes the
 operating rules once, then makes them executable and testable:
 
-- **Routing**: 56 subcommands across 11 lifecycle menus (`hubs-00-bootstrap` to `hubs-10-observe`), each with tools, rules, related skills, examples, and warnings. A direct selection returns the whole spec; a vague request returns a slim index to route from.
+- **Routing**: 57 subcommands across 11 lifecycle menus (`hubs-00-bootstrap` to `hubs-10-observe`), each with tools, rules, related skills, examples, and warnings. A direct selection returns the whole spec; a vague request returns a slim index to route from.
 - **Memory**: decisions, gotchas, and preferences are stored locally, embedded, reranked, and injected into the next turn.
 - **Verification**: every rule, agent, skill, and delegation target has a test that fails when it stops resolving.
 - **Budget**: the prompt is measured, not guessed. Rules that only some workflows need are loaded on demand.
@@ -70,7 +70,7 @@ transcript.
 ### Skills live with their owner
 
 A skill shipped by a plugin lives inside that plugin and is registered by it with
-`ctx.skill.transform`. `skills/` holds only skills that no plugin owns. The hubs plugin owns 64,
+`ctx.skill.transform`. `skills/` holds only skills that no plugin owns. The hubs plugin owns 83,
 command-hooks and hooks own one each, and design-system owns its copy of `antislop-ui`. This is
 enforced, not documented and forgotten.
 
@@ -139,12 +139,12 @@ aliases so old invocations still resolve, but nothing user-facing is called rio 
 
 | Check | Result |
 |---|---|
-| Node test suite | 998 passed |
-| Bun plugin suite | 143 passed |
+| Node test suite | 964 passed |
+| Bun plugin suite | 312 passed |
 | TypeScript | `tsc --noEmit` clean |
 | CI | 2 jobs, about 30 seconds, green on `main` |
-| Vector stores | 96 context files, 379 code files, 0 errors |
-| Knowledge graph | 6,528 nodes, 41,428 edges, 0 edgeless leaves |
+| Vector stores | 103 context files, 397 code files, 0 errors |
+| Knowledge graph | 6,812 nodes, 44,931 edges, 0 edgeless leaves |
 | Live provider runs | single turn, 5-turn session, 22 to 75 KB context loads |
 
 ## Limits
@@ -158,8 +158,8 @@ aliases so old invocations still resolve, but nothing user-facing is called rio 
 ## Inspect it
 
 ```bash
-bun run test:run                              # 998 Node tests
-bun run test:bun                              # 143 Bun tests
+bun run test:run                              # 964 Node tests
+bun run test:bun                              # 312 Bun tests
 npx tsc --noEmit                              # typecheck config, plugins, tools, tests
 
 node skills/vectorize-context/scripts/vectorize.ts --all
