@@ -1,5 +1,5 @@
 ---
-name: impeccable
+name: design
 description: "Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review, hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks."
 version: 4.10.0
 user-invocable: true
@@ -80,7 +80,7 @@ After init writes PRODUCT.md, resume without rerunning `reading PRODUCT.md/DESIG
 
 **Hooks:** `/design-system` manages the design detector hook for this project (auto-runs the detector after UI file edits and surfaces findings).
 
-**Doctor:** `/design-system doctor` reports and repairs drift between this project's Impeccable artifacts (PRODUCT.md, DESIGN.md and its sidecar, config, surface briefs, the hook) and what this version reads.
+**Doctor:** `/design-system doctor` reports and repairs drift between this project's Design artifacts (PRODUCT.md, DESIGN.md and its sidecar, config, surface briefs, the hook) and what this version reads.
 
 **Foundations:** `/design-system foundations` walks the user through the product-foundations roadmap (secrets, 404 page, icons, CI and more).
 

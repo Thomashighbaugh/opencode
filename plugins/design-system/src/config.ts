@@ -1,6 +1,6 @@
 export type DesignConfig = {
   tasteGate: boolean
-  impeccable: boolean
+  designCommands: boolean
   agentDelegation: boolean
   skillDelegation: boolean
 }
@@ -13,7 +13,7 @@ export function config(env = process.env): DesignConfig {
   }
   return {
     tasteGate: flag("DESIGN_TASTE_GATE", true),
-    impeccable: flag("DESIGN_IMPECCABLE", true),
+    designCommands: flag("DESIGN_COMMANDS", true),
     agentDelegation: flag("DESIGN_AGENT_DELEGATION", true),
     skillDelegation: flag("DESIGN_SKILL_DELEGATION", true),
   }

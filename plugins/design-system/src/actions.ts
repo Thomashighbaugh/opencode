@@ -2,8 +2,8 @@
  * Design-system action implementations.
  *
  * Each subcommand maps to an action type:
- *   impeccable  → bundled playbook (self-contained, no binary)
- *   taste       → run node skills/taste-skill/scripts/gate.mjs [target]
+ *   design  → bundled playbook (self-contained, no binary)
+ *   taste       → run node scripts/taste-skill/gate.mjs [target]
  *   skill       → run skill script via bash
  *   agent       → return dispatch instructions for the agent
  *   inline      → run inline bash/node command
@@ -68,11 +68,11 @@ function bash(cmd: string, args: string[] = []): { ok: boolean; output: string; 
   }
 }
 
-/** Run the impeccable launcher for a given subcommand. */
-function runImpeccable(cmd: string, target?: string): { ok: boolean; output: string; error?: string } {
-  const launcher = path.join(PLUGIN_DIR, "scripts", "impeccable", "impeccable")
+/** Run the design launcher for a given subcommand. */
+function runDesign(cmd: string, target?: string): { ok: boolean; output: string; error?: string } {
+  const launcher = path.join(PLUGIN_DIR, "scripts", "design", "design")
   if (!fs.existsSync(launcher)) {
-    return { ok: false, output: "", error: "impeccable launcher not found in plugin scripts" }
+    return { ok: false, output: "", error: "design launcher not found in plugin scripts" }
   }
   return bash(launcher, [cmd, target || ""])
 }
@@ -138,12 +138,12 @@ function createDesignMd(target?: string): { ok: boolean; output: string; error?:
 
 /** Dispatch instructions for skill-based subcommands that have no runnable script. */
 function skillDispatch(skillName: string, subcommand: string, target?: string): { ok: boolean; output: string; error?: string } {
-  if (skillName === "impeccable") {
-    // Self-contained: the impeccable playbook is bundled in this plugin so
-    // /design-system is the single entry point (no separate /impeccable command).
+  if (skillName === "design") {
+    // Self-contained: the design playbook is bundled in this plugin so
+    // /design-system is the single entry point (no separate /design command).
     let playbook = ""
     try {
-      const skillPath = path.join(path.dirname(new URL(import.meta.url).pathname), "impeccable-skill.md")
+      const skillPath = path.join(path.dirname(new URL(import.meta.url).pathname), "design-skill.md")
       playbook = fs.readFileSync(skillPath, "utf-8")
     } catch {
       playbook = "(bundled playbook unavailable)"
@@ -155,7 +155,7 @@ function skillDispatch(skillName: string, subcommand: string, target?: string): 
     const refName = subcommand === "document" ? "document" : subcommand === "init" ? "init" : null
     if (refName) {
       try {
-        const refPath = path.join(path.dirname(new URL(import.meta.url).pathname), "impeccable-reference", `${refName}.md`)
+        const refPath = path.join(path.dirname(new URL(import.meta.url).pathname), "design-reference", `${refName}.md`)
         reference = fs.readFileSync(refPath, "utf-8")
       } catch {
         reference = ""
@@ -164,7 +164,7 @@ function skillDispatch(skillName: string, subcommand: string, target?: string): 
     const refBlock = reference ? `\n\n===== COMMAND REFERENCE (${refName}) =====\n${reference}\n===== END REFERENCE =====` : ""
     return {
       ok: true,
-      output: `Design-system command: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nFollow the bundled impeccable playbook below for the "${subcommand}" command. Proceed with the work as it directs.${refBlock}\n\n===== PLAYBOOK =====\n${playbook}\n===== END PLAYBOOK =====`,
+      output: `Design-system command: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nFollow the bundled design playbook below for the "${subcommand}" command. Proceed with the work as it directs.${refBlock}\n\n===== PLAYBOOK =====\n${playbook}\n===== END PLAYBOOK =====`,
     }
   }
   return {
@@ -193,15 +193,15 @@ export function executeSubcommand(
   const action = actionFor(subcommand)
 
   switch (action.type) {
-    case "impeccable":
+    case "design":
       if (!action.target) {
-        return { ok: false, output: "", error: `No impeccable command for ${subcommand}` }
+        return { ok: false, output: "", error: `No design command for ${subcommand}` }
       }
-      // Impeccable design commands are skill playbooks, not CLI verbs.
-      // The impeccable binary only supports meta commands (detect, install, ...);
+      // Design design commands are skill playbooks, not CLI verbs.
+      // The design binary only supports meta commands (detect, install, ...);
       // the design verbs (shape, init, polish, ...) are executed by the AI
-      // agent following the impeccable skill's reference for that command.
-      return skillDispatch("impeccable", action.target, target)
+      // agent following the design skill's reference for that command.
+      return skillDispatch("design", action.target, target)
 
     case "taste":
       return runTasteGate(target)
@@ -222,6 +222,22 @@ export function executeSubcommand(
         if (files.length > 0) {
           const scriptPath = path.join(localDir, files[0])
           const runner = scriptPath.endsWith(".ts") ? "bun" : "bash"
+          if (action.skill === "icon-generator") {
+            if (!target) {
+              return {
+                ok: false,
+                output: "",
+                error:
+                  "icon requires a source image. Usage: design-system icon <path-to-square-image.svg|png> — e.g. design-system icon /home/me/pyrefox.svg. Output goes to <source-dir>/icons/ with favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png and icon-maskable-512.png.",
+              }
+            }
+            const input = path.isAbsolute(target) ? target : path.join(PROJECT_ROOT, target)
+            if (!fs.existsSync(input)) {
+              return { ok: false, output: "", error: `icon source not found: ${input}` }
+            }
+            const outDir = path.join(path.dirname(input), "icons")
+            return bash(runner, [scriptPath, "--input", input, "--out", outDir])
+          }
           return bash(runner, [scriptPath, ...(target ? [target] : [])])
         }
       }

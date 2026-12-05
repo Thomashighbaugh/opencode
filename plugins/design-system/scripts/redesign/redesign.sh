@@ -12,7 +12,6 @@
 set -euo pipefail
 
 TARGET="${1:-.}"
-IMPECCABLE="${IMPECCABLE_BIN:-}"
 
 echo "=== Redesign audit: $TARGET ==="
 echo ""

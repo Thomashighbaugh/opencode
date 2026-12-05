@@ -3,19 +3,19 @@
  * detached from the hubs plugin. All subcommands are hidden behind one
  * command (/design-system) and presented as a selectable menu.
  *
- * Subcommands (no `impeccable-` prefix — the prefix is stripped here):
+ * Subcommands (no `design-` prefix — the prefix is stripped here):
  *
- * Steer (impeccable build commands):
+ * Steer (design build commands):
  *   shape      — Plan UX/UI before writing code
  *   init       — Capture durable product context in PRODUCT.md
  *   document   — Generate DESIGN.md from existing project code
  *   extract    — Pull reusable tokens/components into design system
  *
- * Evaluate (impeccable review commands):
+ * Evaluate (design review commands):
  *   critique   — Scored UX design review
  *   audit      — Technical quality report (a11y, perf, responsive)
  *
- * Refine (impeccable refinement commands):
+ * Refine (design refinement commands):
  *   polish     — Final quality pass before shipping
  *   bolder     — Amplify safe or bland designs
  *   quieter    — Tone down loud designs
@@ -23,7 +23,7 @@
  *   harden     — Production-ready: errors, i18n, edge cases
  *   onboard    — Design first-run flows, empty states
  *
- * Enhance (impeccable enhancement commands):
+ * Enhance (design enhancement commands):
  *   animate    — Add purposeful animations and motion
  *   colorize   — Add strategic color to monochromatic UIs
  *   typeset    — Improve typography hierarchy and fonts
@@ -31,16 +31,16 @@
  *   delight    — Add personality and memorable touches
  *   overdrive  — Push past conventional limits (shaders/effects)
  *
- * Fix (impeccable fix commands):
+ * Fix (design fix commands):
  *   clarify    — Improve UX copy, labels, error messages
  *   adapt      — Adapt for different devices and screen sizes
  *   optimize   — Diagnose and fix UI performance
  *
- * Iterate (impeccable live commands):
+ * Iterate (design live commands):
  *   live       — Visual variant mode in the browser
  *   generate   — Generate variants of a named element
  *
- * Build (impeccable deprecated alias):
+ * Build (design deprecated alias):
  *   craft      — Ordinary new-work build request (deprecated alias)
  *
  * Taste (anti-slop frontend skill):
@@ -67,7 +67,7 @@ export type MenuItem = {
   category: string
 }
 
-const IMPECCABLE_CMDS = [
+const DESIGN_CMDS = [
   "shape", "init", "document", "extract",
   "critique", "audit",
   "polish", "bolder", "quieter", "distill", "harden", "onboard",
@@ -79,42 +79,42 @@ const IMPECCABLE_CMDS = [
 
 const DESIGN_SYSTEM_MENU_ITEMS: MenuItem[] = [
   // Steer
-  { id: "shape", label: "Shape", detail: "Plan UX/UI before writing code (impeccable)", category: "Steer" },
-  { id: "init", label: "Init", detail: "Capture product + design context (DESIGN.md primary) (impeccable)", category: "Steer" },
-  { id: "document", label: "Document", detail: "Generate DESIGN.md from existing code (impeccable)", category: "Steer" },
-  { id: "extract", label: "Extract", detail: "Pull tokens/components into design system (impeccable)", category: "Steer" },
+  { id: "shape", label: "Shape", detail: "Plan UX/UI before writing code", category: "Steer" },
+  { id: "init", label: "Init", detail: "Capture product + design context (DESIGN.md primary)", category: "Steer" },
+  { id: "document", label: "Document", detail: "Generate DESIGN.md from existing code", category: "Steer" },
+  { id: "extract", label: "Extract", detail: "Pull tokens/components into design system", category: "Steer" },
 
   // Evaluate
-  { id: "critique", label: "Critique", detail: "Scored UX design review (impeccable)", category: "Evaluate" },
-  { id: "audit", label: "Audit", detail: "Technical quality report: a11y, perf, responsive (impeccable)", category: "Evaluate" },
+  { id: "critique", label: "Critique", detail: "Scored UX design review", category: "Evaluate" },
+  { id: "audit", label: "Audit", detail: "Technical quality report: a11y, perf, responsive", category: "Evaluate" },
 
   // Refine
-  { id: "polish", label: "Polish", detail: "Final quality pass before shipping (impeccable)", category: "Refine" },
-  { id: "bolder", label: "Bolder", detail: "Amplify safe or bland designs (impeccable)", category: "Refine" },
-  { id: "quieter", label: "Quieter", detail: "Tone down loud designs (impeccable)", category: "Refine" },
-  { id: "distill", label: "Distill", detail: "Strip to essence, remove complexity (impeccable)", category: "Refine" },
-  { id: "harden", label: "Harden", detail: "Production-ready: errors, i18n, edge cases (impeccable)", category: "Refine" },
-  { id: "onboard", label: "Onboard", detail: "Design first-run flows, empty states (impeccable)", category: "Refine" },
+  { id: "polish", label: "Polish", detail: "Final quality pass before shipping", category: "Refine" },
+  { id: "bolder", label: "Bolder", detail: "Amplify safe or bland designs", category: "Refine" },
+  { id: "quieter", label: "Quieter", detail: "Tone down loud designs", category: "Refine" },
+  { id: "distill", label: "Distill", detail: "Strip to essence, remove complexity", category: "Refine" },
+  { id: "harden", label: "Harden", detail: "Production-ready: errors, i18n, edge cases", category: "Refine" },
+  { id: "onboard", label: "Onboard", detail: "Design first-run flows, empty states", category: "Refine" },
 
   // Enhance
-  { id: "animate", label: "Animate", detail: "Add purposeful animations (impeccable)", category: "Enhance" },
-  { id: "colorize", label: "Colorize", detail: "Add strategic color to monochrome UIs (impeccable)", category: "Enhance" },
-  { id: "typeset", label: "Typeset", detail: "Improve typography hierarchy and fonts (impeccable)", category: "Enhance" },
-  { id: "layout", label: "Layout", detail: "Fix spacing, rhythm, visual hierarchy (impeccable)", category: "Enhance" },
-  { id: "delight", label: "Delight", detail: "Add personality, memorable touches (impeccable)", category: "Enhance" },
-  { id: "overdrive", label: "Overdrive", detail: "Shaders, effects, scroll scenes (impeccable)", category: "Enhance" },
+  { id: "animate", label: "Animate", detail: "Add purposeful animations", category: "Enhance" },
+  { id: "colorize", label: "Colorize", detail: "Add strategic color to monochrome UIs", category: "Enhance" },
+  { id: "typeset", label: "Typeset", detail: "Improve typography hierarchy and fonts", category: "Enhance" },
+  { id: "layout", label: "Layout", detail: "Fix spacing, rhythm, visual hierarchy", category: "Enhance" },
+  { id: "delight", label: "Delight", detail: "Add personality, memorable touches", category: "Enhance" },
+  { id: "overdrive", label: "Overdrive", detail: "Shaders, effects, scroll scenes", category: "Enhance" },
 
   // Fix
-  { id: "clarify", label: "Clarify", detail: "Improve UX copy, labels, errors (impeccable)", category: "Fix" },
-  { id: "adapt", label: "Adapt", detail: "Adapt for devices and screen sizes (impeccable)", category: "Fix" },
-  { id: "optimize", label: "Optimize", detail: "Diagnose and fix UI performance (impeccable)", category: "Fix" },
+  { id: "clarify", label: "Clarify", detail: "Improve UX copy, labels, errors", category: "Fix" },
+  { id: "adapt", label: "Adapt", detail: "Adapt for devices and screen sizes", category: "Fix" },
+  { id: "optimize", label: "Optimize", detail: "Diagnose and fix UI performance", category: "Fix" },
 
   // Iterate
-  { id: "live", label: "Live", detail: "Browser variant mode (impeccable)", category: "Iterate" },
-  { id: "generate", label: "Generate", detail: "Generate element variants (impeccable)", category: "Iterate" },
+  { id: "live", label: "Live", detail: "Browser variant mode", category: "Iterate" },
+  { id: "generate", label: "Generate", detail: "Generate element variants", category: "Iterate" },
 
   // Build
-  { id: "craft", label: "Craft", detail: "Ordinary new-work build (impeccable, deprecated)", category: "Build" },
+  { id: "craft", label: "Craft", detail: "Ordinary new-work build (deprecated)", category: "Build" },
 
   // Taste
   { id: "taste", label: "Taste", detail: "Run tasteskill finish gate checks", category: "Taste" },
@@ -129,8 +129,8 @@ const DESIGN_SYSTEM_MENU_ITEMS: MenuItem[] = [
   // Docs commands live in hubs-09-write (part of hubs), not in design-system
 ]
 
-export function isImpeccableCmd(id: string): id is (typeof IMPECCABLE_CMDS)[number] {
-  return IMPECCABLE_CMDS.includes(id as any)
+export function isDesignCmd(id: string): id is (typeof DESIGN_CMDS)[number] {
+  return DESIGN_CMDS.includes(id as any)
 }
 
 export function buildMenuItems(): MenuItem[] {
@@ -187,7 +187,7 @@ export function expandSubcommand(id: string): string | null {
 }
 
 export function actionFor(id: string): {
-  type: "impeccable" | "taste" | "skill" | "agent" | "inline"
+  type: "design" | "taste" | "skill" | "agent" | "inline"
   target?: string
   skill?: string
   agent?: string
@@ -201,9 +201,9 @@ export function actionFor(id: string): {
     return { type: "inline", command: "design-md" }
   }
 
-  // Impeccable subcommands (no prefix)
-  if (isImpeccableCmd(id)) {
-    return { type: "impeccable", target: id }
+  // Design subcommands (no prefix)
+  if (isDesignCmd(id)) {
+    return { type: "design", target: id }
   }
 
   // Skill delegations

@@ -24,7 +24,7 @@ The contrapositive is: not-slop requires no signal present. This rule inverts sl
 - commits: message, author name, author email
 - files: path and content for AI-dir/file markers and generation phrases
 - messages/output: text for generation phrases and tool self-identification
-- UI files: impeccable detector findings — any P0/P1 finding blocks delivery
+- UI files: design detector findings — any P0/P1 finding blocks delivery
 
 A match is a FAIL. Remove the signal or record an explicit, written ignore (analogous to slopscore's `ignore_signals`) before delivery.
 

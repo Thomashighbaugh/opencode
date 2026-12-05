@@ -3,7 +3,7 @@
  * (/design-system) opens a hub-like menu with all design subcommands hidden
  * inside. Detached from the hubs plugin; self-contained here.
  *
- * Combines design-direction commands (impeccable: shape, critique, audit,
+ * Combines design-direction commands (shape, critique, audit,
  * polish, bolder, quieter, distill, harden, onboard, animate, colorize,
  * typeset, layout, delight, overdrive, clarify, adapt, optimize, live,
  * generate, craft), anti-slop taste checks (taste-skill gate), DESIGN.md
@@ -11,7 +11,7 @@
  * delegation (redesign, icon, designer, frontend-design).
  *
  * Feature flags (all default true, env-overridable):
- *   DESIGN_TASTE_GATE, DESIGN_IMPECCABLE, DESIGN_AGENT_DELEGATION,
+ *   DESIGN_TASTE_GATE, DESIGN_COMMANDS, DESIGN_AGENT_DELEGATION,
  *   DESIGN_SKILL_DELEGATION
  */
 
@@ -47,6 +47,7 @@ export default {
   id: "design-system",
   async setup(ctx: any) {
     await registerBundledSkill(ctx, "antislop-ui")
+    await registerBundledSkill(ctx, "taste-skill")
     if (ctx?.agent?.transform) {
       await ctx.agent.transform((editor: any) => {
         registerAgents(editor)
@@ -82,7 +83,7 @@ export default {
                 required: ["subcommand"],
               } as any,
               description:
-                "Execute a design-system subcommand. Runs impeccable design commands, taste-skill gate checks, skill/agent delegations, and inline actions (design-md, agents-md).",
+                "Execute a design-system subcommand. Runs design commands, taste-skill gate checks, skill/agent delegations, and inline actions (design-md, agents-md).",
               async execute(input: any, context: any) {
                 const sub = String(input?.subcommand ?? "")
                 const tgt = input?.target ?? undefined

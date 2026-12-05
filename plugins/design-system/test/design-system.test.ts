@@ -2,8 +2,8 @@
  * Comprehensive tests for the design-system plugin.
  *
  * Covers: config defaults + env overrides, menu items (all subcommands,
- * categories, ordering, no impeccable- prefix), action dispatch mapping
- * (impeccable/taste/skill/agent/inline), isImpeccableCmd, expandSubcommand
+ * categories, ordering, unique ids), action dispatch mapping
+ * (design/taste/skill/agent/inline), isDesignCmd, expandSubcommand
  * full definitions, executeSubcommand (inline design-md creation, agent
  * dispatch, error paths), formatMenu grouping.
  */
@@ -17,7 +17,7 @@ import {
   formatMenu,
   expandSubcommand,
   actionFor,
-  isImpeccableCmd,
+  isDesignCmd,
 } from "../src/menu.ts"
 import { executeSubcommand, setProjectRoot, listMenuItems } from "../src/actions.ts"
 
@@ -27,22 +27,22 @@ describe("config defaults", () => {
   test("all feature flags default true", () => {
     const cfg = config()
     expect(cfg.tasteGate).toBe(true)
-    expect(cfg.impeccable).toBe(true)
+    expect(cfg.designCommands).toBe(true)
     expect(cfg.agentDelegation).toBe(true)
     expect(cfg.skillDelegation).toBe(true)
   })
 
   test("flags overridable via env", () => {
     const origTaste = process.env.DESIGN_TASTE_GATE
-    const origImp = process.env.DESIGN_IMPECCABLE
+    const origImp = process.env.DESIGN_COMMANDS
     process.env.DESIGN_TASTE_GATE = "false"
-    process.env.DESIGN_IMPECCABLE = "false"
+    process.env.DESIGN_COMMANDS = "false"
     expect(config().tasteGate).toBe(false)
-    expect(config().impeccable).toBe(false)
+    expect(config().designCommands).toBe(false)
     if (origTaste === undefined) delete process.env.DESIGN_TASTE_GATE
     else process.env.DESIGN_TASTE_GATE = origTaste
-    if (origImp === undefined) delete process.env.DESIGN_IMPECCABLE
-    else process.env.DESIGN_IMPECCABLE = origImp
+    if (origImp === undefined) delete process.env.DESIGN_COMMANDS
+    else process.env.DESIGN_COMMANDS = origImp
   })
 
   test("any non-'false' value is treated as true", () => {
@@ -74,13 +74,13 @@ describe("menu items", () => {
     }
   })
 
-  test("no subcommand id starts with 'impeccable-'", () => {
-    for (const it of buildMenuItems()) {
-      expect(it.id).not.toMatch(/^impeccable-/)
-    }
+  test("subcommand ids are unique lowercase kebab-case", () => {
+    const ids = buildMenuItems().map((it) => it.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   })
 
-  test("all expected impeccable subcommand IDs present (no prefix)", () => {
+  test("all expected design subcommand IDs present (no prefix)", () => {
     const ids = new Set(buildMenuItems().map((it) => it.id))
     const expected = [
       "shape", "init", "document", "extract",
@@ -131,17 +131,9 @@ describe("menu items", () => {
     expect(lastCat).toBe("Delegation")
   })
 
-  test("each impeccable command detail mentions 'impeccable'", () => {
-    const impeccableIds = [
-      "shape", "init", "document", "extract", "critique", "audit", "polish",
-      "bolder", "quieter", "distill", "harden", "onboard", "animate",
-      "colorize", "typeset", "layout", "delight", "overdrive", "clarify",
-      "adapt", "optimize", "live", "generate", "craft",
-    ]
+  test("no subcommand detail carries vendor branding", () => {
     for (const it of buildMenuItems()) {
-      if (impeccableIds.includes(it.id)) {
-        expect(it.detail).toContain("impeccable")
-      }
+      expect(it.detail.toLowerCase()).not.toContain("impeccable")
     }
   })
 
@@ -168,25 +160,25 @@ describe("formatMenu", () => {
   })
 })
 
-// ── isImpeccableCmd ─────────────────────────────────────────────────────
+// ── isDesignCmd ─────────────────────────────────────────────────────
 
-describe("isImpeccableCmd", () => {
-  test("returns true for every impeccable command", () => {
-    const impeccable = [
+describe("isDesignCmd", () => {
+  test("returns true for every design command", () => {
+    const design = [
       "shape", "init", "document", "extract", "critique", "audit", "polish",
       "bolder", "quieter", "distill", "harden", "onboard", "animate",
       "colorize", "typeset", "layout", "delight", "overdrive", "clarify",
       "adapt", "optimize", "live", "generate", "craft",
     ]
-    for (const id of impeccable) expect(isImpeccableCmd(id)).toBe(true)
+    for (const id of design) expect(isDesignCmd(id)).toBe(true)
   })
 
-  test("returns false for non-impeccable commands", () => {
-    expect(isImpeccableCmd("taste")).toBe(false)
-    expect(isImpeccableCmd("design-md")).toBe(false)
-    expect(isImpeccableCmd("redesign")).toBe(false)
-    expect(isImpeccableCmd("designer")).toBe(false)
-    expect(isImpeccableCmd("nonexistent")).toBe(false)
+  test("returns false for non-design commands", () => {
+    expect(isDesignCmd("taste")).toBe(false)
+    expect(isDesignCmd("design-md")).toBe(false)
+    expect(isDesignCmd("redesign")).toBe(false)
+    expect(isDesignCmd("designer")).toBe(false)
+    expect(isDesignCmd("nonexistent")).toBe(false)
   })
 })
 
@@ -201,15 +193,15 @@ describe("actionFor", () => {
     expect(actionFor("design-md")).toEqual({ type: "inline", command: "design-md" })
   })
 
-  test("every impeccable command maps to type impeccable with target=id", () => {
-    const impeccable = [
+  test("every design command maps to type design with target=id", () => {
+    const design = [
       "shape", "init", "document", "extract", "critique", "audit", "polish",
       "bolder", "quieter", "distill", "harden", "onboard", "animate",
       "colorize", "typeset", "layout", "delight", "overdrive", "clarify",
       "adapt", "optimize", "live", "generate", "craft",
     ]
-    for (const id of impeccable) {
-      expect(actionFor(id)).toEqual({ type: "impeccable", target: id })
+    for (const id of design) {
+      expect(actionFor(id)).toEqual({ type: "design", target: id })
     }
   })
 
@@ -257,7 +249,7 @@ describe("expandSubcommand", () => {
     }
   })
 
-  test("impeccable definition includes Target", () => {
+  test("design definition includes Target", () => {
     const def = expandSubcommand("shape")
     expect(def).toContain("Target: shape")
   })
@@ -332,10 +324,10 @@ describe("executeSubcommand", () => {
     expect(result.error).toContain("Unknown inline command")
   })
 
-  test("impeccable command dispatches to the skill", () => {
+  test("design command dispatches to the skill", () => {
     const result = executeSubcommand("shape")
     expect(result.ok).toBe(true)
-    expect(result.output).toContain("impeccable")
+    expect(result.output).toContain("design")
     expect(result.output).toContain("shape")
   })
 

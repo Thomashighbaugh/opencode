@@ -138,10 +138,21 @@ export default {
           return
         }
 
+        // A subcommand is a prefix, not the whole request: ask for a target or
+        // extra instructions, then send the payload. Empty input still runs the
+        // subcommand, so one-shot actions stay one keystroke.
+        const task = await (ctx.ui.dialog.prompt as any)({
+          title: `${choice} - instructions`,
+          placeholder: "Target or instructions (Enter to run, Esc to cancel)",
+        })
+        if (typeof task !== "string") return
+        const extra = String(task).trim()
+
         // Run the selected subcommand via the design_system tool
         const result = executeSubcommand(choice)
+        const body = result.ok ? result.output : `error: ${result.error}`
         await submit(
-          `design-system ${choice}: ${result.ok ? result.output : `error: ${result.error}`}`,
+          `design-system ${choice}: ${body}${extra ? `\n\nAdditional instructions:\n${extra}` : ""}`,
         )
       } catch (error) {
         toast(`design-system menu error: ${error instanceof Error ? error.message : String(error)}`, "error")
