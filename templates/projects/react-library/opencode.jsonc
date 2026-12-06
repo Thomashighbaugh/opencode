@@ -8,14 +8,12 @@
     "./rules/auto-commit.md",
     "./rules/writing-style.md"
   ],
-  "permission": {
-    "edit": "allow",
-    "bash": {
-      "git *": "allow",
-      "npm *": "allow",
-      "pnpm *": "allow",
-      "nix *": "allow",
-      "*": "ask"
-    }
-  }
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git *", "effect": "allow" },
+    { "action": "shell", "resource": "npm *", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm *", "effect": "allow" },
+    { "action": "shell", "resource": "nix *", "effect": "allow" }
+  ]
 }

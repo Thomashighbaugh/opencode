@@ -7,7 +7,7 @@
  */
 
 import { existsSync, mkdirSync } from "node:fs"
-import { homedir } from "node:os"
+import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 
 export type CheckpointRow = {
@@ -49,6 +49,11 @@ export type SavingsEvent = {
 export function dataDir(): string {
   const override = process.env.HUBS_DATA_DIR?.trim()
   if (override) return override
+  // A test that forgets the override must not append fixture rows to the ledger
+  // the sidebar reads. Real sessions never set VITEST.
+  if (process.env.VITEST || process.env.NODE_ENV === "test") {
+    return join(tmpdir(), "opencode-runtime-test")
+  }
   return join(homedir(), ".local/share/opencode/runtime")
 }
 
@@ -74,6 +79,8 @@ async function ensureDbConstructor(): Promise<any> {
 export class OptimizerStore {
   db: any | null
   readonly dir: string
+  /** Settles when the lazy open has finished, successfully or not. */
+  private readonly opening: Promise<void>
 
   constructor(dir = dataDir()) {
     this.dir = dir
@@ -81,8 +88,28 @@ export class OptimizerStore {
       mkdirSync(dir, { recursive: true })
     } catch {}
     this.db = null
-    // Initialize lazily on first use
-    void this._init()
+    this.opening = this._init()
+  }
+
+  /**
+   * Await the lazy open.
+   *
+   * Reads used to race it: a store constructed by a TUI refresh returned `[]`
+   * for the first few seconds because `db` was still null, which read on screen
+   * as "no savings saved".
+   */
+  async ready(): Promise<void> {
+    await this.opening
+  }
+
+  /**
+   * Create the store if absent and report where it lives. The bootstrap
+   * subcommands call this so the file exists before anything writes to it,
+   * instead of appearing the first time a hook happens to fire.
+   */
+  async prepare(): Promise<{ ok: boolean; dir: string; db: string; ready: boolean }> {
+    await this.opening
+    return { ok: Boolean(this.db), dir: this.dir, db: join(this.dir, "runtime.db"), ready: Boolean(this.db) }
   }
 
   private async _init(): Promise<void> {
@@ -271,6 +298,33 @@ export class OptimizerStore {
       const rows = this.db.query(
         `SELECT * FROM savings WHERE createdAt >= ? ORDER BY createdAt DESC`,
       ).all(cutoff) as any[]
+      return rows.map((r) => ({
+        type: r.type,
+        tokens: Number(r.tokens),
+        costUsd: Number(r.costUsd),
+        sessionID: r.sessionID,
+        model: r.model,
+        detail: r.detail,
+        createdAt: Number(r.createdAt),
+      }))
+    } catch {
+      return []
+    }
+  }
+
+  /**
+   * Every saving logged for one session, with no time window.
+   *
+   * A day-based cutoff is wrong for this question: sessions outlive 24 hours
+   * (this one did), so a window showed 0 for a session that had real savings
+   * days earlier. Scope by session; the ledger is small and indexed by rowid.
+   */
+  savingsForSession(sessionID: string, limit = 500): SavingsEvent[] {
+    if (!this.db || !sessionID) return []
+    try {
+      const rows = this.db.query(
+        `SELECT * FROM savings WHERE sessionID = ? ORDER BY createdAt DESC LIMIT ?`,
+      ).all(sessionID, limit) as any[]
       return rows.map((r) => ({
         type: r.type,
         tokens: Number(r.tokens),

@@ -1,8 +1,8 @@
 ---
 description: Verification strategy, evidence-based completion checks, test adequacy
 hidden: true
-permission:
-  runSkillScript: allow
+permissions:
+  - { action: runSkillScript, resource: "*", effect: allow }
 mode: subagent
 ---
 

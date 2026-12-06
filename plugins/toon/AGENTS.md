@@ -1,5 +1,3 @@
-<!-- Parent: ../AGENTS.md -->
-
 # toon (V2 + V1)
 
 Compacts large JSON tool output to TOON in context and restores JSON before a later `bash` consumes it.

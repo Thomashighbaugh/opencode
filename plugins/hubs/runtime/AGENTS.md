@@ -97,6 +97,35 @@ All default `true`, env-overridable:
 `HUBS_MECHANICAL_ALTERNATIVES`, `HUBS_PROMOTE_TO_PROJECT_TOOLING`,
 `HUBS_PREFER_TYPESCRIPT_OVER_PYTHON`, `HUBS_MEMORY`, `HUBS_KEEP_WARM`, `HUBS_JIT_MEMORY`, `HUBS_EDIT_MEMORY`.
 
+## Savings ledger
+
+One file for the whole machine: `~/.local/share/opencode/runtime/runtime.db` (not per project — it holds
+quality cache, savings and checkpoints keyed by session and project). `/hubs-00-bootstrap setup|refresh`
+creates it through the `runtime` tool action `init`; it also opens lazily if a write happens first.
+
+Rows are written by the `tool.execute.after` hook. Only four types are savings:
+
+| Counts as saved | Does not |
+| --- | --- |
+| `compression`, `delta_compression`, `structure_map`, `search_compression` | `meta-large-output` (raw size of a large result), `decision_extracted` (length of extracted text), `artifact_sweep` (0) |
+
+Summing the right-hand column reports sizes as if they were savings, and double-counts
+`compression` for the same output. The sidebar and `runtime savings` both exclude them.
+
+Two facts that made this metric read 0 for weeks:
+
+- `Tool.Result.content` is `string | ReadonlyArray<{ type, text }>`, and V2 builtin tools return the
+  array form. The hook read only the string form, so `before` was always `""`, nothing was compressed,
+  and nothing was logged. Both shapes go through `resultText` / `replaceResultText` in `src/text.ts`;
+  a result with non-text parts is never rewritten, because a saving that was not applied must not be
+  logged.
+- The sidebar asked for a 24-hour window and then filtered by session. A session older than a day
+  reported 0 no matter what it had saved. `store.savingsForSession(id)` scopes by session and has no
+  window.
+
+`store.ready()` awaits the lazy open; reads used to race it and return `[]` for the first seconds after
+startup.
+
 ## Edit memory
 
 `src/edit-memory.ts` runs as an `execute.after` hook next to JIT memory. When an edit-family tool completes (`edit`, `write`, `regex-edit`, `json-edit`, `yaml-edit`, `conf-edit`, `multi-edit`), it writes one memory for that file.

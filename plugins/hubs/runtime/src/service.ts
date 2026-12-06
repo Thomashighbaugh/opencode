@@ -260,11 +260,18 @@ export class Service {
 
   async savings(days = 30): Promise<{ sessions: number; spent: number; events: SavingsEvent[]; cost: number }> {
     const sessions = (await this.history(days)).filter((s) => s.tokensInput >= 1000)
+    await this.store.ready()
     const events = this.store.savings(days)
     const spent = sessions.reduce((n, s) => n + (s.cost || costOf(s.model, {
       input: s.tokensInput, output: s.tokensOutput, cacheRead: s.tokensCacheRead, cacheWrite: s.tokensCacheWrite,
     })), 0)
     return { sessions: sessions.length, spent, events, cost: spent }
+  }
+
+  /** Savings logged by one session, whatever its age. */
+  async savingsForSession(sessionID: string): Promise<SavingsEvent[]> {
+    await this.store.ready()
+    return this.store.savingsForSession(sessionID)
   }
 
   // ── Delta Mode + Structure Map (mechanical file-read compression) ─────

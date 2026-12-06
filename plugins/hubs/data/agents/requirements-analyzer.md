@@ -2,10 +2,9 @@
 description: Analyze feature requirements. Use when starting new features, reviewing specs, or breaking down tasks.
 mode: subagent
 hidden: true
-permission:
-  bash: deny
-  write: deny
-  edit: deny
+permissions:
+  - { action: shell, resource: "*", effect: deny }
+  - { action: edit, resource: "*", effect: deny }
 ---
 
 <Agent_Prompt>

@@ -1,10 +1,9 @@
 ---
 description: Structured thinking partner for complex problems. Use when facing ambiguous challenges, making difficult decisions, or needing to break down complexity into actionable steps.
 hidden: true
-permission:
-  bash: ask
-  edit: deny
-  write: deny
+permissions:
+  - { action: shell, resource: "*", effect: ask }
+  - { action: edit, resource: "*", effect: deny }
 mode: subagent
 ---
 

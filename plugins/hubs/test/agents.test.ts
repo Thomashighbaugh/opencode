@@ -48,6 +48,25 @@ describe("agent parsing", () => {
     ])
   })
 
+  test("native permissions array: flow maps keep their resources and order", () => {
+    const spec = parseAgent(
+      "a",
+      '---\ndescription: x\npermissions:\n  - { action: shell, resource: "rm -rf *", effect: ask }\n  - { action: edit, resource: "*", effect: deny }\n---\nbody\n',
+    )
+    expect(spec.permissions).toEqual([
+      { action: "shell", resource: "rm -rf *", effect: "ask" },
+      { action: "edit", resource: ALL, effect: "deny" },
+    ])
+  })
+
+  test("native permissions array: block entries parse action/resource/effect", () => {
+    const spec = parseAgent(
+      "a",
+      '---\ndescription: x\npermissions:\n  - action: shell\n    resource: "*"\n    effect: deny\n---\nbody\n',
+    )
+    expect(spec.permissions).toEqual([{ action: "shell", resource: ALL, effect: "deny" }])
+  })
+
   test("a file with no frontmatter keeps its whole text as the system prompt", () => {
     const spec = parseAgent("a", "plain body")
     expect(spec.system).toBe("plain body")

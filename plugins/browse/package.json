@@ -1,0 +1,8 @@
+{
+  "name": "opencode-browse",
+  "version": "2.0.0",
+  "description": "Keeps the persistent browse browser running on its own X display for every session",
+  "type": "module",
+  "license": "MIT",
+  "exports": { ".": "./index.ts" }
+}

@@ -25,6 +25,7 @@ OpenCode plugin system components — hook system plugin for lifecycle events, s
 | `todo/` | V2 human todo list — `/todo` menu, store, and pure operations |
 | `toon/` | Home-rolled TOON compaction plugin (no npm dependency) |
 | `ax-guard/` | Rejects curl/wget and throwaway HTTP parsers in favour of ax |
+| `browse/` | Owns the persistent browse Chromium on display `:99`; starts it at session start and exposes `browse-browser` for diagnosis |
 
 ## For AI Agents
 

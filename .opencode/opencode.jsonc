@@ -6,7 +6,6 @@
   "permissions": [
     { "action": "edit", "resource": ".opencode/**", "effect": "allow" }
   ],
-  "mcp": {},
   "instructions": ["AGENTS.md"],
   "references": {
     "context": {

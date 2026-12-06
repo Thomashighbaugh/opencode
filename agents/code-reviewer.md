@@ -1,9 +1,8 @@
 ---
 description: Perform focused code review by detecting smells and deep-diving concerns
 hidden: true
-permission:
-  edit: deny
-  write: deny
+permissions:
+  - { action: edit, resource: "*", effect: deny }
 mode: subagent
 ---
 

@@ -8,15 +8,13 @@
     "./rules/auto-commit.md",
     "./rules/writing-style.md"
   ],
-  "permission": {
-    "edit": "allow",
-    "bash": {
-      "git *": "allow",
-      "uv *": "allow",
-      "pip *": "allow",
-      "poetry *": "allow",
-      "nix *": "allow",
-      "*": "ask"
-    }
-  }
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git *", "effect": "allow" },
+    { "action": "shell", "resource": "uv *", "effect": "allow" },
+    { "action": "shell", "resource": "pip *", "effect": "allow" },
+    { "action": "shell", "resource": "poetry *", "effect": "allow" },
+    { "action": "shell", "resource": "nix *", "effect": "allow" }
+  ]
 }

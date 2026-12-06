@@ -130,21 +130,62 @@ function actionName(name: string): string {
   return ACTIONS[trimmed.toLowerCase()] ?? trimmed
 }
 
-// V1 frontmatter carries permissions three ways: a permission map, a tools map of
-// booleans, and a comma list of disallowedTools. All become one ordered V2 array,
-// one rule per action, later sources winning.
-function toPermissions(scalars: Record<string, string>, blocks: Record<string, Block>): AgentPermission[] {
-  const rules = new Map<string, AgentPermission["effect"]>()
+// Frontmatter carries permissions four ways. The native V2 form is a
+// `permissions:` array (flow maps `- { action, resource, effect }` or block
+// entries `- action:` / `resource:` / `effect:`); the legacy V1 forms are a
+// permission map, a tools map of booleans, and a comma list of
+// disallowedTools. All become one ordered V2 array, later sources winning
+// per action+resource.
+function nativePermissions(head: string): AgentPermission[] {
+  const rules: AgentPermission[] = []
+  const push = (action: string, resource: string, effect: string) => {
+    if (!action || !EFFECTS.has(effect)) return
+    const rule = { action: actionName(unquote(action.trim())), resource: unquote(resource.trim()), effect: effect as AgentPermission["effect"] }
+    const i = rules.findIndex((r) => r.action === rule.action && r.resource === rule.resource)
+    if (i >= 0) rules[i] = rule
+    else rules.push(rule)
+  }
+  for (const m of head.matchAll(/-\s*\{\s*action:\s*([^,}]+?)\s*,\s*resource:\s*("(?:[^"\\]|\\.)*"|[^,}]+?)\s*,\s*effect:\s*([a-z]+)\s*\}/g)) {
+    push(m[1]!, m[2]!, m[3]!)
+  }
+  if (rules.length) return rules
+  let inBlock = false
+  let cur: Partial<AgentPermission> = {}
+  const flush = () => {
+    if (cur.action && cur.resource && cur.effect) push(cur.action, cur.resource, cur.effect)
+    cur = {}
+  }
+  for (const raw of head.split("\n")) {
+    if (/^permissions:\s*$/.test(raw)) { inBlock = true; continue }
+    if (!inBlock) continue
+    if (/^\S/.test(raw)) { inBlock = false; flush(); continue }
+    const entry = raw.match(/^\s*-\s*action:\s*(\S+)\s*$/)
+    if (entry) { flush(); cur.action = entry[1]; continue }
+    const field = raw.match(/^\s+(resource|effect):\s*(.+?)\s*$/)
+    if (field) (cur as any)[field[1]] = field[2]
+  }
+  flush()
+  return rules
+}
+
+function toPermissions(head: string, scalars: Record<string, string>, blocks: Record<string, Block>): AgentPermission[] {
+  const byKey = new Map<string, AgentPermission["effect"]>()
   for (const [name, value] of Object.entries(blocks.tools ?? {})) {
-    if (value === "false") rules.set(actionName(name), "deny")
+    if (value === "false") byKey.set(actionName(name), "deny")
   }
   for (const name of (scalars.disallowedTools ?? "").split(",")) {
-    if (name.trim()) rules.set(actionName(name), "deny")
+    if (name.trim()) byKey.set(actionName(name), "deny")
   }
   for (const [name, value] of Object.entries(blocks.permission ?? {})) {
-    if (EFFECTS.has(value)) rules.set(actionName(name), value as AgentPermission["effect"])
+    if (EFFECTS.has(value)) byKey.set(actionName(name), value as AgentPermission["effect"])
   }
-  return [...rules].map(([action, effect]) => ({ action, resource: WILDCARD, effect }))
+  const rules: AgentPermission[] = [...byKey].map(([action, effect]) => ({ action, resource: WILDCARD, effect }))
+  for (const rule of nativePermissions(head)) {
+    const i = rules.findIndex((r) => r.action === rule.action && r.resource === rule.resource)
+    if (i >= 0) rules[i] = rule
+    else rules.push(rule)
+  }
+  return rules
 }
 
 /**
@@ -160,7 +201,7 @@ export function parseAgent(id: string, content: string): AgentSpec {
     mode: id === "hubs" ? "primary" : "subagent",
     hidden: scalars.hidden === "true",
     system: body.trim(),
-    permissions: toPermissions(scalars, blocks),
+    permissions: toPermissions(head, scalars, blocks),
   }
 }
 

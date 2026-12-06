@@ -26,6 +26,7 @@ import { runMenuAction } from "./src/menu.ts"
 import { contextWindowForModel, costOf } from "./src/pricing/table.ts"
 import { compactModeInstructions, computeQuality, deriveSignals, resumeIntent } from "./src/analyze.ts"
 import { compressShellOutput } from "./src/compress.ts"
+import { replaceResultText, resultText } from "./src/text.ts"
 import { buildIntelDigest } from "./src/intel.ts"
 import { qualityNudge, verbosityNudge } from "./src/nudges.ts"
 import { MemoryService } from "./src/memory.ts"
@@ -173,7 +174,7 @@ export default {
                     enum: [
                       "status", "compact", "resume", "compress", "route", "savings",
                       "audit", "config", "recall", "coach", "doctor", "report",
-                      "memory-review", "expand", "resume-lean",
+                      "memory-review", "expand", "resume-lean", "init",
                     ],
                     description: "token-efficiency action to run",
                   },
@@ -357,14 +358,13 @@ export default {
             if (!event?.sessionID) return
             const sessionID = String(event.sessionID)
             const result = event.result
-            const before = typeof result?.content === "string" ? result.content : typeof result?.output === "string" ? result.output : ""
+            const before = resultText(result)
             const tool = String(event.tool ?? "").toLowerCase()
 
             // Record every tool call as an inference request (insight 1)
             const db = await service.db()
             const model = db ? (await service.session(sessionID))?.model : undefined
-            const outLen = typeof result?.content === "string" ? result.content.length :
-              typeof result?.output === "string" ? result.output.length : 0
+            const outLen = before.length
             service.recordRequest(sessionID, Math.floor(before.length / 4), Math.floor(outLen / 4), model ?? "unknown", tool)
 
             if (before.length > 8192) service.store.logSavings({
@@ -384,9 +384,7 @@ export default {
             if (before && tool !== "read" && tool !== "file_read" && before.length > 8192) {
               const artifactId = await promoteArtifact(memory!, before, tool, service.projectID)
               const { text, savedChars } = compressShellOutput(before)
-              if (savedChars > 0 && result) {
-                if (typeof result.content === "string") result.content = text
-                else if (typeof result.output === "string") result.output = text
+              if (savedChars > 0 && result && replaceResultText(result, text)) {
                 const tokens = Math.floor(savedChars / 4)
                 service.store.logSavings({
                   type: "compression",
@@ -422,9 +420,7 @@ export default {
                 typeof event.input?.path === "string" ? event.input.path : null
               if (filePath && cfg.mechanicalAlternatives) {
                 const delta = service.fileReadDelta(sessionID, filePath, before)
-                if (delta.compressed && result) {
-                  if (typeof result.content === "string") result.content = delta.content
-                  else if (typeof result.output === "string") result.output = delta.content
+                if (delta.compressed && result && replaceResultText(result, delta.content)) {
                   service.store.logSavings({
                     type: "delta_compression",
                     tokens: Math.floor(delta.savedChars / 4),
@@ -435,9 +431,7 @@ export default {
                   })
                 } else if (!delta.compressed && before.length > 4096) {
                   const sm = service.fileStructureMap(before)
-                  if (sm.savedChars > 0 && result) {
-                    if (typeof result.content === "string") result.content = sm.content
-                    else if (typeof result.output === "string") result.output = sm.content
+                  if (sm.savedChars > 0 && result && replaceResultText(result, sm.content)) {
                     service.store.logSavings({
                       type: "structure_map",
                       tokens: Math.floor(sm.savedChars / 4),
@@ -456,10 +450,8 @@ export default {
               const lines = before.split("\n").filter((l: string) => l.trim().length > 0)
               const topHits = lines.slice(0, 10)
               const compressed = topHits.join("\n") + `\n… (${lines.length - topHits.length} more lines suppressed)`
-              if (compressed.length < before.length && result) {
+              if (compressed.length < before.length && result && replaceResultText(result, compressed)) {
                 const savedChars = before.length - compressed.length
-                if (typeof result.content === "string") result.content = compressed
-                else if (typeof result.output === "string") result.output = compressed
                 service.store.logSavings({
                   type: "search_compression",
                   tokens: Math.floor(savedChars / 4),

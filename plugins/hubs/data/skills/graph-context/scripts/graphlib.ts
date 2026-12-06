@@ -23,7 +23,8 @@
  *   getNeighbors(inputDir, nodeId, depth?, direction?)
  *   getPath(inputDir, fromId, toId)  — BFS shortest path
  *   getImpact(inputDir, nodeId)      — reverse edges (what depends on this)
- *   getGraphStats(inputDir?)
+ *   getGraphStats(inputDir?)      — aggregate counts by node/edge type
+ *   readGraphCounts(inputDir?)    — read-only node/edge counts for a UI badge
  *
  * Design principle: Lazy freshness. Graph is derived from markdown sources;
  * backfill re-scans only changed mtimes. Hybrid query never throws — degrades
@@ -3087,6 +3088,38 @@ export function getGraphStats(inputDir) {
 }
 
 // ─── Advisory semantic-edge candidates ─────────────────────────────────────
+
+/**
+ * Read-only node/edge counts, for a UI badge.
+ *
+ * `getGraphStats` calls `ensureGraphReady`, which creates the store and its
+ * schema. That is right for a CLI and wrong for a sidebar that refreshes every
+ * few seconds: a badge must never bring a graph into existence. Returns null
+ * when no graph has been built yet, so the caller can say so instead of showing
+ * a confident zero.
+ */
+export function readGraphCounts(inputDir) {
+  const { graphDbPath } = resolvePaths(inputDir)
+  try {
+    if (!fs.existsSync(graphDbPath)) return null
+  } catch {
+    return null
+  }
+  let db
+  try {
+    db = openDatabase(graphDbPath, true)
+    const nodes = db.prepare("SELECT COUNT(*) AS c FROM nodes").get()?.c ?? 0
+    const edges = db.prepare("SELECT COUNT(*) AS c FROM edges").get()?.c ?? 0
+    return { nodes: Number(nodes), edges: Number(edges) }
+  } catch {
+    // A half-written or locked store is not an error worth surfacing in a badge.
+    return null
+  } finally {
+    try {
+      db?.close()
+    } catch {}
+  }
+}
 
 /**
  * `supersedes` is the one relationship the graph cannot derive structurally:

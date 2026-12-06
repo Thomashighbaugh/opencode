@@ -1,14 +1,13 @@
 ---
 description: Structures conventional commit messages based on user intent before coding starts.
 hidden: true
-permission:
-  saveCommitMessage: allow
-  getCommitMessage: allow
-  edit: deny
-  write: deny
-  task: ask
-  todoread: ask
-  todowrite: ask
+permissions:
+  - { action: saveCommitMessage, resource: "*", effect: allow }
+  - { action: getCommitMessage, resource: "*", effect: allow }
+  - { action: edit, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: ask }
+  - { action: todoread, resource: "*", effect: ask }
+  - { action: todowrite, resource: "*", effect: ask }
 mode: subagent
 ---
 

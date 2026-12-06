@@ -1,24 +1,14 @@
 ---
 description: "{one-line purpose of this agent}"
 mode: primary
-temperature: 0.1
-tools:
-  read: true
-  write: true
-  edit: true
-  bash: true
-  task: false  # Only if delegates to subagents
-  glob: true
-  grep: true
 permissions:
-  bash:
-    "rm -rf *": "ask"
-    "sudo *": "deny"
-    "chmod *": "ask"
-  edit:
-    "**/*.env*": "deny"
-    "**/*.key": "deny"
-    "**/*.secret": "deny"
+  - { action: shell, resource: "rm -rf *", effect: ask }
+  - { action: shell, resource: "sudo *", effect: deny }
+  - { action: shell, resource: "chmod *", effect: ask }
+  - { action: edit, resource: "**/*.env*", effect: deny }
+  - { action: edit, resource: "**/*.key", effect: deny }
+  - { action: edit, resource: "**/*.secret", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
 ---
 
 # {Agent Name}

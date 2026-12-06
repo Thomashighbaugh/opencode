@@ -18,6 +18,7 @@ import { Service, config } from "./runtime/src/service.ts"
 import { MemoryService } from "./runtime/src/memory.ts"
 import { readMemoryState } from "./runtime/src/inject.ts"
 import { REQUIRED_MODELS, isCached } from "../../skills/vectorize-context/scripts/onnx-runtime.ts"
+import { readGraphCounts } from "./data/skills/graph-context/scripts/graphlib.ts"
 
 import { hub, hubNames, render, renderIndex, route, getDelegation } from "./src/core"
 import { loadSubcommandSpecFull } from "./data/hub-data"
@@ -40,6 +41,14 @@ function themeColor(color: any, fallback: string): string | undefined {
   }
 }
 
+/** Sidebar widths are fixed, so counts are abbreviated: 12, 1.2k, 3.4m. */
+function compact(n: number): string {
+  if (!Number.isFinite(n)) return "0"
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}m`
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`
+  return String(Math.round(n))
+}
+
 export default definePlugin({
   id: "hubs",
   setup(ctx) {
@@ -56,6 +65,7 @@ export default definePlugin({
     } catch {}
     const [tokenLine, setTokenLine] = createSignal("token · —")
     const [memoryLine, setMemoryLine] = createSignal("memory · —")
+    const [graphLine, setGraphLine] = createSignal("graph · —")
 
     const [prefs, mutatePrefs] = ctx.storage.store<Prefs>("prefs", {
       initial: { collapsed: false, scope: "hubs", tokens: true },
@@ -401,10 +411,15 @@ export default definePlugin({
               const compactions = q.compactions ? ` · ${q.compactions} compact` : ""
               let saved = 0
               try {
-                const ledger = await runtimeService.savings(1)
-                const compression = new Set(["compression", "delta_compression", "structure_map", "search_compression", "meta-large-output"])
-                saved = (ledger?.events ?? [])
-                  .filter((e: any) => e.sessionID === sessionID && compression.has(e.type))
+                const events = await runtimeService.savingsForSession(sessionID)
+                // Session-scoped, no day window: a session that outlives 24h
+                // used to report 0 forever. And only tokens actually removed
+                // from context count — `meta-large-output` records the raw size
+                // of a large result and `decision_extracted` records extracted
+                // text, so summing either would report sizes as savings.
+                const savingTypes = new Set(["compression", "delta_compression", "structure_map", "search_compression"])
+                saved = (events ?? [])
+                  .filter((e: any) => savingTypes.has(e.type))
                   .reduce((n: number, e: any) => n + Number(e.tokens ?? 0), 0)
               } catch {}
               const savedLabel = saved >= 1000 ? `${(saved / 1000).toFixed(1)}k` : String(Math.round(saved))
@@ -430,6 +445,16 @@ export default definePlugin({
             } catch {
               setMemoryLine("memory · —")
             }
+
+            // The knowledge graph is the other half of what the memory row is
+            // counting from: stored knowledge, linked. Read-only, and "not
+            // built" is a real state — a zero would read as "empty graph".
+            try {
+              const counts = readGraphCounts(directory ?? process.cwd())
+              setGraphLine(counts ? `graph · ${compact(counts.nodes)} nodes · ${compact(counts.edges)} edges` : "graph · not built")
+            } catch {
+              setGraphLine("graph · —")
+            }
           }
 
           void refresh()
@@ -450,6 +475,7 @@ export default definePlugin({
               <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{tokenLine()}</text>
               <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{"─".repeat(32)}</text>
               <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{memoryLine()}</text>
+              <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{graphLine()}</text>
               <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{"─".repeat(32)}</text>
               <text fg={themeColor(ctx.theme.current?.text, "#ffffff")}>{`Hubs · ${menus().length} menus · /hubs`}</text>
               <For each={menus()}>
@@ -472,7 +498,12 @@ export default definePlugin({
                       </text>
                       <Show when={isExpanded()}>
                         <For each={menu.subs}>
-                          {(sub: string) => <text fg={themeColor(ctx.theme.current?.textMuted, "#888888")}>{`    ${sub}`}</text>}
+                          {(sub: string) => (
+                            <text
+                              fg={themeColor(ctx.theme.current?.textMuted, "#888888")}
+                              onMouseUp={() => showDefinitionPopup(menu.name, sub)}
+                            >{`    ${sub}`}</text>
+                          )}
                         </For>
                       </Show>
                     </box>

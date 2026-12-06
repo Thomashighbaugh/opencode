@@ -6,14 +6,12 @@
     "./rules/auto-commit.md",
     "./rules/writing-style.md"
   ],
-  "permission": {
-    "edit": "allow",
-    "bash": {
-      "git *": "allow",
-      "docker *": "allow",
-      "docker-compose *": "allow",
-      "nix *": "allow",
-      "*": "ask"
-    }
-  }
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git *", "effect": "allow" },
+    { "action": "shell", "resource": "docker *", "effect": "allow" },
+    { "action": "shell", "resource": "docker-compose *", "effect": "allow" },
+    { "action": "shell", "resource": "nix *", "effect": "allow" }
+  ]
 }

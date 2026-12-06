@@ -41,7 +41,7 @@ fi
 
 ### Step 2: Generate opencode.jsonc
 
-Read language-specific template and generate a valid OpenCode config. Only use keys from the official schema: `$schema`, `default_agent`, `provider`, `permission`, `mcp`, `plugin`, `instructions`, `skills`, `formatter`, `lsp`, `experimental`, `tool_output`, `compaction`. The `tools` key is NOT valid — tools are auto-discovered from the `tools/` directory.
+Read language-specific template and generate a valid OpenCode config. Only use keys from the official V2 schema: `$schema`, `default_agent`, `providers`, `permissions`, `mcp` (servers under `mcp.servers`), `plugins`, `instructions`, `skills` (array of paths/URLs), `formatter`, `lsp`, `experimental`, `tool_output`, `compaction`. The V1 keys `provider`, `permission`, `plugin`, and `tools` are NOT valid V2 — use the plural V2 names; tools are auto-discovered from the `tools/` directory.
 
 ```bash
 generate_opencode_jsonc() {
@@ -66,6 +66,7 @@ generate_opencode_jsonc() {
         "qwen3-coder": {
           "modelID": "qwen3-coder",
           "name": "Qwen3 Coder",
+          "type": "chat",
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
           "limit": { "context": 131072, "output": 16384 }
         }
@@ -73,10 +74,10 @@ generate_opencode_jsonc() {
     }
   },
   // No "permissions" key: base policy already allows all, with .env ask-guards.
-  "mcp": {},
+  // No "mcp" key: add servers under mcp.servers when needed.
   "plugins": ["./plugins/hubs-plugin.ts"],
   "instructions": ["AGENTS.md"],
-  "skills": { "paths": ["./.opencode/skills"] }
+  "skills": ["./.opencode/skills"]
 }
 JSONC_EOF
 }

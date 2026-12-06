@@ -135,8 +135,20 @@ export async function runMenuAction(
       const rec = q.resourceHealth >= 70 ? "standard" : q.resourceHealth >= 40 ? "reasoning" : "high"
       return `Recommended routing: ${rec} · health ${Math.round(q.resourceHealth)}/100 · fill ${Math.round(q.fillPct * 100)}%`
     }
+    case "init": {
+      // Bootstrap calls this so the store exists before any hook writes to it,
+      // instead of appearing the first time a large tool output happens to fire.
+      const info = await service.store.prepare()
+      return info.ok
+        ? `Runtime store ready: ${info.db}`
+        : `Runtime store could not be opened at ${info.db} (bun:sqlite unavailable in this runtime)`
+    }
     case "savings": {
-      const events = service.store.savings(30)
+      await service.store.ready()
+      // Sizes are not savings: `meta-large-output` records the raw length of a
+      // large result and `decision_extracted` the length of extracted text.
+      const savingTypes = new Set(["compression", "delta_compression", "structure_map", "search_compression"])
+      const events = service.store.savings(30).filter((e: { type: string }) => savingTypes.has(e.type))
       const tokens = events.reduce((n: number, e: { tokens: number }) => n + e.tokens, 0)
       const cost = events.reduce((n: number, e: { costUsd: number }) => n + e.costUsd, 0)
       return `Last 30 days: ${tokens} tokens saved, $${cost.toFixed(4)} estimated savings across ${events.length} events`

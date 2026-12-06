@@ -7,15 +7,13 @@
     "./rules/auto-commit.md",
     "./rules/writing-style.md"
   ],
-  "permission": {
-    "edit": "allow",
-    "bash": {
-      "git *": "allow",
-      "cargo *": "allow",
-      "go *": "allow",
-      "npm *": "allow",
-      "nix *": "allow",
-      "*": "ask"
-    }
-  }
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git *", "effect": "allow" },
+    { "action": "shell", "resource": "cargo *", "effect": "allow" },
+    { "action": "shell", "resource": "go *", "effect": "allow" },
+    { "action": "shell", "resource": "npm *", "effect": "allow" },
+    { "action": "shell", "resource": "nix *", "effect": "allow" }
+  ]
 }

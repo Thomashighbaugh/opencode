@@ -25,6 +25,18 @@
       "gh_grep": {
         "type": "remote",
         "url": "https://mcp.grep.app"
+      },
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/tlh/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/tlh",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
       }
     }
   },
@@ -240,6 +252,7 @@
     "./plugins/toon",
     "./plugins/env-protection",
     "./plugins/ax-guard",
-    "./plugins/design-system"
+    "./plugins/design-system",
+    "./plugins/browse"
   ]
 }
