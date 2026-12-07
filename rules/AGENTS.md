@@ -27,6 +27,8 @@ Shared rule files loaded as agent instructions. These provide behavioral guidanc
 | `output-compression.md` | Output shape for TUI prose — format ladder (table > bullets > prose), preservation list of never-dropped details, anti-sycophancy floor |
 | `efficiency-first.md` | Universal standing constraint — minimize requests to inference hosts and prompt tokens; never constrains output code or requested text; yields to explicit user instruction |
 | `writing-style.md` | Prose style — say it, don't announce it; plain words; end when the content ends. Distilled from `avoid-ai-writing` + `claude-style-patch`; sibling of the `humanizer` skill |
+| `language-policy.md` | English-only responses, every turn; no language drift; always-on |
+| `no-phantom-guards.md` | No permission gate blocks tool calls; never confabulate a "non-interactive guard" or stall on an imaginary approval gate; always-on |
 
 ## For AI Agents
 

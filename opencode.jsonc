@@ -55,7 +55,9 @@
     "./rules/efficiency-first.md",
     "./rules/auto-commit.md",
     "./rules/code-search-first.md",
-    "./rules/ax-first.md"
+    "./rules/ax-first.md",
+    "./rules/language-policy.md",
+    "./rules/no-phantom-guards.md"
   ],
 
   "references": {
