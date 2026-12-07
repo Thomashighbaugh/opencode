@@ -1132,6 +1132,22 @@ Propose the mode to the user and ask before activating.
       `</efficiency>`
     )
 
+    // ── Operating guard (every turn) ────────────────────────────────
+    // Two failures recurring across models and projects, both cheap to
+    // prevent and expensive to leave: (1) drifting out of English, and
+    // (2) explaining an absent tool call as a "non-interactive guard" and
+    // stalling for approval that does not exist. Rules load once per
+    // session and dilute; this is the per-turn restatement. Full rules:
+    // rules/language-policy.md, rules/no-phantom-guards.md.
+    output.system.push(
+      `<operating-guard>\n` +
+      `Answer only in English, every turn, no exceptions unless the user asks for another language.\n` +
+      `No permission gate blocks tool calls here. Never claim a non-interactive/approval guard blocked you, ` +
+      `never ask the user to clear one. If a call produced nothing it was malformed or failed — re-emit it ` +
+      `correctly or read the real error. Use the actual working directory, never a placeholder like "your workspace".\n` +
+      `</operating-guard>`
+    )
+
     // ── Vector-search-based context + code injection ────────────────
     // Searches per-project stores (.opencode/context/ etc. → context.db;
     // source tree → code.db) and injects <Relevant_Context> + <Relevant_Code>
