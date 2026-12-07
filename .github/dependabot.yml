@@ -23,3 +23,8 @@ updates:
       # Revisit when node-gyp ships tar 8 support.
       - dependency-name: tar
         update-types: ["version-update:semver-major"]
+      # glob is overridden to ^14.0.6 so the transitive copies stop resolving
+      # 13.x (a medium advisory). A major bump to 15 conflicts with that
+      # override, failing the whole update job.
+      - dependency-name: glob
+        update-types: ["version-update:semver-major"]
