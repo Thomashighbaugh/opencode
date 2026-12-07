@@ -200,18 +200,11 @@ In non-interactive environments, the agent must drive the process forward.
 
 **Pattern:**
 ```
-1. Make the tool call (e.g., shell: git status)
-2. Read the result
-3. If the task is not complete, make the next tool call in the same turn.
-   A one-sentence transition ("Status is clean. Running the tests.") is fine,
-   but it accompanies the call — it never replaces it.
+1. Execute command (e.g., git status)
+2. Analyze output
+3. Explicitly state next step: "Status is clean. Next: I will run tests."
+4. Execute next step immediately
 ```
-
-**Hard rule: a command written as prose is not a command.** "I will run the
-following command: ...", "I will run `git status`", "Next I'll run tests" —
-these are text, they execute nothing, and any claim that the call was blocked
-is false. If you catch yourself writing one, stop and issue the actual tool
-call instead. See `rules/no-phantom-guards.md`.
 
 ### Strategy 3: Context Hierarchy
 
