@@ -16,3 +16,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: toml
         update-types: ["version-update:semver-major"]
+      # node-gyp 12 and pacote pin tar to ^7.5.x and call its v7 API. The tar 8
+      # line is the only patched one, and forcing it breaks every native build
+      # (better-sqlite3 fails with "extract needs input or file"). Dependabot
+      # cannot construct a valid update, so each attempt fails the update job.
+      # Revisit when node-gyp ships tar 8 support.
+      - dependency-name: tar
+        update-types: ["version-update:semver-major"]
