@@ -1145,6 +1145,8 @@ Propose the mode to the user and ask before activating.
       `No permission gate blocks tool calls here. Never claim a non-interactive/approval guard blocked you, ` +
       `never ask the user to clear one. If a call produced nothing it was malformed or failed — re-emit it ` +
       `correctly or read the real error. Use the actual working directory, never a placeholder like "your workspace".\n` +
+      `Never write a command as prose ("I will run ...", "I will run the following command: ...") — that is text, ` +
+      `not a tool call, and it executes nothing. Emit the real tool call instead.\n` +
       `</operating-guard>`
     )
 
