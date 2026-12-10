@@ -207,17 +207,9 @@ export async function createHooksRuntime({ directory }: { directory: string }) {
       case 'session.created': {
         const sessionId = event.properties.info.id
 
-        // Warm the query child NOW, in the background, not on the first query.
-        //
-        // Readiness means "models are loaded", which is correct — but it means the
-        // first query's timeout now covers two ONNX model loads (~4.5s cold)
-        // instead of one HTTP call to an already-warm Ollama daemon. Measured: the
-        // first query went from ~2s to 11s against a 12s budget — passing alone,
-        // failing under the full suite's parallel load.
-        //
-        // Spawning here moves that cost into the time the user is reading, so a
-        // query arrives at a warm child and the budget covers inference only.
-        // Fire-and-forget: a failure must not delay session start.
+        // Warm the query child at session start, fire-and-forget: model load
+        // happens while the user reads, so the first query's budget covers
+        // inference only. A failure must not delay session start.
         try {
           setTimeout(() => { try { ensureVectorChild() } catch { /* retried on demand */ } }, 0)
         } catch { /* best effort */ }
@@ -474,15 +466,9 @@ Propose the mode to the user and ask before activating.
     emit('tool:before', { toolName, args: (input as any)?.args || {} })
 
     // ── CACHE SUBSTITUTION ────────────────────────────────────────────
-    // A cache hit only saves anything if the model is actually SHOWN the
-    // cached result instead of the freshly-computed one. tool.execute.before
-    // cannot cancel a tool (the SDK only lets it mutate output.args), so the
-    // substitution has to happen in tool.execute.after — this hook's only job
-    // is to record the hit against the call, keyed by callID.
-    //
-    // These three blocks previously looked the value up and then discarded it,
-    // which inflated the hit counters while re-spending the tokens. That is
-    // why the reported hit rate was flattering and real savings were ~0.
+    // tool.execute.before cannot cancel a tool, so the hit is recorded here by
+    // callID and substituted in tool.execute.after; otherwise the counter rises
+    // while the tokens are spent again.
     const callID = input.callID || ''
 
     // ── Tier 1: deterministic tool cache ─────────────────────────────
@@ -908,16 +894,10 @@ Propose the mode to the user and ask before activating.
   }
 
   // ── Warm vector-query child ─────────────────────────────────────────
-  // MEASURED on this machine (see rules/efficiency-first.md):
-  //   cold one-shot spawn        → 9.4–10.0s   (ONNX reranker model load)
-  //   warm child, 20 candidates  → 0.3–9.0s   (median 4.7s)
-  //   warm child,  8 candidates  → 0.5–2.6s   (steady ~2.0–2.6s)
-  //   RERANK_DISABLED=1, one-shot→ 0.55s       (loses rerank precision)
-  // The 9.4s fixed load was landing on the inference path for every gated
-  // turn. A single long-lived child per directory pays it once per session.
-  // Rerank candidates are dialed to 8 to bound the per-turn cost; the timeout
-  // below is the hard guarantee — retrieval never blocks a turn for more than
-  // VECTOR_QUERY_TIMEOUT_MS, and a timeout degrades to no injection.
+  // A cold spawn costs ~9.4s of ONNX model load and used to land on the
+  // inference path every gated turn; one long-lived child per directory pays it
+  // once per session. Timeouts are hard guarantees: retrieval never blocks a
+  // turn past VECTOR_QUERY_TIMEOUT_MS and degrades to no injection.
   const VECTOR_QUERY_TIMEOUT_MS = 4_000
   const VECTOR_FIRST_QUERY_TIMEOUT_MS = 12_000 // generous first turn; model load happens before this clock starts
   const VECTOR_RERANK_CANDIDATES = '8'
@@ -1005,18 +985,9 @@ Propose the mode to the user and ask before activating.
     const child = vectorProc
     if (!child?.stdin) return empty
 
-    // Two separate budgets, deliberately.
-    //
-    // Readiness and inference used to share one clock, so a cold child spent the
-    // query's whole timeout installing itself. With two ONNX models on the path
-    // the warm-up is ~4.5s, which left ~1s of headroom under a 12s budget: the
-    // first query passed alone (11.0s) and failed under the full suite's
-    // parallel load. Coupling them meant model loading was charged to the user.
-    //
-    // Readiness is now waited for on its own generous clock — it happens in the
-    // background from session start, so the user is not waiting on it — and the
-    // query budget starts only once the child can actually answer, covering
-    // inference alone.
+    // Two separate budgets: readiness covers model load on its own generous
+    // clock (it runs in the background), and the query budget starts only once
+    // the child can answer, so loading is never charged to the user's turn.
     const CHILD_READY_TIMEOUT_MS = 30_000
     if (vectorReady) {
       await Promise.race([vectorReady, new Promise((r) => setTimeout(r, CHILD_READY_TIMEOUT_MS))])
@@ -1154,16 +1125,10 @@ Propose the mode to the user and ask before activating.
     )
 
     // ── Vector-search-based context + code injection ────────────────
-    // Searches per-project stores (.opencode/context/ etc. → context.db;
-    // source tree → code.db) and injects <Relevant_Context> + <Relevant_Code>
-    // blocks. Runs query-hook.mjs as a CHILD PROCESS — native deps
-    // (better-sqlite3, sqlite-vec, ONNX reranker) never load inside the
-    // plugin process (crash hardening). Local-only, zero provider API
-    // requests. Results cached in session namespace (5 min).
-    //
-    // The child is long-lived (VECLIB_SERVER=1): a cold spawn costs ~9.4s in
-    // ONNX model load, which is far too much to pay per gated turn. See
-    // queryVectorStore above for the measured numbers and the timeout.
+    // Injects <Relevant_Context> + <Relevant_Code> from the per-project stores.
+    // Runs in a child process so native deps never load here; local only, no
+    // provider requests; cached per session (5 min). The child is long-lived
+    // (VECLIB_SERVER=1) because a cold spawn costs ~9.4s of ONNX model load.
     try {
       const contextDir = join(directory, '.opencode', 'context')
       if (!existsSync(contextDir)) return
@@ -1509,22 +1474,10 @@ Original task: ${ultraworkState.original_prompt}
   }
 
   // ── Child process GC ─────────────────────────────────────────────────
-  // The plugin API has no teardown hook, so cleanup is arranged defensively
-  // in three independent layers. Each covers a case the others cannot:
-  //
-  //   1. 'exit' — normal quit. proc.kill() is synchronous, so this is safe in
-  //      an exit handler and covers both process.exit() and natural return.
-  //   2. max-age reaper (ChildRegistry, 60s interval) — a child still alive
-  //      past its age limit is killed even though the parent is healthy. This
-  //      is the layer that catches a wedged child.
-  //   3. Pipe-EOF self-termination, in the children themselves — if the parent
-  //      is SIGKILLed, the inherited stdin pipe closes and the child's
-  //      readline 'close' handler exits it. Nothing survives a parent kill.
-  //
-  // Deliberately no SIGINT/SIGTERM listeners: adding one suppresses Node's
-  // default termination, so a handler that failed to exit would hang the user
-  // out of the TUI. A hung quit is a worse bug than a briefly-orphaned child,
-  // and layer 3 already covers that case.
+  // No teardown hook exists, so cleanup is layered: 'exit' (synchronous kill on
+  // normal quit), a max-age reaper for a wedged child, and pipe-EOF self-exit in
+  // the children when the parent is SIGKILLed. No SIGINT/SIGTERM listeners: they
+  // suppress Node's default termination, and a failed exit hangs the TUI.
   process.on('exit', () => {
     try { childRegistry.reapAll() } catch { /* nothing useful to do at exit */ }
   })

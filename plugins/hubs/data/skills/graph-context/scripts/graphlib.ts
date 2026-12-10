@@ -600,13 +600,8 @@ export function structureSignature(inputDir: string | undefined): string | null 
     if (rows.length === 0) return null
     const h = createHash("sha256")
     for (const r of rows) h.update(`${r.file_path}\u0000${r.name}\u0000${r.kind}\u0000${r.parent ?? ""}\u0001`)
-    // DERIVATION_EPOCH participates in the signature on purpose. Without it, a
-    // change to the rules above — how a scope is opened, which files get a
-    // module, what counts as a declaration — left the signature untouched, so
-    // the partial rebuild saw "structure unchanged" and skipped, and the graph
-    // kept serving edges that the new rules would never produce. Five root-level
-    // files sat without a `part_of` edge for exactly this reason: no file had
-    // changed, only the logic that derives their edges had.
+    // DERIVATION_EPOCH is part of the signature on purpose: a change to the
+    // derivation rules must invalidate the graph even when no file changed.
     h.update(`\u0002derivation:${DERIVATION_EPOCH}`)
     return `${rows.length}:${h.digest("hex").slice(0, 32)}`
   } catch {
@@ -1330,21 +1325,12 @@ export function backfillFromCode(inputDir: string | undefined): CodeBackfillResu
       }
 
       // ── uses: cross-file symbol references ──
-      // Identifier sets come from the store, scoped to changed files. The old
-      // version tokenised every file's content on every rebuild, which is the
-      // single largest cost this replaces.
-      // Fan-out guards, NOT selections. A BINDING cap makes the derivation
-      // history-dependent: a full rebuild deletes and re-adds a file's edges (so
-      // it ends up with exactly the cap), while a partial rebuild leaves an
-      // unchanged file's edges alone (so it keeps whatever it had accumulated).
-      // That is precisely how incremental and from-scratch builds came to
-      // disagree while each was internally consistent — 69 sources exceeded the
-      // original cap of 6.
-      //
-      // Measured unconstrained fan-out on this project: related_to 82, uses 209,
-      // defines 215. These sit ~4x clear of that. A test asserts no source
-      // exceeds them, so a cap that starts binding fails loudly instead of
-      // silently reintroducing history-dependence.
+      // Identifier sets come from the store, scoped to changed files; tokenising
+      // every file per rebuild was the largest cost this replaced.
+      // The caps are fan-out guards, not selections: a binding cap makes the
+      // result history-dependent (full rebuild truncates, partial keeps what it
+      // had), so they sit ~4x above measured fan-out and a test asserts they
+      // never bind.
       const MAX_USES_PER_FILE = 1024
       for (const filePath of changedFiles) {
         const ids = fileToIdents.get(filePath)
@@ -1363,14 +1349,9 @@ export function backfillFromCode(inputDir: string | undefined): CodeBackfillResu
       }
 
       // ── related_to: bridge code ↔ config assets ──
-      // Which code references a given rule or skill? One pass per file, testing
-      // each identifier against the set of known slugs. Membership-testing a
-      // Set is what makes this cheap: the alternative — a substring search for
-      // every slug in every file — is O(files × slugs × content) and takes
-      // minutes on a tree this size.
-      // ORDER BY id: slug resolution is first-wins, so without a deterministic
-      // order the chosen node could differ between otherwise identical runs and
-      // the bridge would re-target on every sync.
+      // One pass per file, membership-testing identifiers against a Set of known
+      // slugs. ORDER BY id keeps slug resolution deterministic so the bridge
+      // does not re-target between identical runs.
       const configNodes = db
         .prepare(
           "SELECT id, title FROM nodes WHERE type IN ('rule','skill','agent','concept','pattern','decision') ORDER BY id"
@@ -1453,12 +1434,9 @@ export function backfillFromCode(inputDir: string | undefined): CodeBackfillResu
     result.adopted = adoptKnowledgeOrphansIn(db)
 
     // ── Prune: whatever is STILL edgeless is genuine waste ──
-    // Scoped to the code layer. An earlier version pruned every edgeless node
-    // and quietly destroyed 23 decision and 38 concept nodes — real knowledge
-    // that merely had not been linked yet, not junk. Knowledge nodes that
-    // survive adoption are counted in knowledgeOrphans rather than deleted:
-    // their content is still in the vector store even when the graph link is
-    // missing, so deleting them costs a retrieval target for no real gain.
+    // Code layer only. Knowledge nodes that survive adoption are counted in
+    // knowledgeOrphans, not deleted: their content is still in the vector store,
+    // so deleting costs a retrieval target for no gain.
     const orphans = db
       .prepare(
         `
@@ -1832,13 +1810,9 @@ export async function backfillFromWiki(inputDir) {
 
     // Also index skill manifests (project, global, and plugin-bundled)
     const skillMds = []
-    // Skills bundled with a plugin live inside that plugin, not in skills/. 87 of
-    // them moved there (graph-context, remember, wiki, self-improvement, ralph,
-    // hooks, command-hooks, ...), so `relatedSkills: self-improvement` in a global
-    // skill pointed at a node nothing created: every one of those links was counted
-    // as broken and the graph reported 83 dangling links that were all resolvable.
-    // Same shape as the agent dirs below — global and project plugin roots are both
-    // probed, so this works from any project and from the config repo itself.
+    // Skills bundled with a plugin live inside that plugin, not in skills/.
+    // Probe both roots or `relatedSkills: <name>` resolves to a node nothing
+    // created and every such link reports as broken.
     const skillDirs = [
       paths.skillsDir,
       path.join(globalConfig, "skills"),
@@ -1858,17 +1832,11 @@ export async function backfillFromWiki(inputDir) {
       }
     }
 
-    // Agent definitions, indexed for the same reason skills are: the registry
-    // emits `used_by` edges from each hub subcommand to the agent it delegates
-    // to, and those edges were written against agent nodes that nothing in the
-    // graph ever created. Every one of the 26 agent edges in this repo dangled,
-    // so "which agent handles /build-hub executor" had no answer — the edge
-    // looked like it was carrying the fact and was carrying nothing.
-    // Markdown bundled with a skill, other than its SKILL.md: `references/*.md`,
-    // `resources/*.md`, `REFERENCE.md`, and so on. Agents load these at runtime
-    // and nothing indexed them, so a SKILL.md link to one was reported broken
-    // while the file sat on disk. Only `references/` was considered at first,
-    // which still missed `mui/resources/` and a skill's root-level REFERENCE.md.
+    // Agent definitions and bundled reference files are indexed for the same
+    // reason skills are: registry and SKILL.md links point at them, and an edge
+    // to a node nobody created dangles. Bundled docs means references/*.md,
+    // resources/*.md, REFERENCE.md and the like, not just references/.
+    // Probe global and project plugin roots so this works from any project.
     const skillBundledMds: Array<{ file: string; skill: string }> = []
     for (const dir of skillDirs) {
       if (!fs.existsSync(dir)) continue
@@ -1958,13 +1926,10 @@ export async function backfillFromWiki(inputDir) {
       const mtime = await getMtime(filePath)
       const isSkillManifest = filePath.endsWith("SKILL.md")
       const isLearning = rel.includes("/learnings/")
-      // Structural classification first: where the file LIVES determines what
-      // it is. Frontmatter `type:` is an optional refinement, not the source of
-      // truth, because a rule that omits it would otherwise be filed as a
-      // generic concept and become invisible to rule-scoped queries. Checked
-      // against both the conventional .opencode/rules directory and the files
-      // the runtime actually loads via opencode.jsonc instructions, because
-      // this project keeps its rules at <projectRoot>/rules.
+      // Where the file LIVES determines its type; frontmatter `type:` only
+      // refines it. A rule that omits it would otherwise file as a generic
+      // concept. Checked against .opencode/rules and against the files the
+      // runtime loads via opencode.jsonc instructions.
       const isRule =
         filePath.startsWith(paths.rulesDir + path.sep) ||
         rel.startsWith("rules/") ||
@@ -2016,22 +1981,13 @@ export async function backfillFromWiki(inputDir) {
         typeSource = resolved.source
       }
 
-      // Rule, skill and agent nodes are keyed by BARE NAME, not by path — the
-      // same convention skills already use. Keying a rule by path gave
-      // rule:rules/efficiency-first, which nobody can guess and which breaks
-      // every lookup of the form rule:<name>. The registry's used_by edges and
-      // any rule-scoped query both need the bare form. Agents were the same bug
-      // one layer over: they were indexed as agent:agents/executor while the
-      // registry points at agent:executor, so all 26 of those edges missed.
+      // Rule, skill and agent nodes are keyed by BARE NAME, not by path:
+      // rule:<name> and agent:<name> are what the registry and every query use.
       const bareNamed = isSkillManifest || isRule || type === "agent"
       const id = bareNamed ? nodeId(type, title) : nodeId(type, rel || slugify(title))
-      // A file maps to exactly one knowledge node, and the id encodes the type.
-      // When the resolved type changes — frontmatter added, a directory default
-      // applied, or the classifier inferring entity over concept — the id changes
-      // with it, and the previous row would survive as an orphan duplicate still
-      // filed under the old type. Delete it; `pruneDanglingEdges` clears its edges
-      // at the end of the build. `file`/`symbol`/`module` nodes are owned by the
-      // code layer and must not be touched from here.
+      // One file maps to one node, and the id encodes the type. If the resolved
+      // type changes, delete the old row or it survives as an orphan duplicate;
+      // pruneDanglingEdges clears its edges. Code-layer nodes are not touched.
       db.prepare("DELETE FROM nodes WHERE path = ? AND id != ? AND type NOT IN ('file', 'symbol', 'module')").run(
         rel,
         id
@@ -2069,13 +2025,9 @@ export async function backfillFromWiki(inputDir) {
         }
       }
 
-      // Frontmatter relatedSkills and wiki links are COLLECTED here and written
-      // in pass 2, once every node exists. They used to be inserted immediately
-      // against a comment that called the resulting dangles "harmless". They were
-      // not: 88 edges pointed at 50 nodes that no page ever created, so every
-      // traversal and every `impact` answer that followed one of them walked into
-      // a dead end and reported a dependency on nothing. An edge to a page that
-      // does not exist is not a pending edge, it is a false one.
+      // relatedSkills and wiki links are collected and written in pass 2, once
+      // every node exists. An edge to a page that does not exist is not pending,
+      // it is false.
       if (meta.relatedSkills) {
         // A comma-separated scalar is the common YAML idiom for this field and
         // was previously pushed as ONE name, so `relatedSkills: rsi, wiki` linked
@@ -2295,25 +2247,11 @@ export async function backfillFromWiki(inputDir) {
     }
 
     // ── Knowledge cross-links ──
-    // A rule that names another rule is a real, traversable relationship, and it
-    // is the only kind of edge that survives when no source file happens to
-    // mention the rule by name. Without this, rule:efficiency-first had exactly
-    // one edge (part_of its directory) despite AGENTS.md and three other rules
-    // invoking it — the "which rules govern this work" question was unanswerable
-    // at the knowledge layer even though the code layer could answer it.
-    // Cheap: one content read per knowledge node, membership test per token.
-    // Same recompute-not-accumulate rule as the code layer, for the same
-    // reason: these links are derived from file content, and the wiki index and
-    // log files grow over time, so accumulating them would inflate the graph on
-    // every run. Curated touches/applies_to are left alone.
-    //
-    // Only the edges between two linkable nodes are recomputed here. The
-    // markdown links own the edges that point at a node this pass does not
-    // manage — a bundled reference file, for instance — and those are
-    // reconciled against the links the build found (see the cleanup above).
-    // Deleting them here dropped every markdown link an agent or rule wrote to
-    // a reference file, which is why `agent:web-search` could not see the
-    // strategy modules it loads.
+    // A rule naming another rule is a real edge, and the only one that survives
+    // when no source file mentions it. Recompute, never accumulate: these are
+    // derived from content, and the wiki grows. Only edges between two linkable
+    // nodes are touched here; markdown links own the rest (references, bundled
+    // files) and are reconciled by the cleanup above.
     db.exec(`
       DELETE FROM edges
       WHERE type = 'related_to'
