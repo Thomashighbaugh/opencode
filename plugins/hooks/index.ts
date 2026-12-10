@@ -21,7 +21,7 @@ import { join } from "node:path"
 
 import { createHooksRuntime } from "./hooks.ts"
 import { queueContextMessage } from "./session.ts"
-import { sanitizeText, stripWrapperTags, sanitizeEntries } from "./sanitize.ts"
+import { sanitizeContextEvent, sanitizeEntries, stripWrapperTags } from "./sanitize.ts"
 import { blockGoal, clearGoal, completeGoal, formatGoalStatus, pauseGoal, resumeGoal, setGoal } from "./goal.ts"
 import { maybeContinueGoal } from "./goal-wire.ts"
 
@@ -212,16 +212,10 @@ export default {
         // them. The system layer is never written by the user, so the aggressive
         // pass is safe there; message bodies get the conservative pass so a user
         // discussing "dummy" is not altered. See rules/tool-name-integrity.md.
-        try {
-          sanitizeEntries(event.system, true)
-          sanitizeEntries(output.system, true)
-          sanitizeEntries(event.messages, false)
-        } catch { /* sanitizer must never break the turn */ }
+        sanitizeContextEvent(event, output)
 
-        for (const raw of output.system) {
-          if (typeof raw !== "string" || raw.length === 0) continue
-          const { text } = sanitizeText(raw)
-          if (text.length > 0) event.system.push({ type: "text", text })
+        for (const text of output.system) {
+          if (typeof text === "string" && text.length > 0) event.system.push({ type: "text", text })
         }
         // Standing reminder: the instruction files dilute this across sixteen
         // documents, and research runs were defaulting to curl + python probes.
