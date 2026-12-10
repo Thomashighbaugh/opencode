@@ -119,3 +119,48 @@ describe("end-to-end saving", () => {
     store.close()
   })
 })
+
+describe("cumulative session totals", () => {
+  test("buffers writes made before the lazy open settles", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "hubs-runtime-"))
+    const store = new OptimizerStore(dir)
+    // Logged synchronously, before the async open has finished.
+    store.logSavings({ type: "compression", tokens: 10, costUsd: 0, sessionID: "ses_buf", detail: "a", createdAt: 1 })
+    store.logSavings({ type: "compression", tokens: 15, costUsd: 0, sessionID: "ses_buf", detail: "b", createdAt: 2 })
+    await store.ready()
+    // A third write after the open must not be lost either.
+    store.logSavings({ type: "compression", tokens: 25, costUsd: 0, sessionID: "ses_buf", detail: "c", createdAt: 3 })
+    const total = store.savingsTotalForSession("ses_buf")
+    expect(total.tokens).toBe(50)
+    expect(total.events).toBe(3)
+    store.close()
+  })
+
+  test("aggregates past the 500-row list cap", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "hubs-runtime-"))
+    const store = new OptimizerStore(dir)
+    await store.ready()
+    for (let i = 0; i < 600; i++) {
+      store.logSavings({ type: "compression", tokens: 1, costUsd: 0, sessionID: "ses_big", detail: "x", createdAt: i })
+    }
+    // Still capped for the list…
+    expect(store.savingsForSession("ses_big").length).toBe(500)
+    // …but the cumulative total sees every row.
+    expect(store.savingsTotalForSession("ses_big").tokens).toBe(600)
+    store.close()
+  })
+
+  test("counts only the four types that remove tokens from context", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "hubs-runtime-"))
+    const store = new OptimizerStore(dir)
+    await store.ready()
+    store.logSavings({ type: "compression", tokens: 100, costUsd: 0, sessionID: "ses_types", detail: "", createdAt: 1 })
+    store.logSavings({ type: "delta_compression", tokens: 50, costUsd: 0, sessionID: "ses_types", detail: "", createdAt: 2 })
+    store.logSavings({ type: "meta-large-output", tokens: 9999, costUsd: 0, sessionID: "ses_types", detail: "", createdAt: 3 })
+    store.logSavings({ type: "decision_extracted", tokens: 777, costUsd: 0, sessionID: "ses_types", detail: "", createdAt: 4 })
+    const total = store.savingsTotalForSession("ses_types")
+    expect(total.tokens).toBe(150)
+    expect(total.events).toBe(2)
+    store.close()
+  })
+})

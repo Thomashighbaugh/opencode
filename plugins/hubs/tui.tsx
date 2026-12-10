@@ -411,16 +411,12 @@ export default definePlugin({
               const compactions = q.compactions ? ` · ${q.compactions} compact` : ""
               let saved = 0
               try {
-                const events = await runtimeService.savingsForSession(sessionID)
-                // Session-scoped, no day window: a session that outlives 24h
-                // used to report 0 forever. And only tokens actually removed
-                // from context count — `meta-large-output` records the raw size
-                // of a large result and `decision_extracted` records extracted
-                // text, so summing either would report sizes as savings.
-                const savingTypes = new Set(["compression", "delta_compression", "structure_map", "search_compression"])
-                saved = (events ?? [])
-                  .filter((e: any) => savingTypes.has(e.type))
-                  .reduce((n: number, e: any) => n + Number(e.tokens ?? 0), 0)
+                // Cumulative for the session: aggregated in SQL with no row cap
+                // (the event list is limited to 500, so summing it truncated a
+                // long session and read as a per-turn figure), and only the four
+                // types that actually remove tokens from context count.
+                const total = await runtimeService.savingsTotalForSession(sessionID)
+                saved = Number(total?.tokens ?? 0)
               } catch {}
               const savedLabel = saved >= 1000 ? `${(saved / 1000).toFixed(1)}k` : String(Math.round(saved))
               setTokenLine(

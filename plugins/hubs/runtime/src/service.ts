@@ -274,6 +274,12 @@ export class Service {
     return this.store.savingsForSession(sessionID)
   }
 
+  /** Cumulative saving total for one session, aggregated without a row cap. */
+  async savingsTotalForSession(sessionID: string): Promise<{ tokens: number; costUsd: number; events: number }> {
+    await this.store.ready()
+    return this.store.savingsTotalForSession(sessionID)
+  }
+
   // ── Delta Mode + Structure Map (mechanical file-read compression) ─────
   fileReadDelta(sessionID: string, filePath: string, newContent: string): { compressed: boolean; content: string; savedChars: number } {
     const key = `${sessionID}::${filePath}`

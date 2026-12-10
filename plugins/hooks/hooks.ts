@@ -36,6 +36,7 @@ import {
   generateStallNudge,
   getHeartbeatPath,
   loadSessionStatsPruned,
+  accumulateCacheSavings,
   type StallStatus,
   type HeartbeatEntry,
 } from "./session"
@@ -1290,20 +1291,39 @@ ${notes ? `### Custom Notes:\n${notes}` : ''}
 
     // ── Cache Savings Report ────────────────────────────────────────────
     // Report how many tokens were saved by caching during this session.
+    //
+    // The counters behind `getStats()` live in the plugin process and reset
+    // when it restarts, so reporting them raw showed a figure that dropped
+    // mid-session and was never actually cumulative. They are folded into a
+    // per-session record on disk by `accumulateCacheSavings`, which counts only
+    // the delta since the last fold. The reported figure is now the session
+    // total, and a process restart neither zeroes it nor double-counts it.
     try {
+      const namespaces = ['tool', 'mcp', 'llm', 'agent', 'session', 'stable', 'context7', 'file']
+      const current: Record<string, { tokensSaved: number; hits: number; misses: number }> = {}
+      for (const ns of namespaces) {
+        try {
+          const stats = getCache(ns, directory).getStats()
+          current[ns] = { tokensSaved: stats.estimatedTokensSaved, hits: stats.hits, misses: stats.misses }
+        } catch {}
+      }
+
       let totalTokensSaved = 0
       let totalHits = 0
       let totalMisses = 0
-      const namespaces = ['tool', 'mcp', 'llm', 'agent', 'session', 'stable', 'context7', 'file']
-      for (const ns of namespaces) {
-        try {
-          const cache = getCache(ns, directory)
-          const stats = cache.getStats()
-          totalTokensSaved += stats.estimatedTokensSaved
-          totalHits += stats.hits
-          totalMisses += stats.misses
-        } catch {}
+      for (const c of Object.values(current)) {
+        totalTokensSaved += c.tokensSaved
+        totalHits += c.hits
+        totalMisses += c.misses
       }
+
+      if (sessionId) {
+        const record = accumulateCacheSavings(directory, sessionId, current)
+        totalTokensSaved = record.tokensSaved
+        totalHits = record.hits
+        totalMisses = record.misses
+      }
+
       if (totalHits > 0 || totalTokensSaved > 0) {
         const hitRate = totalHits + totalMisses > 0
           ? Math.round((totalHits / (totalHits + totalMisses)) * 100)

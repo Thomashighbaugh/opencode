@@ -82,6 +82,16 @@ export class OptimizerStore {
   /** Settles when the lazy open has finished, successfully or not. */
   private readonly opening: Promise<void>
 
+  /**
+   * `logSavings` is synchronous and the DB opens lazily, so an event logged
+   * before the open settled used to be dropped silently. That is why the sidebar
+   * figure looked like it only counted recent turns: the earliest writes of each
+   * process never landed. Events are buffered here and flushed once the open
+   * settles, so the ledger is cumulative from the first turn.
+   */
+  private pendingSavings: SavingsEvent[] = []
+  private static readonly PENDING_SAVINGS_CAP = 5000
+
   constructor(dir = dataDir()) {
     this.dir = dir
     try {
@@ -100,6 +110,7 @@ export class OptimizerStore {
    */
   async ready(): Promise<void> {
     await this.opening
+    this.flushPendingSavings()
   }
 
   /**
@@ -155,6 +166,7 @@ export class OptimizerStore {
             createdAt REAL
           );
         `)
+        this.flushPendingSavings()
       }
     } catch {}
   }
@@ -210,6 +222,19 @@ export class OptimizerStore {
   }
 
   logSavings(event: SavingsEvent): void {
+    if (!this.db) {
+      if (this.pendingSavings.length < OptimizerStore.PENDING_SAVINGS_CAP) {
+        this.pendingSavings.push(event)
+      }
+      // Flush as soon as the lazy open settles, once.
+      void this.opening.then(() => this.flushPendingSavings())
+      return
+    }
+    this.insertSavings(event)
+  }
+
+  /** Insert unconditionally; the caller has already checked `this.db`. */
+  private insertSavings(event: SavingsEvent): void {
     if (!this.db) return
     try {
       this.db.query(
@@ -217,6 +242,12 @@ export class OptimizerStore {
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
       ).run(event.type, event.tokens, event.costUsd, event.sessionID, event.model ?? null, event.detail, event.createdAt)
     } catch {}
+  }
+
+  private flushPendingSavings(): void {
+    if (!this.db || this.pendingSavings.length === 0) return
+    const queued = this.pendingSavings.splice(0, this.pendingSavings.length)
+    for (const event of queued) this.insertSavings(event)
   }
 
   captureCheckpoint(input: {
@@ -336,6 +367,36 @@ export class OptimizerStore {
       }))
     } catch {
       return []
+    }
+  }
+
+  /**
+   * Cumulative saving total for one session, summed in SQL.
+   *
+   * `savingsForSession` is capped at 500 rows so one query cannot load a whole
+   * history. Summing that cap in the caller silently truncates a long session:
+   * the figure stops growing once the row count passes the limit, which reads as
+   * a per-turn number. This aggregates in the database with no cap and applies
+   * the same type filter the sidebar uses.
+   */
+  savingsTotalForSession(sessionID: string): { tokens: number; costUsd: number; events: number } {
+    if (!this.db || !sessionID) return { tokens: 0, costUsd: 0, events: 0 }
+    try {
+      const row = this.db.query(
+        `SELECT COALESCE(SUM(tokens), 0) AS tokens,
+                COALESCE(SUM(costUsd), 0) AS costUsd,
+                COUNT(*) AS events
+         FROM savings
+         WHERE sessionID = ?
+           AND type IN ('compression', 'delta_compression', 'structure_map', 'search_compression')`,
+      ).get(sessionID) as any
+      return {
+        tokens: Number(row?.tokens ?? 0),
+        costUsd: Number(row?.costUsd ?? 0),
+        events: Number(row?.events ?? 0),
+      }
+    } catch {
+      return { tokens: 0, costUsd: 0, events: 0 }
     }
   }
 

@@ -192,6 +192,60 @@ export function loadSessionStatsPruned(): SessionStats {
 }
 
 // ============================================================================
+// Cache Savings — cumulative per session, restart-safe
+// ============================================================================
+
+export interface CacheNamespaceCounters {
+  tokensSaved: number
+  hits: number
+  misses: number
+}
+
+export interface CacheSavingsRecord {
+  tokensSaved: number
+  hits: number
+  misses: number
+  /** Raw per-namespace counters already folded into the totals above. */
+  lastSeen: Record<string, CacheNamespaceCounters>
+}
+
+/**
+ * CacheManager counters live in the plugin process and reset when it restarts.
+ * This folds each namespace's raw counters into a per-session total on disk,
+ * counting only the delta since the last fold, so a restart neither zeroes the
+ * session total nor double-counts work already recorded.
+ */
+export function accumulateCacheSavings(
+  directory: string,
+  sessionId: string,
+  current: Record<string, CacheNamespaceCounters>
+): CacheSavingsRecord {
+  const empty: CacheSavingsRecord = { tokensSaved: 0, hits: 0, misses: 0, lastSeen: {} }
+  if (!isValidSessionId(sessionId)) return empty
+
+  const file = join(getStateDir(directory, sessionId), "cache-savings.json")
+  const record = readJsonFile<CacheSavingsRecord>(file) ?? empty
+  if (!record.lastSeen) record.lastSeen = {}
+
+  for (const [ns, now] of Object.entries(current)) {
+    const before = record.lastSeen[ns] ?? { tokensSaved: 0, hits: 0, misses: 0 }
+    // A counter below the last-seen value means the process restarted and the
+    // counter is younger than the record: everything it reports is new work.
+    const reset = now.tokensSaved < before.tokensSaved || now.hits < before.hits
+    const dTokens = reset ? now.tokensSaved : now.tokensSaved - before.tokensSaved
+    const dHits = reset ? now.hits : now.hits - before.hits
+    const dMisses = reset ? now.misses : now.misses - before.misses
+    record.tokensSaved += Math.max(0, dTokens)
+    record.hits += Math.max(0, dHits)
+    record.misses += Math.max(0, dMisses)
+    record.lastSeen[ns] = { tokensSaved: now.tokensSaved, hits: now.hits, misses: now.misses }
+  }
+
+  writeJsonFile(file, record)
+  return record
+}
+
+// ============================================================================
 // Context Injection System
 // ============================================================================
 
