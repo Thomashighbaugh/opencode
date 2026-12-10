@@ -1,5 +1,5 @@
 import { z } from "zod/v4"
-import { withToolCache } from "./cache-utils"
+import { isSafeSegment } from "./paths"
 import type { ToolDefinition } from "./types"
 
 const input = z.object({})
@@ -9,7 +9,12 @@ export default {
   description: "Get current session ID",
   input,
   async execute(args, context) {
-    const content = withToolCache("getSessionID", args, () => context.sessionID)
-    return { content }
+    // Not cached. The cache key is the tool name plus `{}`, which is identical
+    // for every session, so the first session's id was answered for all of them
+    // until the TTL expired — and callers key session-scoped state on it.
+    const sessionID = context.sessionID
+    if (!sessionID) return { content: JSON.stringify({ error: "No session ID in tool context" }) }
+    if (!isSafeSegment(sessionID)) return { content: JSON.stringify({ error: `Invalid session ID: ${sessionID}` }) }
+    return { content: sessionID }
   },
 } satisfies ToolDefinition<z.infer<typeof input>>

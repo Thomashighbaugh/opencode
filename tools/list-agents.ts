@@ -3,6 +3,7 @@ import * as fs from "fs"
 import * as path from "path"
 import { homedir } from "os"
 import { getCache, withToolCache } from "./cache-utils"
+import { isSafeSegment } from "./paths"
 import type { ToolDefinition } from "./types"
 
 // Path conventions:
@@ -23,7 +24,8 @@ interface AgentMetadata {
 function parseAgentFile(filePath: string): AgentMetadata | null {
   try {
     const content = fs.readFileSync(filePath, 'utf-8')
-    const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/)
+    // CRLF frontmatter is valid and was silently skipped before.
+    const frontmatterMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)
     if (!frontmatterMatch) return null
     
     const metadata: AgentMetadata = { name: '', description: '' }
@@ -44,6 +46,9 @@ function parseAgentFile(filePath: string): AgentMetadata | null {
 }
 
 function getAgentPath(agentName: string, projectRoot: string): string | null {
+  // The name comes from the model and becomes a filename; refuse anything that
+  // is not one path segment before touching the filesystem.
+  if (!isSafeSegment(agentName)) return null
   // Project-level first (takes precedence), then user-wide
   const searchPaths = [
     path.join(projectRoot, '.opencode', 'agents', `${agentName}.md`),
