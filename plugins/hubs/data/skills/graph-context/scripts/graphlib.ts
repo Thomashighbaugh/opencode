@@ -200,7 +200,12 @@ function declaredSkillRoots(projectRoot: string): string[] {
 }
 
 export function resolvePaths(inputDir) {
-  const raw = inputDir || process.env.OPCODE_DIR || path.resolve(process.cwd(), ".opencode")
+  // Resolve first. The documented recipe is `graph.ts build --dir .`, and a
+  // relative "." became projectRoot "." — project name ".", a duplicate
+  // `entity:.` node beside the real one, and ids that did not match an
+  // absolute build of the same tree.
+  const given = inputDir || process.env.OPCODE_DIR || path.resolve(process.cwd(), ".opencode")
+  const raw = path.resolve(given)
   const isOcodeDir = path.basename(raw) === ".opencode"
   const opencodeDir = isOcodeDir ? raw : path.join(raw, ".opencode")
   const projectRoot = isOcodeDir ? path.dirname(raw) : raw
@@ -1024,6 +1029,13 @@ function adoptKnowledgeOrphansIn(db): number {
         .run(n.id, modId)
       if (r.changes) adopted++
     }
+    // A module this pass created for a node that has since been re-keyed or
+    // deleted has no members and no edges: it is a leaf the next `no node is
+    // edgeless` check fails on. Modules the code layer owns all carry edges.
+    db.exec(
+      `DELETE FROM nodes WHERE type = 'module'
+        AND NOT EXISTS (SELECT 1 FROM edges e WHERE e.src_id = nodes.id OR e.dst_id = nodes.id)`
+    )
     db.exec("COMMIT")
   } catch (err) {
     try {
