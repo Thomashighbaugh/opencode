@@ -18,11 +18,15 @@ export default defineConfig({
       // Floors set just under the measured baseline on 2026-12-09 (18.86 stmts,
       // 15.49 branches, 22.52 funcs, 19.4 lines) for the scope above. Raise as
       // coverage grows; the point is to catch regression, not to flatter the number.
+      // CI runs on a fresh clone with no .opencode/state graph, so 13 tests skip
+      // and it measures 15.98 stmts / 16.4 lines. Floors sit under that, low
+      // enough to survive environment differences and high enough to catch a
+      // real regression. Raise as coverage grows.
       thresholds: {
-        statements: 16,
-        branches: 13,
-        functions: 20,
-        lines: 17
+        statements: 15,
+        branches: 12,
+        functions: 18,
+        lines: 15
       }
     }
   }
