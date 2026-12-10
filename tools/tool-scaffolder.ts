@@ -154,7 +154,10 @@ function validateTS(content: string): string[] {
   if (!content.includes("name:")) issues.push("Missing tool name")
   if (!content.includes("description:")) issues.push("Missing description field")
   if (!content.includes("input")) issues.push("Missing input schema")
-  if (!content.includes("async execute")) issues.push("Missing async execute handler")
+  // The generated handler is `execute: async (args, context) => …`; the check
+  // used to look only for the method form `async execute`, so every file this
+  // tool generated failed its own validator.
+  if (!/(?:async\s+execute|execute\s*:\s*async)/.test(content)) issues.push("Missing async execute handler")
   if (content.includes('from "@opencode-ai/plugin"')) issues.push("V1 import found — V2 plugins must not import @opencode/plugin at runtime")
   if (content.includes("export default tool(")) issues.push("V1 `export default tool({` shape found — V2 registers through a plugin")
   return issues
