@@ -223,7 +223,7 @@ function tokenCount(text: string): number {
 }
 
 /** Extract relevant function/class scope from file content */
-function scopeFileContent(content: string, maxLines: number = 80): string {
+function scopeFileContent(content: string, maxLines: number = 200): string {
   const lines = content.split("\n")
 
   // If file is small enough, return as-is
@@ -253,29 +253,19 @@ function scopeFileContent(content: string, maxLines: number = 80): string {
     : "")
 }
 
-/** Convert narrative instructions to a compact structured format */
+/**
+ * Whitespace normalisation only.
+ *
+ * This used to rewrite narrative into a numbered list by mapping the words
+ * "First", "Next", "Then", "Finally" to 1..5. That corrupted every dispatch
+ * prompt it touched: "First, read X. Next, do Y. Then patch Z. Finally, test."
+ * became "1. read X. 2. do Y. Then patch Z. 4. test." — a misnumbered sequence
+ * with a step left unnumbered, which is worse than the prose it replaced. It
+ * also turned "The goal is ..." into "TASK: ...". A prompt compiler that changes
+ * meaning is not an optimisation, so only blank lines are collapsed here.
+ */
 function structureInstructions(text: string): string {
-  let result = text
-
-  // Replace narrative task framing with compact TASK prefix
-  result = result.replace(/^(Your\s+)?(The\s+)?(task|goal|objective|purpose)\s+(at hand\s+)?(is|of|for)\s+/gmi, "TASK: ")
-
-  // Collapse multiple blank lines
-  result = result.replace(/\n{3,}/g, "\n\n")
-
-  // Convert "Do X, then Do Y, then Do Z" patterns to numbered list
-  result = result.replace(/\b(First|Next|Then|Finally|After that),\s+/gim, (m, keyword) => {
-    const map: Record<string, string> = {
-      "First": "1.",
-      "Next": "2.",
-      "Then": "3.",
-      "Finally": "4.",
-      "After that": "5.",
-    }
-    return (map[keyword] || "*") + " "
-  })
-
-  return result.trim()
+  return text.replace(/\n{3,}/g, "\n\n").trim()
 }
 
 /** Detect if a prompt contains file content that can be scoped */
@@ -332,11 +322,21 @@ export default {
 
     // Stage 1: Strip boilerplate
     if (args.skipBoilerplate !== false) {
+      // Fenced code is payload, not boilerplate: a prompt that shows an example
+      // containing <Agent_Prompt> must keep it. Fences are lifted out, the
+      // patterns run on the prose, and the fences are restored.
+      const fences: string[] = []
+      const masked = prompt.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, (block) => {
+        fences.push(block)
+        return `\u0000FENCE${fences.length - 1}\u0000`
+      })
+      let working = masked
       for (const pattern of BOILERPLATE_PATTERNS) {
-        const before = prompt.length
-        prompt = prompt.replace(pattern, "")
-        if (prompt.length !== before) stages.push("boilerplate-stripped")
+        const before = working.length
+        working = working.replace(pattern, "")
+        if (working.length !== before) stages.push("boilerplate-stripped")
       }
+      prompt = working.replace(/\u0000FENCE(\d+)\u0000/g, (_m, i) => fences[Number(i)])
     }
 
     // Stage 2: Strip overlapping rules
