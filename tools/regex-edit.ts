@@ -54,10 +54,16 @@ export default {
     const newline = original.includes("\r\n") ? "\r\n" : "\n"
     const lines = original.split(newline)
 
+    // Per-line matching. `RegExp.test` is stateful under the `g` flag: it
+    // resumes from `lastIndex`, so two matching lines in a row silently lose
+    // the second one ("a1\nb1" with /1/g reports only "a1"). Line matching does
+    // not need global or sticky behaviour, so both flags are dropped here.
+    const lineRe = (p: string, f?: string) => new RegExp(p, (f || "").replace(/[gy]/g, ""))
+
     switch (action) {
       case "getLines": {
         if (!pattern) return err("pattern is required for getLines")
-        const re = new RegExp(pattern, args.flags || "gm")
+        const re = lineRe(pattern, args.flags || "m")
         const matches = lines
           .map((l, i) => ({ line: i + 1, content: l, matched: re.test(l) }))
           .filter(m => m.matched)
@@ -81,7 +87,10 @@ export default {
 
       case "replaceAll": {
         if (!pattern || replacement === undefined) return err("pattern and replacement required for replaceAll")
-        const re = new RegExp(pattern, args.flags || "g")
+        // replaceAll must replace every match even when the caller passes flags
+        // that omit `g`; the action name is the contract.
+        const allFlags = args.flags?.includes("g") ? args.flags : `${args.flags || ""}g`
+        const re = new RegExp(pattern, allFlags)
         const before = original
         const result = before.replace(re, replacement)
         if (result === before) return err(`Pattern "${pattern}" not found in file`)
@@ -90,7 +99,7 @@ export default {
 
       case "insertBefore": {
         if (!pattern || !content) return err("pattern and content required for insertBefore")
-        const re = new RegExp(pattern, args.flags || "")
+        const re = lineRe(pattern, args.flags)
         const idx = lines.findIndex(l => re.test(l))
         if (idx === -1) return err(`Pattern "${pattern}" not found in file`)
         const before = original
@@ -101,7 +110,7 @@ export default {
 
       case "insertAfter": {
         if (!pattern || !content) return err("pattern and content required for insertAfter")
-        const re = new RegExp(pattern, args.flags || "")
+        const re = lineRe(pattern, args.flags)
         const idx = lines.findIndex(l => re.test(l))
         if (idx === -1) return err(`Pattern "${pattern}" not found in file`)
         const before = original
@@ -112,7 +121,7 @@ export default {
 
       case "deleteMatching": {
         if (!pattern) return err("pattern required for deleteMatching")
-        const re = new RegExp(pattern, args.flags || "")
+        const re = lineRe(pattern, args.flags)
         const before = original
         const kept = lines.filter(l => !re.test(l))
         const deleted = lines.length - kept.length

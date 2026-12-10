@@ -79,6 +79,7 @@ export default {
     if (action === "find") {
       const re = new RegExp(pattern, flags || "gm")
       const matches: Array<{ file: string; line: number; content: string; match: string }> = []
+      let scanned = 0
 
       for (const file of files) {
         const ext = path.extname(file).toLowerCase()
@@ -86,6 +87,7 @@ export default {
 
         try {
           const content = fs.readFileSync(file, enc)
+          scanned++
           const lines = content.split("\n")
           for (let i = 0; i < lines.length; i++) {
             re.lastIndex = 0
@@ -102,7 +104,7 @@ export default {
       return ok({
         action: "find",
         glob: globPattern,
-        scannedFiles: files.length - matches.filter(m => m.file).length,
+        scannedFiles: scanned,
         totalMatches: matches.length,
         matches
       })
@@ -110,7 +112,9 @@ export default {
 
     // ── Replace / ReplaceAll ─────────────────────────────────────────────
     const isReplaceAll = action === "replaceAll"
-    const re = new RegExp(pattern, flags || (isReplaceAll ? "g" : ""))
+    // replaceAll replaces every match even when the caller's flags omit `g`.
+    const replaceFlags = flags ?? (isReplaceAll ? "g" : "")
+    const re = new RegExp(pattern, isReplaceAll && !replaceFlags.includes("g") ? `${replaceFlags}g` : replaceFlags)
 
     const results: Array<{
       file: string

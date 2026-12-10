@@ -1,7 +1,7 @@
 import { z } from "zod/v4"
 import * as fs from "fs"
 import * as path from "path"
-import * as yaml from "js-yaml"
+import { parseDocument, type Document } from "yaml"
 import type { ToolDefinition } from "./types"
 
 const VALID_ACTIONS = [
@@ -40,8 +40,12 @@ export default {
       return err("path is required")
     }
 
-    // Read and parse
+    // Read and parse. The document is kept, not just its value: `yaml`'s
+    // Document API round-trips comments and formatting, so an edit to one key
+    // does not strip the annotations explaining the rest of the file. js-yaml
+    // dumped the parsed data back out and every comment in the file vanished.
     let original: string
+    let doc: Document
     let data: any
     try {
       original = fs.readFileSync(file, "utf-8")
@@ -49,14 +53,17 @@ export default {
       return err(`Cannot read file: ${e.message}`)
     }
     try {
-      data = yaml.load(original)
+      doc = parseDocument(original)
+      if (doc.errors.length > 0) throw new Error(doc.errors[0].message)
+      data = doc.toJS()
     } catch (e: any) {
       return err(`Invalid YAML: ${e.message}`)
     }
-    // yaml.load can return null/undefined for empty files
+    // toJS can return null/undefined for empty files
     if (data === null || data === undefined) {
       data = {}
     }
+    const dataBefore = JSON.stringify(data)
 
     // ── Path navigation helpers ─────────────────────────────────────────
     function parsePath(p: string): string[] {
@@ -212,10 +219,22 @@ export default {
       changed = true
     }
 
-    // Serialize
-    const after = yaml.dump(data, { indent, lineWidth, noRefs: true })
-    const originalNormalized = yaml.dump(yaml.load(original) || {}, { indent, lineWidth, noRefs: true })
-    const contentChanged = after !== originalNormalized
+    // Serialize. The mutation ran on the plain JS view for validation and
+    // results; applying it to the document as a single subtree replacement is
+    // what preserves comments and layout everywhere the edit did not reach.
+    const contentChanged = JSON.stringify(data) !== dataBefore
+    let after: string
+    if (!contentChanged) {
+      after = original
+    } else if (segments.length === 0) {
+      // Root replacement: there is no subtree to preserve.
+      after = serializeRoot(data, { indent, lineWidth })
+    } else {
+      const edited = getIn(data, segments)
+      if (actionName === "delete") doc.deleteIn(segments)
+      else doc.setIn(segments, edited)
+      after = doc.toString({ indent, lineWidth })
+    }
 
     // Get new value for display
     let newValue: any = undefined
@@ -252,6 +271,22 @@ export default {
 
 function clone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj))
+}
+
+/** Read a value out of the plain JS view using the same segment semantics. */
+function getIn(data: any, segments: string[]): any {
+  let cur = data
+  for (const seg of segments) {
+    if (cur === null || cur === undefined) return undefined
+    cur = cur[seg]
+  }
+  return cur
+}
+
+/** A fresh document for a whole-file replacement. */
+function serializeRoot(data: any, opts: { indent: number; lineWidth: number }): string {
+  const doc = parseDocument(JSON.stringify(data ?? {}))
+  return doc.toString({ indent: opts.indent, lineWidth: opts.lineWidth })
 }
 
 function buildDiff(before: string, after: string): string {

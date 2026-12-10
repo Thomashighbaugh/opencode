@@ -105,17 +105,11 @@ export default {
             const { parent, parentProperty } = matches[0]
             ;(parent as any)[parentProperty] = value
           } else {
-            // Attempt to create on root object
-            if (typeof data === "object" && data !== null && !Array.isArray(data)) {
-              const key = jsonPath.replace(/^\$\.?/, "")
-              if (key && !key.includes("[") && !key.includes(".")) {
-                data[key] = value
-              } else {
-                return err(`Cannot create path "${jsonPath}". Use a simple dot-path like "$.newKey".`)
-              }
-            } else {
-              return err(`Cannot set on non-object root at path "${jsonPath}"`)
-            }
+            // Creating a path JSONPath cannot resolve. Walk the deepest
+            // existing parent and create the leaf there, so "add
+            // dependencies.yaml" works instead of demanding a top-level key.
+            const created = createAtPath(data, jsonPath, value)
+            if (!created.ok) return err(created.error)
           }
           break
         }
@@ -231,6 +225,45 @@ export default {
 
 function clone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj))
+}
+
+/**
+ * Create `value` at a dotted / indexed path whose leaf does not exist yet.
+ *
+ * Only the deepest missing node is created; if an intermediate segment is
+ * missing, or present but not a container, the caller gets an error rather than
+ * a silently invented subtree.
+ */
+function createAtPath(
+  data: any,
+  pathExpr: string,
+  value: unknown,
+): { ok: true } | { ok: false; error: string } {
+  const body = pathExpr.replace(/^\$\.?/, "")
+  if (!body || /[*?()@$]/.test(body)) {
+    return { ok: false, error: `Cannot create path "${pathExpr}". Use a dotted path like "$.a.b".` }
+  }
+  const segments = body
+    .split(".")
+    .flatMap((seg) => seg.split(/\[(\d+)\]/).filter((s) => s !== ""))
+  if (segments.length === 0) return { ok: false, error: `Cannot create path "${pathExpr}"` }
+
+  let cur = data
+  for (let i = 0; i < segments.length - 1; i++) {
+    if (cur === null || typeof cur !== "object") {
+      return { ok: false, error: `Cannot create path "${pathExpr}": "${segments.slice(0, i).join(".") || "$"}" is not an object` }
+    }
+    const next = cur[segments[i]]
+    if (next === undefined) {
+      return { ok: false, error: `Cannot create path "${pathExpr}": "${segments.slice(0, i + 1).join(".")}" does not exist` }
+    }
+    cur = next
+  }
+  if (cur === null || typeof cur !== "object" || Array.isArray(cur)) {
+    return { ok: false, error: `Cannot set "${segments[segments.length - 1]}" on a non-object at "${pathExpr}"` }
+  }
+  cur[segments[segments.length - 1]] = value
+  return { ok: true }
 }
 
 function buildDiff(before: string, after: string): string {
