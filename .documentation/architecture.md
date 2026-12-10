@@ -49,14 +49,6 @@ behaviour, with no code. It is deliberately a **separate plugin** so it composes
 plugin rather than replacing it — a second `tool.execute.after` registration replaces the first
 in OpenCode, it does not merge with it.
 
-## Layer 2b — The prompt queue
-
-[`plugins/prompt-queue/`](prompt-queue.md) is the one component that decides what the model is
-asked **next**. It holds queued follow-ups and releases them only when a turn concludes without a
-question, so a queued task can never derail a decision in progress. Its capture surface is a
-ctrl+p palette entry rather than a command, because the premise is capturing a thought at the
-moment it occurs.
-
 ## Layer 3 — Content
 
 [Rules, skills, agents, tools](rules-and-skills.md). Two loading policies, chosen per asset:

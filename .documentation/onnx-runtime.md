@@ -1,7 +1,6 @@
 # ONNX Runtime — local inference
 
-Every local model in this harness — the embedder, the reranker, the prompt-queue's classifier, and
-the decision engine — runs on ONNX Runtime via `@huggingface/transformers`, in-process,
+Every local model in this harness — the embedder, the reranker, and the decision engine — runs on ONNX Runtime via `@huggingface/transformers`, in-process,
 int8-quantized.
 
 | Model                                | Role                                | Dim / size          |
@@ -85,62 +84,9 @@ vector in a batch drifts toward the pad embedding.
 
 ---
 
-## The classifier
-
-`plugins/prompt-queue/classifier.ts` decides whether an assistant turn ended by asking the user
-something. It is **advisory and can only tighten the gate**:
-
-| Regex verdict | Model  | Result |
-| ------------- | ------ | ------ |
-| holds         | any    | holds — the model never releases a question |
-| releases      | holds  | **holds** — this is the value: catching the ask the phrase list misses |
-| releases      | silent | releases — the regex gate stands alone |
-
-A model that is confidently wrong in the permissive direction would bury a question the user is
-waiting on. One that is wrong in the strict direction costs a turn of latency.
-
-### Measured, not assumed
-
-The threshold is not "tuned until green". Ten hand-labelled turns, three hypothesis framings:
-
-| Framing                                                        | Weakest real ask | Strongest false-positive-looking completion |
-| -------------------------------------------------------------- | ---------------- | ------------------------------------------ |
-| A — "The author is asking the reader a question…"                | 3.30             | **3.24** — no usable margin                 |
-| **B — "This example is a request for the reader to answer…"**   | **3.45**         | **−0.25**                                   |
-
-Framing A scored a *problem report* ("There are two problems: the parser and the schema") barely
-above a genuine completion. Framing B put it clearly on the report side.
-
-### Two bugs this surfaced, both producing confident nonsense
-
-1. **Label order.** This checkpoint orders labels `ENTAILMENT, NEUTRAL, CONTRADICTION` — the
-   reverse of the MNLI convention. Reading the conventional index scores *neutral* as entailment,
-   which returned **> 0.93 for every input**. The label index is now read from the model's own
-   `id2label`.
-2. **`text_pair` length.** Scoring two hypotheses against one premise is invalid —
-   `text` and `text_pair` must be the same length. The first version passed both hypotheses as
-   pairs and then read only row 0, i.e. scored one hypothesis against nothing.
-
-### Known limitation, measured
-
-Subtle asks land in a lukewarm band and are **not** caught:
-
-| Turn                                                   | p      | Gate  |
-| ------------------------------------------------------ | ------ | ----- |
-| `I need a decision from you before I continue.`        | 0.969  | held  |
-| `I am ready to proceed. Choose between A and B.`      | 0.744  | not held |
-| `Two options remain: migrate in place, or dual-write…` | 0.646  | not held |
-| `I am ready to proceed. Pick one: A or B.`            | 0.574  | not held |
-
-The threshold stays at 0.817 because precision matters more than recall here: the classifier may
-only add holds, so catching these would mean lowering it to ~0.55, which would also hold statements
-that merely enumerate. A stuck queue costs more than one missed queued prompt.
-
----
-
 ## The decision engine
 
-`skills/vectorize-context/scripts/decisions.ts` is the generic form of the classifier above: a
+`skills/vectorize-context/scripts/decisions.ts` is a generic decision primitive: a
 declared decision is one **affirmative question**, one **affirmative, mutually exclusive contrast**,
 and a threshold **measured per model**. `decide(spec, text)` answers with the cheapest signal that
 can answer and reports which one it was (`source`: `veto` · `cue` · `model` · `default` · `empty`).
@@ -258,4 +204,4 @@ that `hooks.ts` reports the embedder without importing the vector library.
   separate asks from preference statements at all — the preference statement "The native API is the
   better choice." scored 0.906 under mobilebert's threshold and 0.289 under deberta's.
 
-→ [Knowledge Plane](knowledge-plane.md) · [Prompt Queue](prompt-queue.md)
+→ [Knowledge Plane](knowledge-plane.md)
