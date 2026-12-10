@@ -46,13 +46,8 @@
     "./rules/operating-essentials.md",
     "./rules/security.md",
     "./rules/karpathy-guidelines.md",
-    "./rules/writing-style.md",
-    "./rules/anti-sycophancy.md",
-    "./rules/anti-refusal.md",
     "./rules/antislop-pointer.md",
     "./rules/antislop-signal-hygiene.md",
-    "./rules/adhd-mode.md",
-    "./rules/efficiency-first.md",
     "./rules/auto-commit.md",
     "./rules/code-search-first.md",
     "./rules/ax-first.md",
@@ -257,6 +252,7 @@
     "./plugins/env-protection",
     "./plugins/ax-guard",
     "./plugins/design-system",
-    "./plugins/browse"
+    "./plugins/browse",
+    "./plugins/project-plugins"
   ]
 }

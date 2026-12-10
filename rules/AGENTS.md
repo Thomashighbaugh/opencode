@@ -62,11 +62,20 @@ them name them explicitly. A rule with no referrer is a dead file, and
 | `hub-description-directive.md` | Writing or reviewing a hub subcommand description | `hub-routing` (this directory) |
 | `drift-guard.md` | Adding or editing a plugin-bundled skill or a cross-plugin copy | `AGENTS.md`, `feature-package` test |
 | `hill-climbing.md` | Working toward a measurable objective: baseline, change, re-measure, keep or revert | `hill-climb`, `ultraqa`, `tdd`, `test-coverage-improver`, `executor`, `verifier`, `debugger` |
+| `efficiency-first.md` | Weighing request count or prompt size; the budget tables | `operating-essentials` (digest held always-on) |
+| `anti-refusal.md` | Deciding whether a request needs a confirmation gate; the three legitimate cases | `operating-essentials` (digest held always-on) |
+| `anti-sycophancy.md` | Handling pushback; repeated opinion versus new evidence | `operating-essentials` (digest held always-on) |
+| `writing-style.md` | Long-form prose, docs, or editorial passes | `operating-essentials` (digest held always-on) |
+| `adhd-mode.md` | Restoring the full action-first output rules | `operating-essentials` (digest held always-on, plus per-turn injection) |
 
 > These seven moved out of always-on on 2026-11-29: their combined 43 KB of tables
 > left too little room for conversation under a 200,000-character `messages` cap.
 > `rules/operating-essentials.md` — always-on — carries the parts that must hold on
 > every turn; the files above hold the lookup tables for when the detail is needed.
+>
+> On 2026-12-07 the five behavioural rules above joined them: 36 KB of full text
+> against a 40-line digest that keeps the operative parts always-on. Always-on
+> instructions fell from 69.7 KB to about 30 KB per request.
 
 To add one, give it a referrer above. Do not add it to `instructions` unless it
 should apply to every turn in every project.

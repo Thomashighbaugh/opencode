@@ -25,11 +25,17 @@ const HOOKS = fs.readFileSync(path.join(CONFIG_DIR, "plugins", "hooks", "hooks.t
 const readRule = (name: string) => fs.readFileSync(path.join(RULES, name), "utf-8")
 
 describe("token efficiency: the standing rule exists and is loaded", () => {
-  it("rules/efficiency-first.md is registered as an instruction", () => {
+  it("rules/efficiency-first.md is in force, directly or through the loaded digest", () => {
     const inst = ((config.instructions as string[]) ?? []).map((i) => path.basename(i))
-    expect(inst, "the standing efficiency rule is not preloaded — it dilutes to nothing").toContain(
-      "efficiency-first.md"
-    )
+    const direct = inst.includes("efficiency-first.md")
+    // The digest path: operating-essentials is loaded and carries the operative
+    // parts, pointing at the full rule. Either satisfies "in force"; a rule that
+    // is neither preloaded nor digested dilutes to nothing.
+    const viaDigest =
+      inst.includes("operating-essentials.md") &&
+      readRule("operating-essentials.md").includes("efficiency-first.md") &&
+      /\*\*Efficiency\.\*\*/.test(readRule("operating-essentials.md"))
+    expect(direct || viaDigest, "the standing efficiency rule is not loaded and not digested").toBe(true)
   })
 
   it("the rule defines both budgets explicitly", () => {
