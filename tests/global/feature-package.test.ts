@@ -538,3 +538,35 @@ describe("feature package: agents, rules, tools", () => {
     expect(bad, `tools with no input schema: ${bad.join(", ")}`).toEqual([])
   })
 })
+
+describe("feature package: shipped docs", () => {
+  // Links in the agents and skills that actually ship. A link to a file that
+  // was never added is worse than no link: the model follows it, gets an error,
+  // and has spent a turn doing it. web-search.md carried 12 of them.
+  const docs = [
+    ...glob.sync(path.join(CONFIG_DIR, "plugins", "**", "agents", "*.md")),
+    ...glob.sync(path.join(CONFIG_DIR, "plugins", "**", "skills", "*", "SKILL.md")),
+  ]
+
+  const stripCode = (raw: string): string =>
+    raw.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "")
+
+  it("finds the shipped agent and skill docs", () => {
+    expect(docs.length).toBeGreaterThan(0)
+  })
+
+  it("every relative link in a shipped agent or SKILL.md resolves", () => {
+    const bad: string[] = []
+    for (const doc of docs) {
+      const text = stripCode(fs.readFileSync(doc, "utf-8"))
+      for (const m of text.matchAll(/\]\(([^)\s]+\.md)(?:#[^)]*)?\)/g)) {
+        const target = m[1]
+        if (/^[a-z]+:/i.test(target)) continue
+        if (!fs.existsSync(path.resolve(path.dirname(doc), target))) {
+          bad.push(`${path.relative(CONFIG_DIR, doc)} -> ${target}`)
+        }
+      }
+    }
+    expect(bad, `dead doc links:\n${bad.join("\n")}`).toEqual([])
+  })
+})

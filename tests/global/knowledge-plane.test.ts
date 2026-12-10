@@ -150,6 +150,10 @@ describe("knowledge plane: the code layer is derived from the symbol sidecar", (
 describe("knowledge plane: rebuilds are gated, partial, and reproducible", () => {
   it("a rebuild from a settled state does no work", () => {
     if (!hasGraph || !hasCode) return
+    // Settle first: this checkout may have changed since the last build (the
+    // test file itself counts), and a test that asserts on that external state
+    // fails for a reason unrelated to the property under test.
+    graphlib.backfillFromCode(CONFIG_DIR)
     const t = Date.now()
     const r = graphlib.backfillFromCode(CONFIG_DIR)
     const ms = Date.now() - t
@@ -171,6 +175,9 @@ describe("knowledge plane: rebuilds are gated, partial, and reproducible", () =>
         n: n.map((r: any) => `${r.type}|${r.id}`).sort()
       }
     }
+    // Settle before snapshotting for the same reason as above: otherwise
+    // "before" is the pre-rebuild graph and the comparison is meaningless.
+    graphlib.backfillFromCode(CONFIG_DIR)
     const before = snap()
     graphlib.backfillFromCode(CONFIG_DIR)
     const after = snap()
