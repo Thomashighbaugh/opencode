@@ -3,6 +3,7 @@ import * as fs from "fs"
 import * as path from "path"
 import { homedir } from "os"
 import { withToolCache, invalidateToolCache } from "./cache-utils"
+import { isSafeSegment, isInsideRoot } from "./paths"
 import type { ToolDefinition } from "./types"
 
 const USER_CONFIG_DIR = process.env.OPENCODE_CONFIG_DIR || path.join(homedir(), '.config', 'opencode')
@@ -99,7 +100,13 @@ function executeAgentContext(args: any, projectRoot: string, paths: ReturnType<t
     
     case 'clear-mode': {
       if (!args.mode) return JSON.stringify({ error: 'Mode name required for clear-mode' })
+      // The mode name becomes a filename; a traversal here would unlink any
+      // "<anything>-state.json" the process can reach.
+      if (!isSafeSegment(args.mode)) return JSON.stringify({ error: `Invalid mode name: ${args.mode}` })
       const statePath = path.join(paths.stateDir, `${args.mode}-state.json`)
+      if (!isInsideRoot(paths.stateDir, statePath)) {
+        return JSON.stringify({ error: `Invalid mode name: ${args.mode}` })
+      }
       if (fs.existsSync(statePath)) {
         fs.unlinkSync(statePath)
         return JSON.stringify({ success: true, cleared: args.mode })

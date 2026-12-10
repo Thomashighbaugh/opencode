@@ -82,30 +82,36 @@ function executeTodos(args: any, projectRoot: string): string {
       
       case 'add': {
         const todos = readTodos(projectRoot)
-        if (args.content) {
+        const raw: any[] = args.items?.length ? args.items : args.content ? [args.content] : []
+        if (raw.length === 0) {
+          return JSON.stringify({ error: 'content or items required for add' })
+        }
+        for (const item of raw) {
           todos.push({
-            content: args.content,
-            status: (args.status || 'pending') as 'pending' | 'in_progress' | 'completed' | 'cancelled',
-            priority: (args.priority || 'medium') as 'high' | 'medium' | 'low'
+            content: typeof item === 'string' ? item : item.content,
+            status: (typeof item === 'string' ? args.status : item.status) || 'pending',
+            priority: (typeof item === 'string' ? args.priority : item.priority) || 'medium'
           })
-        } else if (args.items) {
-          for (const item of args.items) {
-            todos.push({
-              content: typeof item === 'string' ? item : item.content,
-              status: (item.status || 'pending') as 'pending' | 'in_progress' | 'completed' | 'cancelled',
-              priority: (item.priority || 'medium') as 'high' | 'medium' | 'low'
-            })
-          }
         }
         writeTodos(projectRoot, todos)
-        return JSON.stringify({ added: args.items?.length || 1, total: todos.length })
+        return JSON.stringify({ added: raw.length, total: todos.length })
       }
       
       case 'update': {
         const todos = readTodos(projectRoot)
         const idx = args.index !== undefined ? args.index : todos.findIndex(t => t.content === args.content)
         
-        if (idx === -1 || idx >= todos.length) return JSON.stringify({ error: 'Task not found' })
+        // Negative indices other than -1 would index backwards into the array
+        // and throw on a missing element.
+        if (!Number.isInteger(idx) || idx < 0 || idx >= todos.length) {
+          return JSON.stringify({ error: 'Task not found' })
+        }
+        if (args.status && !VALID_STATUSES.includes(args.status)) {
+          return JSON.stringify({ error: `Invalid status: ${args.status}. Valid: ${VALID_STATUSES.join(', ')}` })
+        }
+        if (args.priority && !VALID_PRIORITIES.includes(args.priority)) {
+          return JSON.stringify({ error: `Invalid priority: ${args.priority}. Valid: ${VALID_PRIORITIES.join(', ')}` })
+        }
         
         if (args.status) todos[idx].status = args.status as 'pending' | 'in_progress' | 'completed' | 'cancelled'
         if (args.priority) todos[idx].priority = args.priority as 'high' | 'medium' | 'low'

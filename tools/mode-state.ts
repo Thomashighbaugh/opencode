@@ -86,6 +86,13 @@ export default {
 } satisfies ToolDefinition<z.infer<typeof input>>
 
 function executeModeState(args: any, projectRoot: string, sessionId: string | undefined): string {
+    // `mode` becomes a path segment ("<mode>-state.json"). Any action that
+    // takes it must accept only a supported mode, or a traversal writes a
+    // "-state.json" file wherever it points.
+    if (args.mode !== undefined && !SUPPORTED_MODES.includes(args.mode)) {
+      return JSON.stringify({ error: `Unknown mode: ${args.mode}. Supported: ${SUPPORTED_MODES.join(', ')}` })
+    }
+
     switch (args.action) {
       case 'start': {
         if (!args.mode || !SUPPORTED_MODES.includes(args.mode as ModeName)) {
