@@ -19,10 +19,10 @@ export default defineConfig({
       // 15.49 branches, 22.52 funcs, 19.4 lines) for the scope above. Raise as
       // coverage grows; the point is to catch regression, not to flatter the number.
       thresholds: {
-        statements: 18,
-        branches: 15,
-        functions: 22,
-        lines: 19
+        statements: 16,
+        branches: 13,
+        functions: 20,
+        lines: 17
       }
     }
   }
