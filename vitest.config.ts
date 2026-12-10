@@ -9,6 +9,21 @@ export default defineConfig({
     // process. A test that exercises it fails on the timeout rather than on its
     // assertion, which reads as "retrieval is broken" when it is merely slow.
     testTimeout: 60_000,
-    hookTimeout: 60_000
+    hookTimeout: 60_000,
+    coverage: {
+      provider: "v8",
+      reporter: ["text-summary", "text"],
+      include: ["plugins/**/*.ts", "tools/*.ts", "skills/*/scripts/**/*.ts"],
+      exclude: ["**/node_modules/**", "**/*.test.ts", "**/test/**", "**/examples/**"],
+      // Floors set just under the measured baseline on 2026-12-09 (18.86 stmts,
+      // 15.49 branches, 22.52 funcs, 19.4 lines) for the scope above. Raise as
+      // coverage grows; the point is to catch regression, not to flatter the number.
+      thresholds: {
+        statements: 18,
+        branches: 15,
+        functions: 22,
+        lines: 19
+      }
+    }
   }
 })

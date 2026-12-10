@@ -18,7 +18,11 @@ jobs:
         with:
           bun-version: latest
       - run: npm install --legacy-peer-deps
-      - run: npm run test:run
+      - name: Config doctor (agent format + schema)
+        run: npm run doctor
+        env:
+          OPENCODE_CONFIG_DIR: ${{ github.workspace }}
+      - run: npm run test:coverage
         env:
           OPENCODE_CONFIG_DIR: ${{ github.workspace }}
       - name: Check dependency freshness

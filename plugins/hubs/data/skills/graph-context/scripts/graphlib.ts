@@ -1828,9 +1828,29 @@ export async function backfillFromWiki(inputDir) {
     }
     // Learnings are inside contextDir — avoid double-scanning (walk already covers them)
 
-    // Also index skill manifests (global + project)
+    const globalConfig = path.join(process.env.HOME || "", ".config", "opencode")
+
+    // Also index skill manifests (project, global, and plugin-bundled)
     const skillMds = []
-    const skillDirs = [paths.skillsDir, path.join(process.env.HOME || "", ".config", "opencode", "skills")]
+    // Skills bundled with a plugin live inside that plugin, not in skills/. 87 of
+    // them moved there (graph-context, remember, wiki, self-improvement, ralph,
+    // hooks, command-hooks, ...), so `relatedSkills: self-improvement` in a global
+    // skill pointed at a node nothing created: every one of those links was counted
+    // as broken and the graph reported 83 dangling links that were all resolvable.
+    // Same shape as the agent dirs below — global and project plugin roots are both
+    // probed, so this works from any project and from the config repo itself.
+    const skillDirs = [
+      paths.skillsDir,
+      path.join(globalConfig, "skills"),
+      path.join(globalConfig, "plugins", "hubs", "data", "skills"),
+      path.join(globalConfig, "plugins", "design-system", "skills"),
+      path.join(globalConfig, "plugins", "hooks", "skills"),
+      path.join(globalConfig, "plugins", "command-hooks", "skills"),
+      path.join(paths.projectRoot, "plugins", "hubs", "data", "skills"),
+      path.join(paths.projectRoot, "plugins", "design-system", "skills"),
+      path.join(paths.projectRoot, "plugins", "hooks", "skills"),
+      path.join(paths.projectRoot, "plugins", "command-hooks", "skills"),
+    ].filter((dir, i, arr) => arr.indexOf(dir) === i)
     for (const dir of skillDirs) {
       if (fs.existsSync(dir)) {
         const found = await walk(dir)
@@ -1878,7 +1898,6 @@ export async function backfillFromWiki(inputDir) {
     const agentMds = []
     // Agents only one plugin uses live in that plugin, so the agent nodes come from
     // the project agents dir, the global agents dir and the plugin agent dirs.
-    const globalConfig = path.join(process.env.HOME || "", ".config", "opencode")
     const agentDirs = [
       paths.agentsDir,
       path.join(globalConfig, "agents"),
@@ -2117,7 +2136,15 @@ export async function backfillFromWiki(inputDir) {
       for (const seg of p.split("/")) {
         if (!seg || seg === ".") continue
         if (seg === "..") {
-          out.pop()
+          // Only ascend when there is a real segment to climb past. A LEADING
+          // ".." escapes the project root: node ids for skills and references
+          // outside it start with `../../../../.config/opencode/...`. Popping an
+          // empty stack silently deleted those, so `references/web-ui-ux.md`
+          // inside a global skill resolved to `.config/opencode/...` instead of
+          // `../../../../.config/opencode/...` and every link within the global
+          // skill tree was counted as broken while the files sat on disk.
+          if (out.length && out[out.length - 1] !== "..") out.pop()
+          else out.push("..")
           continue
         }
         out.push(seg)

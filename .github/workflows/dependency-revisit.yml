@@ -1,0 +1,51 @@
+name: Dependency revisit
+
+# tar is pinned to 7.x by node-gyp 12 and pacote, which call the v7 API. The
+# only patched line is tar 8, so the advisory cannot be fixed without breaking
+# native builds, and the alerts are dismissed as tolerable risk. This job
+# notices when upstream ships tar 8 support and opens an issue to undo the pin.
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe-tar-support:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check node-gyp's tar range
+        id: probe
+        run: |
+          set -euo pipefail
+          range=$(npm view node-gyp@latest dependencies.tar --json | tr -d '"')
+          echo "node-gyp requires tar $range"
+          echo "range=$range" >> "$GITHUB_OUTPUT"
+          if [[ "$range" == ^8* || "$range" == ">=8"* || "$range" == *">=8"* ]]; then
+            echo "supports8=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "supports8=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open an issue when tar 8 is supported
+        if: steps.probe.outputs.supports8 == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RANGE: ${{ steps.probe.outputs.range }}
+        run: |
+          set -euo pipefail
+          title="node-gyp supports tar 8: remove the tar pin and reopen alerts"
+          if gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "issue already open"
+            exit 0
+          fi
+          gh issue create --title "$title" --body "node-gyp now requires tar $RANGE, which admits the patched 8.x line.
+
+          Follow-up:
+          1. Remove the tar major ignore from .github/dependabot.yml.
+          2. Run npm install and rebuild native modules (better-sqlite3).
+          3. Reopen the dismissed tar alerts.
+          4. Bump @opencode/plugin if it still pins tar ^7."

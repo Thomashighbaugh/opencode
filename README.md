@@ -15,14 +15,14 @@ first, then the three decisions in [Engineering decisions](#engineering-decision
 | | |
 |---|---|
 | Primary agent | 1 (`hubs`) |
-| Subagents | 31 specialists across planning, implementation, review, research, and workflow |
+| Subagents | 31 subagents across planning, implementation, review, research, and workflow |
 | Command menus | 11 lifecycle hubs, 57 subcommands, 171 modes |
-| Skills | 55 global, plus the skills bundled by the hubs, hooks, command-hooks, and design-system plugins |
-| Tools | 28 TypeScript tools registered through the V2 plugin API |
-| Plugins | 11 packages |
-| Retrieval | 1,482 context chunks and 4,450 code chunks, plus a 6,812-node knowledge graph |
+| Skills | 55 global, 89 bundled (140 distinct) |
+| Tools | 30 registered through the V2 plugin API (29 from `tools/`, plus the hubs library tool) |
+| Plugins | 10 registered plugin packages |
+| Retrieval | context and code vector stores, plus a knowledge graph |
 | Memory | local SQLite with per-turn injection |
-| Tests | 964 Node tests, 312 Bun tests, CI on every push |
+| Tests | Node and Bun suites, run in CI on every push |
 
 ## Architecture
 
