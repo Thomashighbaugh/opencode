@@ -163,6 +163,42 @@ function instructionMarkdownFiles(projectRoot: string): string[] {
   return out
 }
 
+/**
+ * Skill roots declared by the project's own config.
+ *
+ * OpenCode reads `skills` from opencode.jsonc, and a project may keep them
+ * anywhere — this one keeps them at `skills/`, not `.opencode/skills/`. Only
+ * probing the conventional directory meant the graph indexed the global
+ * config's skills into every project and none of the project's own, so
+ * retrieval answered with a different repository's content.
+ */
+function declaredSkillRoots(projectRoot: string): string[] {
+  const out: string[] = []
+  for (const name of ["opencode.jsonc", "opencode.json"]) {
+    const configPath = path.join(projectRoot, name)
+    if (!fs.existsSync(configPath)) continue
+    try {
+      const cfg = JSON.parse(stripJsonComments(fs.readFileSync(configPath, "utf-8")))
+      const entries: unknown[] = Array.isArray(cfg?.skills) ? cfg.skills : []
+      for (const entry of entries) {
+        if (typeof entry !== "string") continue
+        const abs = path.resolve(projectRoot, entry)
+        if (!fs.existsSync(abs)) continue
+        let stat
+        try {
+          stat = fs.statSync(abs)
+        } catch {
+          continue
+        }
+        if (stat.isDirectory()) out.push(abs)
+      }
+    } catch {
+      // Malformed config — fall through to the conventional directories.
+    }
+  }
+  return out
+}
+
 export function resolvePaths(inputDir) {
   const raw = inputDir || process.env.OPCODE_DIR || path.resolve(process.cwd(), ".opencode")
   const isOcodeDir = path.basename(raw) === ".opencode"
@@ -177,6 +213,11 @@ export function resolvePaths(inputDir) {
     learningsDir: path.join(opencodeDir, "context", "learnings"),
     skillsDir: path.join(opencodeDir, "skills"),
     agentsDir: path.join(opencodeDir, "agents"),
+    commandsDir: path.join(opencodeDir, "commands"),
+    // Prose that lives beside the tooling rather than inside `.opencode/`.
+    // A project with its own `docs/` had every page in it missing from the
+    // graph, so retrieval could not reach the design notes it was written for.
+    projectDocsDir: path.join(projectRoot, "docs"),
     agentsFile: path.join(projectRoot, "AGENTS.md"),
     vectorDir: path.join(opencodeDir, "state", "vector"),
     graphDbPath: path.join(opencodeDir, "state", "vector", "graph.db"),
@@ -1788,7 +1829,7 @@ export async function backfillFromWiki(inputDir) {
     }
 
     const allMd = []
-    for (const dir of [paths.contextDir, paths.rulesDir]) {
+    for (const dir of [paths.contextDir, paths.rulesDir, paths.commandsDir, paths.projectDocsDir]) {
       if (fs.existsSync(dir)) allMd.push(...(await walk(dir)))
     }
     // The rules the runtime actually loads, read from opencode.jsonc. Needed
@@ -1815,6 +1856,7 @@ export async function backfillFromWiki(inputDir) {
     // created and every such link reports as broken.
     const skillDirs = [
       paths.skillsDir,
+      ...declaredSkillRoots(paths.projectRoot),
       path.join(globalConfig, "skills"),
       path.join(globalConfig, "plugins", "hubs", "data", "skills"),
       path.join(globalConfig, "plugins", "design-system", "skills"),
@@ -1926,6 +1968,9 @@ export async function backfillFromWiki(inputDir) {
       const mtime = await getMtime(filePath)
       const isSkillManifest = filePath.endsWith("SKILL.md")
       const isLearning = rel.includes("/learnings/")
+      // Slash commands are config assets, not wiki pages: they carry the
+      // instructions a project's entry points actually run.
+      const isCommand = filePath.startsWith(paths.commandsDir + path.sep)
       // Where the file LIVES determines its type; frontmatter `type:` only
       // refines it. A rule that omits it would otherwise file as a generic
       // concept. Checked against .opencode/rules and against the files the
@@ -1965,6 +2010,11 @@ export async function backfillFromWiki(inputDir) {
         typeSource = "structural"
         title = path.basename(filePath).replace(/\.md$/, "")
       }
+      if (isCommand) {
+        type = "command"
+        typeSource = "structural"
+        title = path.basename(filePath).replace(/\.md$/, "")
+      }
       if (isLearning) {
         type = "learning"
         typeSource = "structural"
@@ -1983,7 +2033,9 @@ export async function backfillFromWiki(inputDir) {
 
       // Rule, skill and agent nodes are keyed by BARE NAME, not by path:
       // rule:<name> and agent:<name> are what the registry and every query use.
-      const bareNamed = isSkillManifest || isRule || type === "agent"
+      // Commands are keyed by bare name for the same reason rules and agents
+      // are: `/demiurge-teach` addresses the node, not its path.
+      const bareNamed = isSkillManifest || isRule || isCommand || type === "agent"
       const id = bareNamed ? nodeId(type, title) : nodeId(type, rel || slugify(title))
       // One file maps to one node, and the id encodes the type. If the resolved
       // type changes, delete the old row or it survives as an orphan duplicate;
@@ -2186,6 +2238,9 @@ export async function backfillFromWiki(inputDir) {
     // here against the links this build actually found.
     for (const [id, type] of nodeType) {
       if (!LINKABLE.has(type)) continue
+      // Unscanned sources keep their edges; see the scope note on the
+      // related_to recompute below.
+      if (!nodeFile.has(id)) continue
       const keep = linkTargets.get(id)
       const keepList = keep ? [...keep].map((dst) => `'${dst.replace(/'/g, "''")}'`) : []
       let sql =
@@ -2252,12 +2307,23 @@ export async function backfillFromWiki(inputDir) {
     // derived from content, and the wiki grows. Only edges between two linkable
     // nodes are touched here; markdown links own the rest (references, bundled
     // files) and are reconciled by the cleanup above.
-    db.exec(`
-      DELETE FROM edges
-      WHERE type = 'related_to'
-        AND src_id IN (SELECT id FROM nodes WHERE type IN (${LINKABLE_SQL}))
-        AND dst_id IN (SELECT id FROM nodes WHERE type IN (${LINKABLE_SQL}))
-    `)
+    //
+    // Scoped to sources this run actually scanned. A file skipped by the mtime
+    // check already has correct edges, and the recompute below only knows about
+    // scanned files — so an unscoped delete removed every cross-link an
+    // unchanged file owned and rebuilt none of them. That is how a second
+    // build in a row halved the related_to count while reporting success.
+    const scannedIds = [...nodeType.keys()]
+    if (scannedIds.length) {
+      const holes = scannedIds.map(() => "?").join(",")
+      db.prepare(
+        `DELETE FROM edges
+          WHERE type = 'related_to'
+            AND src_id IN (${holes})
+            AND src_id IN (SELECT id FROM nodes WHERE type IN (${LINKABLE_SQL}))
+            AND dst_id IN (SELECT id FROM nodes WHERE type IN (${LINKABLE_SQL}))`
+      ).run(...scannedIds)
+    }
     // Deterministic first-wins slug resolution (see the code-bridge note).
     const slugToNode = new Map<string, string>()
     const orderedIds = [...nodeType.keys()].sort()

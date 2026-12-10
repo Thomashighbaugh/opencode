@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest"
 import * as fs from "fs"
+import * as os from "os"
 import * as path from "path"
 import { createRequire } from "node:module"
 
@@ -413,5 +414,37 @@ describe("knowledge plane: retrieval is bounded and degrades safely", () => {
     )
     expect(src).toMatch(/queryChunks\([\s\S]*?skipEnsureIndex:\s*true/)
     expect(src).toMatch(/queryCodeChunks\([\s\S]*?skipEnsureIndex:\s*true/)
+  })
+})
+
+describe("knowledge plane: project roots", () => {
+  it("indexes skills a project declares in opencode.jsonc outside .opencode/skills", async () => {
+    // Demiurge and this configuration both keep skills at <root>/skills. Only
+    // probing .opencode/skills meant the graph built a global-skills graph in
+    // every project and none of that project's own manifests or references.
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "graph-project-roots-"))
+    try {
+      fs.writeFileSync(path.join(root, "opencode.jsonc"), JSON.stringify({ skills: ["./skills"] }))
+      fs.writeFileSync(path.join(root, "AGENTS.md"), "# temp project\n")
+      const skillDir = path.join(root, "skills", "widget")
+      fs.mkdirSync(path.join(skillDir, "references"), { recursive: true })
+      fs.writeFileSync(
+        path.join(skillDir, "SKILL.md"),
+        "---\nname: widget\ndescription: 'Widget skill'\n---\n\n# Widget\n\nSee [notes](references/notes.md).\n"
+      )
+      fs.writeFileSync(path.join(skillDir, "references", "notes.md"), "# Notes\n")
+
+      await graphlib.backfillFromWiki(root)
+      const db = sql(path.join(root, ".opencode", "state", "vector", "graph.db"))
+      const skill = db.prepare("SELECT type, path FROM nodes WHERE id = 'skill:widget'").get()
+      const ref = db
+        .prepare("SELECT type FROM nodes WHERE path LIKE '%/references/notes.md' OR path LIKE 'skills/%references/notes.md'")
+        .get()
+      db.close()
+      expect(skill?.type, "the declared skill root is scanned").toBe("skill")
+      expect(ref?.type, "its bundled references come with it").toBe("reference")
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
   })
 })
