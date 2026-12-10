@@ -32,6 +32,13 @@ tests/
 │   ├── file-integrity.test.ts  # Declared refs resolve to real, non-empty content
 │   ├── agent-format.test.ts    # Agent frontmatter and prompt format
 │   └── delegation.test.ts      # Hub subcommand delegation targets
+├── tools/
+│   ├── edit-tools.test.ts   # json/yaml/conf/regex/multi edit against real files
+│   ├── artifacts.test.ts    # save/load/list/delete, name validation
+│   ├── skill-tools.test.ts  # load-skill, run-skill-script, path safety
+│   ├── state-tools.test.ts  # taskTodos, modeState, agentContext transitions
+│   ├── agent-cache.test.ts  # hit/miss, file-hash invalidation
+│   └── …                    # prompt-compiler, converters, scaffolder, routing docs
 ├── project/
 │   ├── fixtures/sample-project/  # Minimal .opencode/ skeleton with overrides
 │   └── resolution.test.ts       # config inheritance, global fallback
