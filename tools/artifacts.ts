@@ -2,6 +2,7 @@ import { z } from "zod/v4"
 import * as fs from "fs"
 import * as path from "path"
 import { withToolCache, invalidateToolCache } from "./cache-utils"
+import { isSafeSegment, isInsideRoot } from "./paths"
 import type { ToolDefinition } from "./types"
 
 interface ArtifactsManifest {
@@ -11,19 +12,6 @@ interface ArtifactsManifest {
 }
 
 const ARTIFACTS_ROOT = path.join('.opencode', 'state', 'artifacts')
-
-/**
- * A skill or artifact name becomes a path segment. Anything containing a
- * separator, a traversal segment, or a leading dot is rejected: the model
- * supplies both, so an artifact named "../../../.ssh/authorized_keys" would
- * otherwise write outside the state directory. Prompt injection is enough to
- * produce that string; this is the boundary that stops it.
- */
-const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
-
-function isSafeSegment(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && value.length <= 128 && SAFE_SEGMENT.test(value)
-}
 
 function getArtifactsDir(projectRoot: string, skill?: string): string {
   const base = path.join(projectRoot, ARTIFACTS_ROOT)
@@ -35,10 +23,7 @@ function getManifestPath(projectRoot: string, skill: string): string {
 }
 
 /** True when `candidate` resolves inside `dir`, after symlink-free normalisation. */
-function isInside(dir: string, candidate: string): boolean {
-  const rel = path.relative(path.resolve(dir), path.resolve(candidate))
-  return rel.length > 0 && !rel.startsWith('..') && !path.isAbsolute(rel)
-}
+const isInside = isInsideRoot
 
 /** A manifest is derived data: a corrupt one is rebuilt, never fatal. */
 function readManifest(manifestPath: string): ArtifactsManifest | null {

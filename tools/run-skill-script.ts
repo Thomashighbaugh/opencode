@@ -3,6 +3,7 @@ import * as fs from "fs"
 import * as path from "path"
 import { execFileSync, spawn } from "child_process"
 import { homedir } from "os"
+import { isSafeSegment } from "./paths"
 import type { ToolDefinition } from "./types"
 
 // ── Async Process Throttle ──────────────────────────────────────────────
@@ -37,6 +38,12 @@ interface SkillScript {
 }
 
 function findSkillScript(projectRoot: string, skillName: string, scriptName?: string): SkillScript[] {
+  // Both names come from the model and both become path segments. Without this
+  // guard, a skill name of "../../.." would run the first script it found in an
+  // arbitrary directory.
+  if (!isSafeSegment(skillName)) return []
+  if (scriptName !== undefined && !isSafeSegment(scriptName)) return []
+
   const projectSkillsPath = path.join(projectRoot, '.opencode', 'skills', skillName, 'scripts')
   const userSkillsPath = path.join(USER_CONFIG_DIR, 'skills', skillName, 'scripts')
 

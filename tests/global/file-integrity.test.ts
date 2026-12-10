@@ -18,6 +18,8 @@ import { isLegacySkill } from "../helpers/legacy-skills"
 
 const CONFIG_DIR = path.resolve(__dirname, "..", "..")
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/
+/** Shared tool libraries, not tool definitions. */
+const LIBRARY_TOOL_FILES = new Set(["cache-utils.ts", "types.ts", "paths.ts"])
 
 function frontmatterOf(raw: string): string | null {
   return raw.match(FRONTMATTER)?.[1] ?? null
@@ -130,10 +132,9 @@ describe("file integrity", () => {
 
   describe("tool files", () => {
     const toolsDir = path.join(CONFIG_DIR, "tools")
-    const LIBRARY_FILES = new Set(["cache-utils.ts", "types.ts"])
     const toolFiles = fs
       .readdirSync(toolsDir)
-      .filter((f) => f.endsWith(".ts") && !LIBRARY_FILES.has(f))
+      .filter((f) => f.endsWith(".ts") && !LIBRARY_TOOL_FILES.has(f))
       .map((f) => ({ name: f.replace(/\.ts$/, ""), path: path.join(toolsDir, f) }))
 
     it("finds at least one tool file", () => {

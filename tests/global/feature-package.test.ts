@@ -513,8 +513,9 @@ describe("feature package: agents, rules, tools", () => {
     const bad: string[] = []
     for (const f of fs.readdirSync(toolsDir)) {
       if (!f.endsWith(".ts")) continue
-      // cache-utils.ts is a shared library; types.ts holds the tool contract.
-      if (["cache-utils.ts", "types.ts"].includes(f)) continue
+      // Shared libraries: cache-utils (cache plumbing), types (the contract),
+      // paths (input-path validation). They export helpers, not tools.
+      if (["cache-utils.ts", "types.ts", "paths.ts"].includes(f)) continue
       const src = fs.readFileSync(path.join(toolsDir, f), "utf-8")
       // OpenCode 2 removed file-based tool discovery: a tool is a plain object
       // with `{ name, description, input, execute }` that plugins/tools/index.ts
@@ -529,7 +530,7 @@ describe("feature package: agents, rules, tools", () => {
     const toolsDir = path.join(CONFIG_DIR, "tools")
     const bad: string[] = []
     for (const f of fs.readdirSync(toolsDir)) {
-      if (!f.endsWith(".ts") || ["cache-utils.ts", "types.ts"].includes(f)) continue
+      if (!f.endsWith(".ts") || ["cache-utils.ts", "types.ts", "paths.ts"].includes(f)) continue
       const src = fs.readFileSync(path.join(toolsDir, f), "utf-8")
       if (!/export\s+default\s*\{/.test(src)) continue
       // V1 declared `args: { ... }`; V2 declares a zod schema named `input`.

@@ -3,6 +3,7 @@ import * as fs from "fs"
 import * as path from "path"
 import { homedir } from "os"
 import { withToolCache } from "./cache-utils"
+import { isSafeSegment, isInsideRoot } from "./paths"
 import type { ToolDefinition } from "./types"
 
 // Path conventions:
@@ -82,8 +83,12 @@ function parseSkillFile(filePath: string, source: 'project' | 'user'): SkillCont
 }
 
 function findSkill(skillName: string, projectRoot: string): { path: string; source: 'project' | 'user' } | null {
+  // The name comes from the model. A name that is not one segment would let
+  // "../../etc" be read as a skill; only a real segment is joined.
+  if (!isSafeSegment(skillName)) return null
   for (const { type, path: basePath } of SKILL_PATHS(projectRoot)) {
     const skillPath = path.join(basePath, skillName, 'SKILL.md')
+    if (!isInsideRoot(basePath, skillPath)) continue
     if (fs.existsSync(skillPath)) {
       return { path: skillPath, source: type }
     }
