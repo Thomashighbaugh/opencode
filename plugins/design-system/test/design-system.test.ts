@@ -59,9 +59,9 @@ describe("config defaults", () => {
 // ── Menu items ──────────────────────────────────────────────────────────
 
 describe("menu items", () => {
-  test("returns exactly 30 subcommands", () => {
+  test("returns exactly 29 subcommands", () => {
     const items = buildMenuItems()
-    expect(items.length).toBe(30)
+    expect(items.length).toBe(29)
   })
 
   test("every item has id, label, detail, category", () => {
@@ -89,7 +89,6 @@ describe("menu items", () => {
       "animate", "colorize", "typeset", "layout", "delight", "overdrive",
       "clarify", "adapt", "optimize",
       "live", "generate",
-      "craft",
     ]
     for (const id of expected) expect(ids.has(id)).toBe(true)
   })
@@ -98,6 +97,15 @@ describe("menu items", () => {
     const ids = new Set(buildMenuItems().map((it) => it.id))
     expect(ids.has("taste")).toBe(true)
     expect(ids.has("design-md")).toBe(true)
+  })
+
+  test("no menu entry advertises a deprecated alias", () => {
+    // A menu is a list of things that work. An entry whose own description
+    // says "deprecated" is a command the user can pick and get nothing for,
+    // occupying a slot and a line of dialog to say so.
+    for (const it of buildMenuItems()) {
+      expect(it.detail.toLowerCase(), `${it.id} is still offered as deprecated`).not.toContain("deprecated")
+    }
   })
 
   test("delegation subcommands present", () => {
@@ -119,7 +127,7 @@ describe("menu items", () => {
   test("categories cover all expected groups", () => {
     const cats = new Set(buildMenuItems().map((it) => it.category))
     expect(cats).toEqual(
-      new Set(["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Build", "Taste", "Delegation"]),
+      new Set(["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Taste", "Delegation"]),
     )
   })
 
@@ -147,7 +155,7 @@ describe("menu items", () => {
 describe("formatMenu", () => {
   test("groups items under category headers", () => {
     const out = formatMenu(buildMenuItems())
-    for (const cat of ["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Build", "Taste", "Delegation"]) {
+    for (const cat of ["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Taste", "Delegation"]) {
       expect(out).toContain(`\n## ${cat}`)
     }
   })
@@ -168,7 +176,7 @@ describe("isDesignCmd", () => {
       "shape", "init", "document", "extract", "critique", "audit", "polish",
       "bolder", "quieter", "distill", "harden", "onboard", "animate",
       "colorize", "typeset", "layout", "delight", "overdrive", "clarify",
-      "adapt", "optimize", "live", "generate", "craft",
+      "adapt", "optimize", "live", "generate",
     ]
     for (const id of design) expect(isDesignCmd(id)).toBe(true)
   })
@@ -198,7 +206,7 @@ describe("actionFor", () => {
       "shape", "init", "document", "extract", "critique", "audit", "polish",
       "bolder", "quieter", "distill", "harden", "onboard", "animate",
       "colorize", "typeset", "layout", "delight", "overdrive", "clarify",
-      "adapt", "optimize", "live", "generate", "craft",
+      "adapt", "optimize", "live", "generate",
     ]
     for (const id of design) {
       expect(actionFor(id)).toEqual({ type: "design", target: id })

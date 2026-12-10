@@ -25,16 +25,16 @@ tests/
 ├── helpers/
 │   ├── load-config.ts       # JSONC parser, config finder, global dir resolver
 │   ├── resolve-refs.ts      # File ref resolver with global fallback chain
+│   ├── legacy-skills.ts     # Shared allowlist of skills shipped without frontmatter
 │   └── project-fixtures.ts  # Fixture loader for project-scoped tests
 ├── global/
-│   ├── schema.test.ts       # 10 tests — opencode.jsonc key validity, deprecated detection
-│   ├── file-integrity.test.ts  # 209 tests — all referenced paths exist
-│   ├── agent-format.test.ts    # 280 tests — 31 agents × 9 format checks
-│   └── delegation.test.ts      # 150 tests — 155+ hub subcommand targets
+│   ├── schema.test.ts       # opencode.jsonc key validity, deprecated detection
+│   ├── file-integrity.test.ts  # Declared refs resolve to real, non-empty content
+│   ├── agent-format.test.ts    # Agent frontmatter and prompt format
+│   └── delegation.test.ts      # Hub subcommand delegation targets
 ├── project/
 │   ├── fixtures/sample-project/  # Minimal .opencode/ skeleton with overrides
-│   └── resolution.test.ts       # 12 tests — config inheritance, global fallback
-└── coverage-map.test.ts       # 6 tests — meta-check: all source areas have tests
+│   └── resolution.test.ts       # config inheritance, global fallback
 ```
 
 ## CI

@@ -40,9 +40,6 @@
  *   live       — Visual variant mode in the browser
  *   generate   — Generate variants of a named element
  *
- * Build (design deprecated alias):
- *   craft      — Ordinary new-work build request (deprecated alias)
- *
  * Taste (anti-slop frontend skill):
  *   taste      — Run tasteskill finish gate checks
  *   design-md  — Create DESIGN.md describing the front end
@@ -74,7 +71,6 @@ const DESIGN_CMDS = [
   "animate", "colorize", "typeset", "layout", "delight", "overdrive",
   "clarify", "adapt", "optimize",
   "live", "generate",
-  "craft",
 ] as const
 
 const DESIGN_SYSTEM_MENU_ITEMS: MenuItem[] = [
@@ -113,9 +109,6 @@ const DESIGN_SYSTEM_MENU_ITEMS: MenuItem[] = [
   { id: "live", label: "Live", detail: "Browser variant mode", category: "Iterate" },
   { id: "generate", label: "Generate", detail: "Generate element variants", category: "Iterate" },
 
-  // Build
-  { id: "craft", label: "Craft", detail: "Ordinary new-work build (deprecated)", category: "Build" },
-
   // Taste
   { id: "taste", label: "Taste", detail: "Run tasteskill finish gate checks", category: "Taste" },
   { id: "design-md", label: "Design MD", detail: "Create DESIGN.md describing the front end", category: "Taste" },
@@ -136,8 +129,8 @@ export function isDesignCmd(id: string): id is (typeof DESIGN_CMDS)[number] {
 export function buildMenuItems(): MenuItem[] {
   return [...DESIGN_SYSTEM_MENU_ITEMS].sort((a, b) => {
     const catOrder: Record<string, number> = {
-      Steer: 0, Evaluate: 1, Refine: 2, Enhance: 3, Fix: 4, Iterate: 5, Build: 6,
-      Taste: 7, Delegation: 8,
+      Steer: 0, Evaluate: 1, Refine: 2, Enhance: 3, Fix: 4, Iterate: 5,
+      Taste: 6, Delegation: 7,
     }
     const ca = catOrder[a.category] ?? 99
     const cb = catOrder[b.category] ?? 99

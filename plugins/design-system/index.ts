@@ -6,7 +6,7 @@
  * Combines design-direction commands (shape, critique, audit,
  * polish, bolder, quieter, distill, harden, onboard, animate, colorize,
  * typeset, layout, delight, overdrive, clarify, adapt, optimize, live,
- * generate, craft), anti-slop taste checks (taste-skill gate), DESIGN.md
+ * generate), anti-slop taste checks (taste-skill gate), DESIGN.md
  * creation, documentation (docs, readme, writer, agents-md), and skill/agent
  * delegation (redesign, icon, designer, frontend-design).
  *

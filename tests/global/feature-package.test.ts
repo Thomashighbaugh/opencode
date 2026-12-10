@@ -3,6 +3,7 @@ import * as fs from "fs"
 import * as path from "path"
 import * as glob from "glob"
 import { loadConfig } from "../helpers/load-config"
+import { isLegacySkill } from "../helpers/legacy-skills"
 
 /**
  * feature-package.test.ts — inventory integrity.
@@ -35,17 +36,10 @@ const HUB_DIRS = fs
 
 /**
  * Skills with no SKILL.md frontmatter, and therefore invisible to the skill
- * loader. Each is a legacy directory that the *-hub menus replaced (see
- * LEGACY_ROUTE_MAP in plugins/hubs/data/hub-data.ts); nothing routes to them.
- *
- * They are deliberately NOT given frontmatter. Doing so would advertise them in
- * the system prompt on every session — roughly 60 tokens each, permanently —
- * for a skill no hub can reach. That is a token-efficiency regression for zero
- * benefit, which is the same trade rules/efficiency-first.md is written to
- * prevent. Removing the directories is the cleaner fix and is left as a
- * deliberate decision rather than taken unilaterally.
+ * loader, live on a shared allowlist (tests/helpers/legacy-skills.ts): each is a
+ * legacy directory that the *-hub menus replaced (see LEGACY_ROUTE_MAP in
+ * plugins/hubs/data/hub-data.ts); nothing routes to them.
  */
-const FRONTMATTER_LESS_ALLOWLIST = ["harvest-context", "ideation", "orchestrate", "project"]
 
 describe("feature package: hubs", () => {
   it("has hub directories", () => {
@@ -59,9 +53,18 @@ describe("feature package: hubs", () => {
     expect(src).toMatch(/export\s+(const|default)/)
   })
 
-  it.each(HUB_DIRS)("%s thin manifest exists in plugins/hubs/data/<hub>.ts", (hub) => {
+  it.each(HUB_DIRS)("%s manifest wires the hub's subcommands into a default export", (hub) => {
     const manifest = path.join(CONFIG_DIR, "plugins", "hubs", "data", `${hub}.ts`)
-    expect(fs.existsSync(manifest), `missing ${manifest} for hub dir ${hub}`).toBe(true)
+    const src = fs.readFileSync(manifest, "utf-8")
+    // A manifest that exists but exports nothing, names the wrong hub, or
+    // imports no subcommands is a file that looks wired up and contributes an
+    // empty menu.
+    expect(src, `${hub}: manifest does not default-export a hub definition`).toMatch(/export\s+default\s+hub\b/)
+    expect(src, `${hub}: manifest name does not match its directory`).toContain(`name: "${hub}"`)
+    expect(src, `${hub}: manifest imports no subcommands`).toMatch(
+      new RegExp(`from\\s+"\\./hubs/${hub.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`),
+    )
+    expect(src, `${hub}: manifest does not pass subcommands to the definition`).toMatch(/\bsubcommands,?\s*$/m)
   })
 
   it("every spec-registry entry belongs to a real hub directory", () => {
@@ -258,7 +261,7 @@ describe("feature package: skills", () => {
     expect(skillDirs.length).toBeGreaterThan(0)
   })
 
-  it.each(skillDirs.filter((s) => FRONTMATTER_LESS_ALLOWLIST.includes(s)))(
+  it.each(skillDirs.filter(isLegacySkill))(
     "%s is a known legacy skill with no frontmatter",
     (skill) => {
       const raw = fs.readFileSync(path.join(CONFIG_DIR, "skills", skill, "SKILL.md"), "utf-8")
@@ -278,7 +281,7 @@ describe("feature package: skills", () => {
       if (!fs.existsSync(f)) return false
       return !/^---\r?\n/.test(fs.readFileSync(f, "utf-8"))
     })
-    const unexpected = noFrontmatter.filter((s) => !FRONTMATTER_LESS_ALLOWLIST.includes(s))
+    const unexpected = noFrontmatter.filter((s) => !isLegacySkill(s))
     expect(unexpected, `skills with no frontmatter and not on the legacy allowlist: ${unexpected.join(", ")}`).toEqual(
       []
     )
