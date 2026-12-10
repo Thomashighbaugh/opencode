@@ -90,7 +90,7 @@ export default {
           return { content: JSON.stringify({ success: true, action: "invalidate", key: args.key }) }
         }
         if (args.agentType) {
-          cache.invalidatePrefix(args.agentType)
+          cache.invalidatePrefix(`${args.agentType}${AGENT_KEY_SEP}`)
           return {
             content: JSON.stringify({
               success: true,
@@ -119,8 +119,13 @@ export default {
 function buildKey(agentType: string, taskPrompt: string, filePaths: string[]): string {
   const taskHash = crypto.createHash("sha256").update(taskPrompt).digest("hex").substring(0, 16)
   const fileHash = hashFiles(filePaths)
-  return CacheManager.key(agentType, taskHash, fileHash)
+  // The agent type is a readable prefix, not just a hash input: invalidate
+  // addresses entries by prefix, and a pure hash never matches one. This is the
+  // same defect toolCacheKey was fixed for (see tools/cache-utils.ts).
+  return `${agentType}${AGENT_KEY_SEP}${CacheManager.key(agentType, taskHash, fileHash)}`
 }
+
+const AGENT_KEY_SEP = "="
 
 function hashFiles(paths: string[]): string {
   if (paths.length === 0) return "no-files"
