@@ -190,6 +190,27 @@ describe("isDesignCmd", () => {
   })
 })
 
+describe("bundled playbook", () => {
+  const pluginDir = path.resolve(import.meta.dir, "..")
+  const skill = fs.readFileSync(path.join(pluginDir, "src", "design-skill.md"), "utf-8")
+
+  test("every bundled reference link resolves", () => {
+    // The skill shipped with 30 links into a reference tree that was never
+    // added: an agent following the playbook would read files that do not
+    // exist. Only link what is actually bundled.
+    const links = [...skill.matchAll(/\]\((design-reference\/[^)]+)\)/g)].map((m) => m[1])
+    expect(links.length).toBeGreaterThan(0)
+    for (const rel of links) {
+      expect(fs.existsSync(path.join(pluginDir, "src", rel)), `dead reference: ${rel}`).toBe(true)
+    }
+  })
+
+  test("no link points outside the bundled design-reference tree", () => {
+    const dead = [...skill.matchAll(/\]\(reference\/[^)]+\)/g)].map((m) => m[0])
+    expect(dead, `links to a tree that is not bundled: ${dead.join(", ")}`).toEqual([])
+  })
+})
+
 // ── actionFor dispatch ──────────────────────────────────────────────────
 
 describe("actionFor", () => {

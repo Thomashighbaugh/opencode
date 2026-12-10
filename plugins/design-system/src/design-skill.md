@@ -17,8 +17,8 @@ Core principles:
 ## Setup
 
 1. Read existing PRODUCT.md and DESIGN.md directly from the project root (if present). There is no external context binary; load the files yourself and follow their directives. Do not rerun once loaded.
-2. Load the request's playbook: its Commands-table reference for an explicit/implied sub-command, or [reference/new-work.md](reference/new-work.md) for a new surface, a replacement visual world, or a build from an approved comp. Some playbooks come in parts; read the part this request needs in the same step: [reference/new-work-world.md](reference/new-work-world.md) when a visual world is created or replaced (a redesign, a new look, or no established world), [reference/new-work-comp.md](reference/new-work-comp.md) for a build from an approved comp or on a comp-led build path, and [reference/critique-rubric.md](reference/critique-rubric.md) for a critique whose Assessment A runs in this context (a native platform, or no sub-agent tool); a delegated Assessment A gets the rubric's path in its prompt instead. Inspect target and incumbent visual truth before editing. When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
-3. After resolving analysis and direction, read [reference/craft-floor.md](reference/craft-floor.md) immediately before any UI edit, including small refinements. It carries the quality floor, the absolute bans, and the reflexes no detector catches. Do not load it for planning-only work.
+2. Load the request's playbook from `design-reference/<command>.md` when the command bundles one (`init` and `document` do); otherwise follow its row in the command table and the principles in this file. Inspect target and incumbent visual truth before editing. When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
+3. Apply the quality floor before any UI edit: finish the job, keep the committed world, and verify by looking at the rendered result. Planning-only work does not need a UI pass.
 
 ## How to design
 
@@ -36,45 +36,44 @@ The mode names what the visitor's success looks like on this surface.
 - **Read:** the visitor understands something. Docs, articles, guides, help, changelogs. Structure for comprehension, then make the reading experience worth staying in.
 - **Experience:** the visitor is inside the work itself. Portfolios, galleries, showcases. Let the artifact lead from the first viewport; the interface recedes.
 
-Choose the mode from the requested surface, not the product, and persist it only in that surface brief. A tool's landing page is still Persuade; a fashion house's documentation is still Read; a docs index is Read, not Persuade. See [new-work.md](reference/new-work.md) for new surfaces and [operate.md](reference/operate.md) for deeper Operate/Read guidance.
+Choose the mode from the requested surface, not the product, and persist it only in that surface brief. A tool's landing page is still Persuade; a fashion house's documentation is still Read; a docs index is Read, not Persuade.
 
 ## Commands
 
-| Command | Category | Description | Reference |
+| Command | Category | Description | Bundled reference |
 |---|---|---|---|
-| `shape [feature]` | Build | Plan UX/UI before writing code | [reference/shape.md](reference/shape.md) |
-| `init` | Build | Capture durable product + design context (DESIGN.md primary) | [reference/init.md](reference/init.md) |
-| `document` | Build | Generate DESIGN.md from existing project code | [reference/document.md](reference/document.md) |
-| `extract [target]` | Build | Pull reusable tokens and components into design system | [reference/extract.md](reference/extract.md) |
-| `critique [target]` | Evaluate | UX design review with heuristic scoring | [reference/critique.md](reference/critique.md) |
-| `audit [target]` | Evaluate | Technical quality checks (a11y, perf, responsive) | [reference/audit.md](reference/audit.md) · native: [reference/audit.native.md](reference/audit.native.md) |
-| `polish [target]` | Refine | Final quality pass before shipping | [reference/polish.md](reference/polish.md) |
-| `bolder [target]` | Refine | Amplify safe or bland designs | [reference/bolder.md](reference/bolder.md) |
-| `quieter [target]` | Refine | Tone down aggressive or overstimulating designs | [reference/quieter.md](reference/quieter.md) |
-| `distill [target]` | Refine | Strip to essence, remove complexity | [reference/distill.md](reference/distill.md) |
-| `harden [target]` | Refine | Production-ready: errors, i18n, edge cases | [reference/harden.md](reference/harden.md) |
-| `onboard [target]` | Refine | Design first-run flows, empty states, activation | [reference/onboard.md](reference/onboard.md) |
-| `animate [target]` | Enhance | Add purposeful animations and motion | [reference/animate.md](reference/animate.md) |
-| `colorize [target]` | Enhance | Add strategic color to monochromatic UIs | [reference/colorize.md](reference/colorize.md) |
-| `typeset [target]` | Enhance | Improve typography hierarchy and fonts | [reference/typeset.md](reference/typeset.md) |
-| `layout [target]` | Enhance | Fix spacing, rhythm, and visual hierarchy | [reference/layout.md](reference/layout.md) |
-| `delight [target]` | Enhance | Add personality and memorable touches | [reference/delight.md](reference/delight.md) |
-| `overdrive [target]` | Enhance | Push past conventional limits | [reference/overdrive.md](reference/overdrive.md) |
-| `clarify [target]` | Fix | Improve UX copy, labels, and error messages | [reference/clarify.md](reference/clarify.md) |
-| `adapt [target]` | Fix | Adapt for different devices and screen sizes | [reference/adapt.md](reference/adapt.md) · native: [reference/adapt.native.md](reference/adapt.native.md) |
-| `optimize [target]` | Fix | Diagnose and fix UI performance | [reference/optimize.md](reference/optimize.md) |
-| `live` | Iterate | Visual variant mode: pick elements in the browser, iterate on alternatives | [reference/live.md](reference/live.md) |
-| `generate [n] [action] [element]` | Iterate | Variants, versions, or alternatives of a named element to choose from in the live browser; no manual picking | [reference/generate.md](reference/generate.md) |
+| `shape [feature]` | Build | Plan UX/UI before writing code | — |
+| `init` | Build | Capture durable product + design context (DESIGN.md primary) | [design-reference/init.md](design-reference/init.md) |
+| `document` | Build | Generate DESIGN.md from existing project code | [design-reference/document.md](design-reference/document.md) |
+| `extract [target]` | Build | Pull reusable tokens and components into design system | — |
+| `critique [target]` | Evaluate | UX design review with heuristic scoring | — |
+| `audit [target]` | Evaluate | Technical quality checks (a11y, perf, responsive) | — |
+| `polish [target]` | Refine | Final quality pass before shipping | — |
+| `bolder [target]` | Refine | Amplify safe or bland designs | — |
+| `quieter [target]` | Refine | Tone down aggressive or overstimulating designs | — |
+| `distill [target]` | Refine | Strip to essence, remove complexity | — |
+| `harden [target]` | Refine | Production-ready: errors, i18n, edge cases | — |
+| `onboard [target]` | Refine | Design first-run flows, empty states, activation | — |
+| `animate [target]` | Enhance | Add purposeful animations and motion | — |
+| `colorize [target]` | Enhance | Add strategic color to monochromatic UIs | — |
+| `typeset [target]` | Enhance | Improve typography hierarchy and fonts | — |
+| `layout [target]` | Enhance | Fix spacing, rhythm, and visual hierarchy | — |
+| `delight [target]` | Enhance | Add personality and memorable touches | — |
+| `overdrive [target]` | Enhance | Push past conventional limits | — |
+| `clarify [target]` | Fix | Improve UX copy, labels, and error messages | — |
+| `adapt [target]` | Fix | Adapt for different devices and screen sizes | — |
+| `optimize [target]` | Fix | Diagnose and fix UI performance | — |
+| `live` | Iterate | Visual variant mode: pick elements in the browser, iterate on alternatives | — |
+| `generate [n] [action] [element]` | Iterate | Variants, versions, or alternatives of a named element to choose from in the live browser; no manual picking | — |
 
 Routing:
 
-- **No argument:** read [routing.md](reference/routing.md) and present its context-aware menu; never auto-run a command.
-- **Explicit or clearly implied request to run a command:** load its reference (native variant on native platforms) and follow it. Ask once if two commands fit.
-- **Workflow or command-selection question:** read [Workflow questions](reference/routing.md#workflow-questions).
-- **Otherwise:** treat the request as general design work. Missing PRODUCT.md routes a new surface or replacement world through init, then new-work; a narrow refinement of existing code proceeds on the incumbent implementation as `reading PRODUCT.md/DESIGN.md` directs, offering init afterward rather than blocking on it.
-- `teach` aliases `init`. `shape` owns task discovery, then enters new-work only for visual-world and surface-concept decisions.
+- **No argument:** present a context-aware menu of the commands above; never auto-run one.
+- **Explicit or clearly implied request to run a command:** follow its row in the table plus the principles in this file. Ask once if two commands fit.
+- **Workflow or command-selection question:** answer from the command table and the Modes section.
+- **Otherwise:** treat the request as general design work. A missing PRODUCT.md routes a new surface or replacement world through init; a narrow refinement of existing code proceeds on the incumbent implementation as `reading PRODUCT.md/DESIGN.md` directs, offering init afterward rather than blocking on it.
 
-After init writes PRODUCT.md, resume without rerunning `reading PRODUCT.md/DESIGN.md`; init loads the native platform reference itself when the platform it recorded is `ios`, `android`, or `adaptive`.
+After init writes PRODUCT.md, resume without rerunning `reading PRODUCT.md/DESIGN.md`.
 
 
 **Hooks:** `/design-system` manages the design detector hook for this project (auto-runs the detector after UI file edits and surfaces findings).
