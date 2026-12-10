@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^25.9.9",
+    "@types/node": "^26.6.11",
     "@types/turndown": "^5.0.6",
     "@vitest/coverage-v8": "^4.1.12",
     "solid-js": "^1.9.12",
