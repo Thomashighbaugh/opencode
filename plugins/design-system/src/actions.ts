@@ -109,6 +109,10 @@ function createDesignMd(target?: string): { ok: boolean; output: string; error?:
 
 ## Visual Direction
 - Tone: (quiet / bold / playful / technical)
+- Personality: (precision and density / warmth and approachability / sophistication and trust / boldness and clarity / utility / data and analysis)
+- Foundation: (warm / cool / neutral / tinted)
+- Depth strategy, pick one: (borders only / subtle shadows / layered shadows / surface shifts)
+- Signature: (one element only this product would have)
 - Color strategy: (describe)
 - Typography approach: (describe)
 - Photography stance: (real photographs over illustration)
@@ -118,6 +122,24 @@ function createDesignMd(target?: string): { ok: boolean; output: string; error?:
 - Real icon reference: (if any)
 - Edge treatment: equal left/right content edges
 - Hover micro-interactions: lift 2px cards, photo zoom 1.02-1.03, button step on hover
+
+## Tokens
+- Spacing: base (4px / 8px), scale (e.g. 4, 8, 12, 16, 24, 32)
+- Text: primary, secondary, tertiary, muted
+- Surfaces: base plus elevation steps a few points of lightness apart
+- Border: (low-opacity rgba)
+- Accent: (one, about 10% of the screen)
+- Semantic: destructive, warning, success
+- Radius: small (inputs, buttons), medium (cards), large (modals)
+- Type: face, scale ratio (1.2 / 1.25 / 1.333) from a 14 or 16px base, weights
+- Motion: under 300ms, ease-out cubic-bezier(0.23, 1, 0.32, 1)
+
+## Patterns
+Record a component once it is used twice, with its measured values, e.g. Button primary: 36px height, 12px 16px padding, 6px radius, 14px/500.
+
+## Decisions
+| Decision | Rationale | Date |
+|---|---|---|
 
 ## Constraints
 - No shader scenes on non-tech pages
@@ -148,11 +170,11 @@ function skillDispatch(skillName: string, subcommand: string, target?: string): 
     } catch {
       playbook = "(bundled playbook unavailable)"
     }
-    // Inline the command-specific reference when available so the agent has
-    // concrete, codebase-examining instructions (init/document were missing
-    // their reference files before, causing inference-only output).
+    // Inline the command's bundled reference (design-reference/<command>.md)
+    // when one exists, so the agent gets the concrete procedure and not only
+    // the one-line table row. Commands without one get the playbook alone.
     let reference = ""
-    const refName = subcommand === "document" ? "document" : subcommand === "init" ? "init" : null
+    const refName = /^[a-z]+(?:-[a-z]+)*$/.test(subcommand) ? subcommand : null
     if (refName) {
       try {
         const refPath = path.join(path.dirname(new URL(import.meta.url).pathname), "design-reference", `${refName}.md`)

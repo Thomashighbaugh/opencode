@@ -485,3 +485,82 @@ describe("social card skills", () => {
     fs.rmSync(ctx.location.directory, { recursive: true, force: true })
   })
 })
+
+// ── Command references (craft guidance adapted from interface-design) ───
+
+describe("design command references", () => {
+  const pluginDir = path.resolve(import.meta.dir, "..")
+  const refDir = path.join(pluginDir, "src", "design-reference")
+  const refs = fs.readdirSync(refDir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""))
+  const skill = fs.readFileSync(path.join(pluginDir, "src", "design-skill.md"), "utf-8")
+  const ADAPTED = ["shape", "layout", "typeset", "colorize", "animate", "polish", "critique", "extract"]
+  const DESIGN = [
+    "shape", "init", "document", "extract", "critique", "audit", "polish",
+    "bolder", "quieter", "distill", "harden", "onboard", "animate",
+    "colorize", "typeset", "layout", "delight", "overdrive", "clarify",
+    "adapt", "optimize", "live", "generate",
+  ]
+
+  test("every reference belongs to a design command and is linked from the table", () => {
+    for (const r of refs) {
+      expect(isDesignCmd(r), r + ".md has no design command").toBe(true)
+      expect(skill, r + ".md is not linked from the command table").toContain("](design-reference/" + r + ".md)")
+    }
+  })
+
+  test("a command with a reference gets it inlined", () => {
+    // The loader used to hard-code init and document; any other reference
+    // file would have shipped and never reached the agent.
+    for (const r of refs) {
+      const out = executeSubcommand(r).output
+      const heading = fs.readFileSync(path.join(refDir, r + ".md"), "utf-8").split("\n")[0]
+      expect(out, r).toContain("COMMAND REFERENCE (" + r + ")")
+      expect(out, r).toContain(heading)
+      expect(out, r).toContain("===== PLAYBOOK =====")
+    }
+  })
+
+  test("a command without a reference gets the playbook alone", () => {
+    for (const c of DESIGN.filter((c) => !refs.includes(c))) {
+      const out = executeSubcommand(c).output
+      expect(out, c).not.toContain("COMMAND REFERENCE")
+      expect(out, c).toContain("===== PLAYBOOK =====")
+    }
+  })
+
+  test("adapted references credit the source and ship its license", () => {
+    expect(fs.existsSync(path.join(refDir, "LICENSE-interface-design"))).toBe(true)
+    for (const r of ADAPTED) {
+      const md = fs.readFileSync(path.join(refDir, r + ".md"), "utf-8")
+      expect(md, r).toContain("interface-design by Damola Akinleye")
+      expect(md, r).toContain("LICENSE-interface-design")
+      expect(md.includes("\u2014"), r + ".md contains an em dash").toBe(false)
+    }
+  })
+
+  test("the playbook and references only name subcommands that exist", () => {
+    // The playbook advertised doctor, foundations, and a detector hook that
+    // the plugin never had.
+    const ids = new Set(buildMenuItems().map((i) => i.id))
+    const texts = [skill, ...refs.map((r) => fs.readFileSync(path.join(refDir, r + ".md"), "utf-8"))]
+    for (const text of texts) {
+      for (const m of text.matchAll(/\/?design-system ([a-z-]+)/g)) {
+        expect(ids.has(m[1]), "names a missing subcommand: " + m[1]).toBe(true)
+      }
+    }
+  })
+
+  test("design-md writes the sections extract records into", () => {
+    const dir = fs.mkdtempSync(path.join("/tmp", "ds-system-"))
+    try {
+      setProjectRoot(dir)
+      expect(executeSubcommand("design-md").ok).toBe(true)
+      const md = fs.readFileSync(path.join(dir, "DESIGN.md"), "utf-8")
+      for (const s of ["## Visual Direction", "Depth strategy", "## Tokens", "## Patterns", "## Decisions", "## Constraints"]) {
+        expect(md, s).toContain(s)
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
