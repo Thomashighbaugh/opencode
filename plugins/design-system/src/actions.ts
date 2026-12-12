@@ -173,6 +173,18 @@ function skillDispatch(skillName: string, subcommand: string, target?: string): 
   }
 }
 
+/** Inline a skill bundled under this plugin's skills/ dir. Null when not bundled. */
+function bundledSkillDispatch(skillName: string, subcommand: string, target?: string): { ok: boolean; output: string; error?: string } | null {
+  const dir = path.join(PLUGIN_DIR, "skills", skillName)
+  const file = path.join(dir, "SKILL.md")
+  if (!fs.existsSync(file)) return null
+  const body = fs.readFileSync(file, "utf-8")
+  return {
+    ok: true,
+    output: `Design-system command: ${subcommand}\nSkill: ${skillName}\nTarget: ${target || "(user-specified)"}\nSkill directory: ${dir}\n\nFollow the skill below. Its relative links (references/, templates/, ../<sibling-skill>/) resolve against the skill directory above; read those files from there.\n\n===== SKILL =====\n${body}\n===== END SKILL =====`,
+  }
+}
+
 /** Dispatch instructions for agent-based subcommands. */
 function agentDispatch(agentName: string, subcommand: string): { ok: boolean; output: string; error?: string } {
   const instructions: Record<string, string> = {
@@ -241,6 +253,10 @@ export function executeSubcommand(
           return bash(runner, [scriptPath, ...(target ? [target] : [])])
         }
       }
+      // Skills bundled in this plugin (skills/<name>/SKILL.md) are inlined, so
+      // the agent never goes looking for them in the global skills/ dir.
+      const bundled = bundledSkillDispatch(action.skill, subcommand, target)
+      if (bundled) return bundled
       const found = findSkillScript(action.skill)
       if (found) {
         return runSkill(action.skill, undefined, target ? [target] : [])

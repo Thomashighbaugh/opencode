@@ -5,7 +5,7 @@
 ## Shape
 
 - **1 primary agent** (`hubs`), the only entry point, plus **31 subagents** (`mode: subagent`).
-- **55 global skills** in `skills/`, **89 bundled by plugins**, **30 registered tools**, **57 hub subcommands** across **11 menus**.
+- **55 global skills** in `skills/`, **91 bundled by plugins**, **30 registered tools**, **57 hub subcommands** across **11 menus**.
 - Hooks own modes, state, caching, and per-turn context injection. Durable knowledge lives in `.opencode/context/`.
 
 **No model is pinned anywhere**, not in this config, agent frontmatter, or profiles. Never choose, pin, or fail over between models. If a subagent fails, escalate to the user.

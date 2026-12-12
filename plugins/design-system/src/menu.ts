@@ -44,6 +44,10 @@
  *   taste      — Run tasteskill finish gate checks
  *   design-md  — Create DESIGN.md describing the front end
  *
+ * Social (bundled skills, vendored from kostja94/social-cards-skills):
+ *   og-image     — 1200x630 Open Graph share images (og-image-generator)
+ *   twitter-card — 1200x675 X/Twitter card images (twitter-card-image-generator)
+ *
  * Delegation (skill/agent targets):
  *   redesign   — Audit and upgrade UI to premium design standards (skill)
  *   icon       — Generate web/PWA/UE icon assets (skill)
@@ -113,6 +117,10 @@ const DESIGN_SYSTEM_MENU_ITEMS: MenuItem[] = [
   { id: "taste", label: "Taste", detail: "Run tasteskill finish gate checks", category: "Taste" },
   { id: "design-md", label: "Design MD", detail: "Create DESIGN.md describing the front end", category: "Taste" },
 
+  // Social
+  { id: "og-image", label: "OG Image", detail: "Generate 1200x630 Open Graph share images (skill)", category: "Social" },
+  { id: "twitter-card", label: "Twitter Card", detail: "Generate 1200x675 X/Twitter card images (skill)", category: "Social" },
+
   // Delegation
   { id: "redesign", label: "Redesign", detail: "Audit and upgrade UI to premium design standards (skill)", category: "Delegation" },
   { id: "icon", label: "Icon", detail: "Generate web/PWA/UE icon assets (skill)", category: "Delegation" },
@@ -130,7 +138,7 @@ export function buildMenuItems(): MenuItem[] {
   return [...DESIGN_SYSTEM_MENU_ITEMS].sort((a, b) => {
     const catOrder: Record<string, number> = {
       Steer: 0, Evaluate: 1, Refine: 2, Enhance: 3, Fix: 4, Iterate: 5,
-      Taste: 6, Delegation: 7,
+      Taste: 6, Social: 7, Delegation: 8,
     }
     const ca = catOrder[a.category] ?? 99
     const cb = catOrder[b.category] ?? 99
@@ -202,6 +210,8 @@ export function actionFor(id: string): {
   // Skill delegations
   if (id === "redesign") return { type: "skill", skill: "redesign-existing-projects" }
   if (id === "icon") return { type: "skill", skill: "icon-generator" }
+  if (id === "og-image") return { type: "skill", skill: "og-image-generator" }
+  if (id === "twitter-card") return { type: "skill", skill: "twitter-card-image-generator" }
 
   // Agent delegations
   if (id === "designer") return { type: "agent", agent: "@designer" }

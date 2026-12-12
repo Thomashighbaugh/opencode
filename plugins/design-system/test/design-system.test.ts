@@ -59,9 +59,9 @@ describe("config defaults", () => {
 // ── Menu items ──────────────────────────────────────────────────────────
 
 describe("menu items", () => {
-  test("returns exactly 29 subcommands", () => {
+  test("returns exactly 31 subcommands", () => {
     const items = buildMenuItems()
-    expect(items.length).toBe(29)
+    expect(items.length).toBe(31)
   })
 
   test("every item has id, label, detail, category", () => {
@@ -127,7 +127,7 @@ describe("menu items", () => {
   test("categories cover all expected groups", () => {
     const cats = new Set(buildMenuItems().map((it) => it.category))
     expect(cats).toEqual(
-      new Set(["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Taste", "Delegation"]),
+      new Set(["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Taste", "Social", "Delegation"]),
     )
   })
 
@@ -155,7 +155,7 @@ describe("menu items", () => {
 describe("formatMenu", () => {
   test("groups items under category headers", () => {
     const out = formatMenu(buildMenuItems())
-    for (const cat of ["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Taste", "Delegation"]) {
+    for (const cat of ["Steer", "Evaluate", "Refine", "Enhance", "Fix", "Iterate", "Taste", "Social", "Delegation"]) {
       expect(out).toContain(`\n## ${cat}`)
     }
   })
@@ -398,5 +398,90 @@ describe("setProjectRoot", () => {
       fs.rmSync(dir1, { recursive: true, force: true })
       fs.rmSync(dir2, { recursive: true, force: true })
     }
+  })
+})
+
+// ── Social card skills (vendored from kostja94/social-cards-skills) ─────
+
+describe("social card skills", () => {
+  const pluginDir = path.resolve(import.meta.dir, "..")
+  const SOCIAL: Array<[string, string]> = [
+    ["og-image", "og-image-generator"],
+    ["twitter-card", "twitter-card-image-generator"],
+  ]
+
+  test("each subcommand is a Social menu entry mapped to its bundled skill", () => {
+    const items = buildMenuItems()
+    for (const [id, skill] of SOCIAL) {
+      const it = items.find((i) => i.id === id)
+      expect(it?.category).toBe("Social")
+      expect(actionFor(id)).toEqual({ type: "skill", skill })
+      expect(expandSubcommand(id)).toContain(`Skill: ${skill}`)
+    }
+  })
+
+  test("Social sits before Delegation in menu order", () => {
+    const cats = buildMenuItems().map((i) => i.category)
+    expect(cats.lastIndexOf("Social")).toBeLessThan(cats.indexOf("Delegation"))
+  })
+
+  test("each skill is bundled with frontmatter naming its directory", () => {
+    for (const [, skill] of SOCIAL) {
+      const md = fs.readFileSync(path.join(pluginDir, "skills", skill, "SKILL.md"), "utf-8")
+      const fm = md.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ""
+      expect(fm.match(/^name:\s*(.+)$/m)?.[1]?.trim()).toBe(skill)
+      expect((fm.match(/^description:\s*(.+)$/m)?.[1] ?? "").length).toBeGreaterThan(0)
+      expect(fs.existsSync(path.join(pluginDir, "skills", skill, "LICENSE"))).toBe(true)
+    }
+  })
+
+  test("every relative link in the skills and their references resolves", () => {
+    const dead: string[] = []
+    for (const [, skill] of SOCIAL) {
+      const dir = path.join(pluginDir, "skills", skill)
+      const refDir = path.join(dir, "references")
+      const files = [path.join(dir, "SKILL.md"), ...(fs.existsSync(refDir) ? fs.readdirSync(refDir).filter((f) => f.endsWith(".md")).map((f) => path.join(refDir, f)) : [])]
+      for (const file of files) {
+        const md = fs.readFileSync(file, "utf-8")
+        for (const m of md.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+          const link = m[1]
+          if (/^[a-z]+:/i.test(link)) continue
+          if (!fs.existsSync(path.resolve(path.dirname(file), link))) dead.push(`${path.relative(pluginDir, file)} -> ${link}`)
+        }
+      }
+    }
+    expect(dead, dead.join("\n")).toEqual([])
+  })
+
+  test("executeSubcommand inlines the bundled skill with its directory", () => {
+    for (const [id, skill] of SOCIAL) {
+      const r = executeSubcommand(id, "https://example.com/blog/post")
+      expect(r.ok).toBe(true)
+      expect(r.output).toContain(`Skill: ${skill}`)
+      expect(r.output).toContain(`Skill directory: ${path.join(pluginDir, "skills", skill)}`)
+      expect(r.output).toContain(`name: ${skill}`)
+      expect(r.output).toContain("Target: https://example.com/blog/post")
+      // Must not send the agent to the global skills/ dir, where they do not exist.
+      expect(r.output).not.toContain(`Load and follow skills/${skill}`)
+    }
+  })
+
+  test("plugin setup registers both skills", async () => {
+    const added: any[] = []
+    const ctx = {
+      skill: { transform: async (fn: any) => fn({ add: (s: any) => added.push(s) }) },
+      location: { directory: fs.mkdtempSync(path.join("/tmp", "ds-setup-")) },
+    }
+    const plugin = (await import("../index.ts")).default
+    const cleanup = await plugin.setup(ctx)
+    await cleanup?.()
+    const ids = added.map((s) => s.id)
+    for (const [, skill] of SOCIAL) {
+      expect(ids).toContain(skill)
+      const entry = added.find((s) => s.id === skill)
+      expect(entry.path).toBe(path.join(pluginDir, "skills", skill, "SKILL.md"))
+      expect(entry.content).toContain(`name: ${skill}`)
+    }
+    fs.rmSync(ctx.location.directory, { recursive: true, force: true })
   })
 })

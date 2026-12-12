@@ -8,7 +8,8 @@
  * typeset, layout, delight, overdrive, clarify, adapt, optimize, live,
  * generate), anti-slop taste checks (taste-skill gate), DESIGN.md
  * creation, documentation (docs, readme, writer, agents-md), and skill/agent
- * delegation (redesign, icon, designer, frontend-design).
+ * delegation (redesign, icon, designer, frontend-design), and social share
+ * images (og-image, twitter-card) from bundled skills.
  *
  * Feature flags (all default true, env-overridable):
  *   DESIGN_TASTE_GATE, DESIGN_COMMANDS, DESIGN_AGENT_DELEGATION,
@@ -48,6 +49,8 @@ export default {
   async setup(ctx: any) {
     await registerBundledSkill(ctx, "antislop-ui")
     await registerBundledSkill(ctx, "taste-skill")
+    await registerBundledSkill(ctx, "og-image-generator")
+    await registerBundledSkill(ctx, "twitter-card-image-generator")
     if (ctx?.agent?.transform) {
       await ctx.agent.transform((editor: any) => {
         registerAgents(editor)
@@ -73,7 +76,7 @@ export default {
                 properties: {
                   subcommand: {
                     type: "string",
-                    description: "Design subcommand to execute (shape, critique, audit, polish, taste, design-md, redesign, icon, designer, docs, readme, writer, agents-md, ...)",
+                    description: "Design subcommand to execute (shape, critique, audit, polish, taste, design-md, redesign, icon, og-image, twitter-card, designer, ...)",
                   },
                   target: {
                     type: "string",
