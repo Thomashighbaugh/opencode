@@ -19,7 +19,8 @@ Core principles:
 
 1. Read existing PRODUCT.md and DESIGN.md directly from the project root (if present). There is no external context binary; load the files yourself and follow their directives. Do not rerun once loaded.
 2. Follow the command's bundled reference when it has one (the last column of the command table); design_system inlines it with this playbook. Otherwise follow its row in the command table and the principles in this file. Inspect target and incumbent visual truth before editing. When the app cannot run, start with committed visual-regression goldens or screenshot fixtures; verify target and freshness against current tokens, CSS, components, or assets, resolve conflicts, and compare theme/variant captures.
-3. Apply the quality floor before any UI edit: finish the job, keep the committed world, and verify by looking at the rendered result. Planning-only work does not need a UI pass.
+3. Apply the aesthetic rule (design-antislop.md, DS-1 to DS-5), which design_system inlines with every command. Each default it lists for type, color, layout, and motion needs a written reason, a pinned brief, a DESIGN.md entry, or a platform convention before it ships.
+4. Apply the quality floor before any UI edit: finish the job, keep the committed world, and verify by looking at the rendered result. Planning-only work does not need a UI pass.
 
 ## How to design
 

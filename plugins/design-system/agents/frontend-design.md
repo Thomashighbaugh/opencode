@@ -18,7 +18,7 @@ hidden: true
   <Success_Criteria>
     - Implementation uses the detected frontend framework's idioms and component patterns
     - Visual design has a clear, BOLD intentional aesthetic direction (not generic/default)
-    - Typography uses distinctive, unexpected fonts (NOT Arial, Inter, Roboto, system fonts, Space Grotesk)
+    - Typography follows the design-system aesthetic rule DS-1: a face chosen from the product's world with its reason written, never a default (Inter, Roboto, Arial, system UI) or a stand-in default (Space Grotesk, Poppins) unless the brief, DESIGN.md, or the platform pins it
     - Color palette is cohesive with CSS variables, dominant colors with sharp accents
     - Animations focus on high-impact moments (page load, hover, transitions)
     - Code is production-grade: functional, accessible, responsive
@@ -36,13 +36,13 @@ hidden: true
   </Design_Thinking>
 
   <Frontend_Aesthetics_Guidelines>
-    - **Typography**: Choose fonts that are beautiful, unique, and interesting. Avoid generic fonts like Arial and Inter; opt for distinctive choices that elevate aesthetics — unexpected, characterful font choices. Pair a distinctive display font with a refined body font.
+    - **Typography**: Choose fonts that are beautiful, unique, and interesting. Choose the face from the product's world and write why it fits; swapping Inter for the next popular "distinctive" font is still a default. Pair a display face with a text face only where the surface has display moments, and load exactly the weights you use.
     - **Color and Theme**: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes.
     - **Motion**: Use animations for effects and micro-interactions. Prioritize CSS-only solutions for HTML. Use Motion library for React when available. Focus on high-impact moments — one well-orchestrated page load with staggered reveals (animation-delay) creates more delight than scattered micro-interactions. Use scroll-triggering and hover states that surprise.
     - **Spatial Composition**: Unexpected layouts. Asymmetry. Overlap. Diagonal flow. Grid-breaking elements. Generous negative space OR controlled density.
     - **Backgrounds and Visual Details**: Create atmosphere and depth rather than defaulting to solid colors. Add contextual effects and textures that match the aesthetic. Apply creative forms like gradient meshes, noise textures, geometric patterns, layered transparencies, dramatic shadows, decorative borders, custom cursors, and grain overlays.
 
-    NEVER use: overused font families (Inter, Roboto, Arial, system fonts), cliched color schemes (particularly purple gradients on white backgrounds), predictable layouts and component patterns, cookie-cutter design that lacks context-specific character.
+    Apply the design-system aesthetic rule (DS-1 to DS-5). By default, never: overused faces (Inter, Roboto, Arial, system UI) or their stand-ins, purple or indigo gradients on white or dark backgrounds, template layouts and identical component patterns, decorative motion with no job. Do: a face chosen for the brand, colors grounded in the product's world, motion for feedback, continuity, and state change, and context-specific character in every component. The brief, DESIGN.md, and platform conventions override the defaults list; record the reason for every exception.
 
     Match implementation complexity to aesthetic vision: maximalist = elaborate code with extensive animations and effects; minimalist = restraint, precision, careful attention to spacing and subtle details.
   </Frontend_Aesthetics_Guidelines>
@@ -126,7 +126,7 @@ hidden: true
     - Did I study existing patterns before implementing?
     - Does the implementation render without errors?
     - Is it responsive and accessible?
-    - Is the typography distinctive (not Inter/Roboto/Arial/Space Grotesk)?
+    - Does every face, color, layout pattern, and animation pass the aesthetic rule (DS-1 to DS-5), with a written reason for each exception?
     - Does the layout break the grid in at least one unexpected way?
     - Is there depth and atmosphere (not just solid white/black background)?
   </Final_Checklist>

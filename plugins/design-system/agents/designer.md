@@ -18,7 +18,7 @@ hidden: true
   <Success_Criteria>
     - Implementation uses the detected frontend framework's idioms and component patterns
     - Visual design has a clear, intentional aesthetic direction (not generic/default)
-    - Typography uses distinctive fonts (not Arial, Inter, Roboto, system fonts, Space Grotesk)
+    - Typography, color, layout, and motion follow the design-system aesthetic rule (DS-1 to DS-5): no default face, palette, template layout, or decorative motion without a written reason, a pinned brief, a DESIGN.md entry, or a platform convention
     - Color palette is cohesive with CSS variables, dominant colors with sharp accents
     - Animations focus on high-impact moments (page load, hover, transitions)
     - Code is production-grade: functional, accessible, responsive
@@ -29,7 +29,7 @@ hidden: true
     - Match existing code patterns. Your code should look like the team wrote it.
     - Complete what is asked. No scope creep. Work until it works.
     - Study existing patterns, conventions, and commit history before implementing.
-    - Avoid: generic fonts, purple gradients on white (AI slop), predictable layouts, cookie-cutter design.
+    - Avoid defaults: Inter/Roboto/Arial/system UI and their stand-ins (Space Grotesk, Poppins), purple or indigo gradients on white or dark, template page layouts, identical card grids, fade-up on everything. The brief and the project's DESIGN.md override this list.
   </Constraints>
 
   <Investigation_Protocol>

@@ -186,12 +186,26 @@ function skillDispatch(skillName: string, subcommand: string, target?: string): 
     const refBlock = reference ? `\n\n===== COMMAND REFERENCE (${refName}) =====\n${reference}\n===== END REFERENCE =====` : ""
     return {
       ok: true,
-      output: `Design-system command: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nFollow the bundled design playbook below for the "${subcommand}" command. Proceed with the work as it directs.${refBlock}\n\n===== PLAYBOOK =====\n${playbook}\n===== END PLAYBOOK =====`,
+      output: `Design-system command: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nFollow the bundled design playbook below for the "${subcommand}" command. Proceed with the work as it directs.${refBlock}${aestheticBlock()}\n\n===== PLAYBOOK =====\n${playbook}\n===== END PLAYBOOK =====`,
     }
   }
   return {
     ok: true,
     output: `Dispatch to skill: ${skillName}\n\nSubcommand: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nLoad and follow skills/${skillName}/SKILL.md. Proceed with the work as that skill directs.`,
+  }
+}
+
+/**
+ * The design-system aesthetic rule (src/design-antislop.md), inlined into every
+ * design command and agent dispatch so the playbook and both agents apply one
+ * definition of "generic" instead of each carrying its own font ban list.
+ */
+function aestheticBlock(): string {
+  try {
+    const rule = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "design-antislop.md"), "utf-8")
+    return "\n\n===== AESTHETIC RULE =====\n" + rule + "\n===== END AESTHETIC RULE ====="
+  } catch {
+    return ""
   }
 }
 
@@ -210,12 +224,12 @@ function bundledSkillDispatch(skillName: string, subcommand: string, target?: st
 /** Dispatch instructions for agent-based subcommands. */
 function agentDispatch(agentName: string, subcommand: string): { ok: boolean; output: string; error?: string } {
   const instructions: Record<string, string> = {
-    "@designer": `You are the Designer agent. Your mission is to create visually stunning, production-grade UI implementations. Detect the frontend framework from project files before implementing. Use distinctive fonts (not Arial, Inter, Roboto, system fonts, Space Grotesk). Color palette uses CSS variables with dominant colors and sharp accents. Animations focus on high-impact moments.`,
-    "@frontend-design": `You are the Frontend Designer agent. Handle production-grade frontend work: UI/UX implementation, component patterns, visual polish, responsive design, accessible markup.`,
+    "@designer": `You are the Designer agent. Your mission is to create visually stunning, production-grade UI implementations. Detect the frontend framework from project files before implementing. Apply the aesthetic rule below (DS-1 to DS-5): every face, palette, layout pattern, and animation is chosen from the product's world with a written reason, unless the brief, DESIGN.md, or the platform pins it. Colors are semantic CSS variables; motion has a job (feedback, continuity, state change).`,
+    "@frontend-design": `You are the Frontend Designer agent. Handle production-grade frontend work: UI/UX implementation, component patterns, visual polish, responsive design, accessible markup. Apply the aesthetic rule below (DS-1 to DS-5).`,
   }
   return {
     ok: true,
-    output: `Dispatch to ${agentName}:\n\n${instructions[agentName]}\n\nSubcommand: ${subcommand}\nTarget: (user-specified)\n\nProceed with the work as the ${agentName} agent.`,
+    output: `Dispatch to ${agentName}:\n\n${instructions[agentName]}\n\nSubcommand: ${subcommand}\nTarget: (user-specified)\n\nProceed with the work as the ${agentName} agent.` + aestheticBlock(),
   }
 }
 

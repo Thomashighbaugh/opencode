@@ -550,6 +550,40 @@ describe("design command references", () => {
     }
   })
 
+  test("the aesthetic rule is inlined into every design command and agent dispatch", () => {
+    const ruleFile = path.join(pluginDir, "src", "design-antislop.md")
+    const heading = fs.readFileSync(ruleFile, "utf-8").split("\n")[0]
+    for (const c of DESIGN) {
+      const out = executeSubcommand(c).output
+      expect(out, c).toContain("===== AESTHETIC RULE =====")
+      expect(out, c).toContain(heading)
+    }
+    for (const a of ["designer", "frontend-design"]) {
+      expect(executeSubcommand(a).output, a).toContain(heading)
+    }
+  })
+
+  test("the aesthetic rule covers the five areas and keeps its exceptions", () => {
+    const rule = fs.readFileSync(path.join(pluginDir, "src", "design-antislop.md"), "utf-8")
+    for (const s of ["## DS-1 Typography", "## DS-2 Color", "## DS-3 Layout and components", "## DS-4 Motion", "## DS-5 Context-specific character", "## Delivery check"]) {
+      expect(rule, s).toContain(s)
+    }
+    // A flat font ban contradicts the brief-wins principle and native platforms.
+    expect(rule).toContain("The brief pins it")
+    expect(rule).toContain("Roboto on native Android")
+    for (const r of ["R-01", "R-05", "R-06", "R-19"]) expect(rule, r).toContain(r)
+    expect(rule.includes("\u2014"), "rule contains an em dash").toBe(false)
+  })
+
+  test("the design agents defer to the rule instead of a flat font ban", () => {
+    for (const a of ["designer", "frontend-design"]) {
+      const md = fs.readFileSync(path.join(pluginDir, "agents", a + ".md"), "utf-8")
+      expect(md, a).toContain("DS-1")
+      expect(md.toLowerCase(), a).not.toContain("(not arial, inter")
+      expect(md, a).not.toContain("NEVER use: overused")
+    }
+  })
+
   test("design-md writes the sections extract records into", () => {
     const dir = fs.mkdtempSync(path.join("/tmp", "ds-system-"))
     try {
