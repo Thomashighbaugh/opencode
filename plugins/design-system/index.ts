@@ -80,7 +80,7 @@ export default {
                   },
                   target: {
                     type: "string",
-                    description: "Optional target path, URL, or element selector",
+                    description: "Optional. Narrows the scope to a path, URL, or element. Omit it to work on the current project (its uncommitted UI changes, else its UI files).",
                   },
                 },
                 required: ["subcommand"],

@@ -2,11 +2,11 @@
 
 Adapted from interface-design by Damola Akinleye (MIT, see LICENSE-interface-design).
 
-Fast, diff-scoped, and behavior-preserving. If a fix turns into a rebuild, stop and hand it to design-system critique.
+Fast, scoped, and behavior-preserving. The scope is the Scope block design_system prints: the project's uncommitted UI changes when there are any, otherwise the project's UI. Never ask the user which page to polish. If a fix turns into a rebuild, stop and hand it to design-system critique.
 
 ## Pass 1: squint at the rendered UI
 
-Screenshot it first. Slop is compositional, so line-by-line reading misses it. In order of how much each one gives away:
+Render it first: start the dev command from the Scope block and screenshot the pages in scope with the browse tools at desktop and mobile widths. If nothing runs, read the components and styles in scope. Slop is compositional, so line-by-line reading misses it. In order of how much each one gives away:
 
 1. No focal point -> make the one thing the user came for dominate through size, weight, contrast, or isolation; demote the rest.
 2. Flat hierarchy -> tiers from weight plus a four-step text color ramp, not size alone.
@@ -14,7 +14,7 @@ Screenshot it first. Slop is compositional, so line-by-line reading misses it. I
 4. Timid color -> one accent at about 10%, the rest structural neutrals.
 5. Borders doing the work of space -> spacing and surface steps; lines only where separation needs one.
 
-## Pass 2: scan the diff
+## Pass 2: scan the code in scope
 
 - Tokens and color: generic names or inline hex -> semantic tokens; competing accents -> one; decorative gradients -> remove or give them a meaning; a hue per surface -> one hue, shifting lightness.
 - Typography: a default face where a direction exists -> the chosen face; size-only tiers -> add weight and color; slack tracking on large headings -> tighten; updating numbers -> tabular-nums.
@@ -36,7 +36,7 @@ A wholly missing empty, loading, or error state is build work. Note it for criti
 
 - A bold or unusual choice that is clearly motivated. Distinctive is the goal.
 - An intentional deviation with a reason, such as a heavier border on a focal card.
-- Anything outside the diff, unless the user asks.
+- Anything outside the Scope block, unless the user asks.
 - Anything a linter or formatter owns.
 - Choices DESIGN.md already records.
 

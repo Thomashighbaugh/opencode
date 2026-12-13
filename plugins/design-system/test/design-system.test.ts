@@ -460,7 +460,7 @@ describe("social card skills", () => {
       expect(r.output).toContain(`Skill: ${skill}`)
       expect(r.output).toContain(`Skill directory: ${path.join(pluginDir, "skills", skill)}`)
       expect(r.output).toContain(`name: ${skill}`)
-      expect(r.output).toContain("Target: https://example.com/blog/post")
+      expect(r.output).toContain("Scope: https://example.com/blog/post (named by the user)")
       // Must not send the agent to the global skills/ dir, where they do not exist.
       expect(r.output).not.toContain(`Load and follow skills/${skill}`)
     }

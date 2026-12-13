@@ -158,6 +158,110 @@ Record a component once it is used twice, with its measured values, e.g. Button 
   }
 }
 
+// ── Scope: the project design_system runs in ──────────────────────────────
+// Upstream skills assume the user names a page, a component, or a branch diff.
+// Here an omitted target means this project: its uncommitted UI changes when
+// there are any, otherwise its UI files, plus how to render it.
+
+const UI_FILE = /\.(tsx|jsx|vue|svelte|astro|html?|css|scss|sass|less|styl|mdx)$/i
+const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build", "out", ".next", ".nuxt", ".svelte-kit", ".output", ".vercel", "coverage", ".opencode", ".turbo", ".cache", "vendor"])
+const SCOPE_LIST_MAX = 40
+
+function listUiFiles(root: string, max = 400): string[] {
+  const found: string[] = []
+  const walk = (dir: string, depth: number) => {
+    if (depth > 8 || found.length >= max) return
+    let entries: fs.Dirent[]
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch { return }
+    for (const e of entries) {
+      if (found.length >= max) return
+      if (e.isDirectory()) {
+        if (!SKIP_DIRS.has(e.name) && !e.name.startsWith(".")) walk(path.join(dir, e.name), depth + 1)
+      } else if (UI_FILE.test(e.name)) {
+        found.push(path.relative(root, path.join(dir, e.name)))
+      }
+    }
+  }
+  walk(root, 0)
+  return found.sort()
+}
+
+/** Uncommitted UI files under root, relative to root. Empty outside a git repo. */
+function changedUiFiles(root: string): string[] {
+  const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf-8", timeout: 10000, stdio: ["ignore", "pipe", "ignore"] })
+  try {
+    // Porcelain paths are relative to the repo top, not to cwd.
+    const top = git(["rev-parse", "--show-toplevel"]).trim()
+    const out = git(["status", "--porcelain", "--untracked-files=all", "--", "."])
+    return out
+      .split("\n")
+      .map((l) => l.slice(3).trim())
+      .filter(Boolean)
+      .map((p) => (p.includes(" -> ") ? p.split(" -> ")[1] : p).replace(/^"|"$/g, ""))
+      .map((p) => path.relative(root, path.join(top, p)))
+      .filter((p) => !p.startsWith("..") && UI_FILE.test(p) && !p.split(path.sep).some((s) => SKIP_DIRS.has(s)))
+      .filter((p) => fs.existsSync(path.join(root, p)))
+      .sort()
+  } catch {
+    return []
+  }
+}
+
+/** The command that serves the project for screenshots, from package.json. */
+function devCommand(root: string): string | null {
+  let scripts: Record<string, string> = {}
+  try {
+    scripts = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf-8")).scripts ?? {}
+  } catch {
+    return null
+  }
+  const name = ["dev", "start", "preview", "storybook"].find((s) => scripts[s])
+  if (!name) return null
+  const has = (f: string) => fs.existsSync(path.join(root, f))
+  if (has("pnpm-lock.yaml")) return "pnpm " + name
+  if (has("yarn.lock")) return "yarn " + name
+  if (has("bun.lock") || has("bun.lockb")) return "bun run " + name
+  return "npm run " + name
+}
+
+function listBlock(label: string, files: string[]): string[] {
+  const out = [label]
+  for (const f of files.slice(0, SCOPE_LIST_MAX)) out.push("  - " + f)
+  if (files.length > SCOPE_LIST_MAX) out.push("  - ... " + (files.length - SCOPE_LIST_MAX) + " more (glob for the rest)")
+  return out
+}
+
+/** The scope block every dispatch carries. Never asks the user for a target. */
+export function resolveScope(target?: string): string {
+  const root = PROJECT_ROOT
+  const lines: string[] = []
+  if (target && target.trim()) {
+    lines.push("Scope: " + target.trim() + " (named by the user), in the project at " + root)
+  } else {
+    lines.push("Scope: the project at " + root + ". No target was given, so this project is the target. Do not ask the user for a page, path, or URL.")
+    const changed = changedUiFiles(root)
+    if (changed.length) {
+      lines.push(...listBlock("Uncommitted UI changes (" + changed.length + "), work on these first:", changed))
+    } else {
+      const ui = listUiFiles(root)
+      if (ui.length) {
+        lines.push(...listBlock("No uncommitted UI changes, so the scope is the project's UI (" + ui.length + (ui.length >= 400 ? "+" : "") + " files):", ui))
+      } else {
+        lines.push("No UI files found under this directory. Report that and stop; do not ask for a target.")
+      }
+    }
+  }
+  const dev = devCommand(root)
+  lines.push(
+    dev
+      ? "Render: run " + dev + " in the background from " + root + ", then screenshot the pages in scope with the browse tools at desktop and mobile widths."
+      : "Render: no dev script in package.json. Open the HTML entry point with the browse tools if there is one; otherwise judge from the components and styles in scope.",
+  )
+  const ctxFiles = ["PRODUCT.md", "DESIGN.md"].map((f) => f + (fs.existsSync(path.join(root, f)) ? " present" : " absent"))
+  lines.push("Project context: " + ctxFiles.join(", ") + ".")
+  return lines.join("\n")
+}
+
 /** Dispatch instructions for skill-based subcommands that have no runnable script. */
 function skillDispatch(skillName: string, subcommand: string, target?: string): { ok: boolean; output: string; error?: string } {
   if (skillName === "design") {
@@ -186,12 +290,12 @@ function skillDispatch(skillName: string, subcommand: string, target?: string): 
     const refBlock = reference ? `\n\n===== COMMAND REFERENCE (${refName}) =====\n${reference}\n===== END REFERENCE =====` : ""
     return {
       ok: true,
-      output: `Design-system command: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nFollow the bundled design playbook below for the "${subcommand}" command. Proceed with the work as it directs.${refBlock}${aestheticBlock()}\n\n===== PLAYBOOK =====\n${playbook}\n===== END PLAYBOOK =====`,
+      output: `Design-system command: ${subcommand}\n${resolveScope(target)}\n\nFollow the bundled design playbook below for the "${subcommand}" command. Proceed with the work as it directs.${refBlock}${aestheticBlock()}\n\n===== PLAYBOOK =====\n${playbook}\n===== END PLAYBOOK =====`,
     }
   }
   return {
     ok: true,
-    output: `Dispatch to skill: ${skillName}\n\nSubcommand: ${subcommand}\nTarget: ${target || "(user-specified)"}\n\nLoad and follow skills/${skillName}/SKILL.md. Proceed with the work as that skill directs.`,
+    output: `Dispatch to skill: ${skillName}\n\nSubcommand: ${subcommand}\n${resolveScope(target)}\n\nLoad and follow skills/${skillName}/SKILL.md. Proceed with the work as that skill directs.`,
   }
 }
 
@@ -217,19 +321,19 @@ function bundledSkillDispatch(skillName: string, subcommand: string, target?: st
   const body = fs.readFileSync(file, "utf-8")
   return {
     ok: true,
-    output: `Design-system command: ${subcommand}\nSkill: ${skillName}\nTarget: ${target || "(user-specified)"}\nSkill directory: ${dir}\n\nFollow the skill below. Its relative links (references/, templates/, ../<sibling-skill>/) resolve against the skill directory above; read those files from there.\n\n===== SKILL =====\n${body}\n===== END SKILL =====`,
+    output: `Design-system command: ${subcommand}\nSkill: ${skillName}\n${resolveScope(target)}\nSkill directory: ${dir}\n\nFollow the skill below. Its relative links (references/, templates/, ../<sibling-skill>/) resolve against the skill directory above; read those files from there.\n\n===== SKILL =====\n${body}\n===== END SKILL =====`,
   }
 }
 
 /** Dispatch instructions for agent-based subcommands. */
-function agentDispatch(agentName: string, subcommand: string): { ok: boolean; output: string; error?: string } {
+function agentDispatch(agentName: string, subcommand: string, target?: string): { ok: boolean; output: string; error?: string } {
   const instructions: Record<string, string> = {
     "@designer": `You are the Designer agent. Your mission is to create visually stunning, production-grade UI implementations. Detect the frontend framework from project files before implementing. Apply the aesthetic rule below (DS-1 to DS-5): every face, palette, layout pattern, and animation is chosen from the product's world with a written reason, unless the brief, DESIGN.md, or the platform pins it. Colors are semantic CSS variables; motion has a job (feedback, continuity, state change).`,
     "@frontend-design": `You are the Frontend Designer agent. Handle production-grade frontend work: UI/UX implementation, component patterns, visual polish, responsive design, accessible markup. Apply the aesthetic rule below (DS-1 to DS-5).`,
   }
   return {
     ok: true,
-    output: `Dispatch to ${agentName}:\n\n${instructions[agentName]}\n\nSubcommand: ${subcommand}\nTarget: (user-specified)\n\nProceed with the work as the ${agentName} agent.` + aestheticBlock(),
+    output: `Dispatch to ${agentName}:\n\n${instructions[agentName]}\n\nSubcommand: ${subcommand}\n${resolveScope(target)}\n\nProceed with the work as the ${agentName} agent.` + aestheticBlock(),
   }
 }
 
@@ -304,7 +408,7 @@ export function executeSubcommand(
       if (!action.agent) {
         return { ok: false, output: "", error: `No agent for ${subcommand}` }
       }
-      return agentDispatch(action.agent, subcommand)
+      return agentDispatch(action.agent, subcommand, target)
 
     case "inline":
       if (action.command === "design-md") {

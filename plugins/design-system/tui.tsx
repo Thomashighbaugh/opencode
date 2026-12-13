@@ -7,12 +7,15 @@
  */
 import { createEffect, createSignal, onCleanup } from "solid-js"
 import { buildMenuItems, expandSubcommand, formatMenu } from "./src/menu.ts"
-import { executeSubcommand } from "./src/actions.ts"
+import { executeSubcommand, setProjectRoot } from "./src/actions.ts"
 
 export default {
   id: "design_system_tui",
   setup(ctx: any) {
     const directory: string = ctx?.location?.directory ?? process.cwd()
+    // The TUI loads as its own entry: without this, scope resolved against the
+    // process cwd instead of the project the menu was opened in.
+    setProjectRoot(directory)
 
     const [line, setLine] = createSignal("design-system · —")
 
@@ -143,7 +146,7 @@ export default {
         // subcommand, so one-shot actions stay one keystroke.
         const task = await (ctx.ui.dialog.prompt as any)({
           title: `${choice} - instructions`,
-          placeholder: "Target or instructions (Enter to run, Esc to cancel)",
+          placeholder: "Optional extra instructions. Enter runs on this project, Esc cancels",
         })
         if (typeof task !== "string") return
         const extra = String(task).trim()

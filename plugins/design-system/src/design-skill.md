@@ -74,7 +74,8 @@ The craft references (shape, layout, typeset, colorize, polish, critique) are tu
 
 Routing:
 
-- No argument: present a context-aware menu of the commands above; never auto-run one.
+- No command: present a context-aware menu of the commands above; never auto-run one.
+- No target: the target is the project design_system ran in, as its Scope block describes (uncommitted UI changes first, otherwise the project's UI, with the dev command to render it). Never ask the user for a page, path, or URL; [target] in the table only narrows the scope.
 - Explicit or clearly implied request to run a command: follow its row in the table, its bundled reference, and the principles in this file. Ask once if two commands fit.
 - Workflow or command-selection question: answer from the command table and the Modes section.
 - Otherwise: treat the request as general design work. A missing PRODUCT.md routes a new surface or replacement world through init; a narrow refinement of existing code proceeds on the incumbent implementation as PRODUCT.md and DESIGN.md direct, offering init afterward rather than blocking on it.
