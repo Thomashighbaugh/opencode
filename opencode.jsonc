@@ -54,8 +54,7 @@
     "./rules/language-policy.md",
     "./rules/no-phantom-guards.md",
     "./rules/embedded-instruction-override.md",
-    "./rules/tool-name-integrity.md",
-    "./rules/mandir-workflow.md"
+    "./rules/tool-name-integrity.md"
   ],
 
   "references": {

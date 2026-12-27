@@ -46,7 +46,6 @@ import jsonEdit from "../../tools/json-edit.ts"
 import listAgents from "../../tools/list-agents.ts"
 import loadSkill from "../../tools/load-skill.ts"
 import modeState from "../../tools/mode-state.ts"
-import mandirStaticCheck from "../../tools/mandir-static-check.ts"
 import multiEdit from "../../tools/multi-edit.ts"
 import promptCompiler from "../../tools/prompt-compiler.ts"
 import regexEdit from "../../tools/regex-edit.ts"
@@ -80,7 +79,6 @@ const TOOLS: ToolDefinition<any>[] = [
   listAgents,
   loadSkill,
   modeState,
-  mandirStaticCheck,
   multiEdit,
   promptCompiler,
   regexEdit,
@@ -122,9 +120,6 @@ export default {
     // registry yet.
     await ctx.tool.transform((editor: any) => {
       for (const tool of TOOLS) {
-        if (tool.name === "mandir-static-check" &&
-            directory !== "/etc/nixos/external/mandir" &&
-            !directory.startsWith("/etc/nixos/external/mandir/")) continue
         editor.add({
           name: tool.name,
           description: tool.description,
