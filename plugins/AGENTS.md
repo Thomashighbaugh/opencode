@@ -19,7 +19,7 @@ OpenCode plugin system components — hook system plugin for lifecycle events, s
 
 | Directory | Purpose |
 |-----------|---------|
-| `hooks/` | Hook system — V2 adapter (`index.ts`) over the V1 modules: session, modes, keywords, telemetry, cache, vectorize, goal |
+| `hooks/` | Hook system mechanism: V2 adapter (`index.ts`), the `hook-system.ts` loader for hook modules in `<config>/hooks/` and `<project>/.opencode/hooks/`, the child registry, and the context/session service. No specific hooks are defined here |
 | `hubs/` | OpenCode 2 hub plugin package — router, vendored corpus, TUI picker (see `hubs/AGENTS.md`) |
 | `hubs/runtime/` | Hubs memory (local vector memory + injection) and token efficiency (quality, routing, mechanical alternatives) |
 | `todo/` | V2 human todo list — `/todo` menu, store, and pure operations |

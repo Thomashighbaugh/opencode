@@ -50,7 +50,7 @@ const DESCRIPTION = [
 export function registerLibraryTool(editor: any, directory: string | undefined) {
   editor.add({
     name: "hubDocs",
-    options: { codemode: false },
+    options: { codemode: true },
     description: DESCRIPTION,
     input: INPUT,
     async execute(input: any) {

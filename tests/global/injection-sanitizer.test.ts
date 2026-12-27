@@ -9,7 +9,7 @@ import {
   isPlaceholderToolName,
   containsPlaceholder,
   PLACEHOLDER_TOOL_NAMES,
-} from "../../plugins/hooks/sanitize"
+} from "../../hooks/lib/sanitize"
 
 const CONFIG_DIR = path.resolve(__dirname, "..", "..")
 

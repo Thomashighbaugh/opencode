@@ -31,7 +31,7 @@ The system uses **lazy freshness**: every query automatically stats all scoped f
 | `/ideation` finalizes a plan to context | Indexed on next query |
 | Direct `.md` file edit in scoped dirs | Indexed on next query |
 | Source file edited/created in project tree | Hook sync re-indexes it (10s poll) |
-| Plugin watcher detects file change | `vectorize-hook.ts` spawns `sync-hook.ts` (10s poll) |
+| Plugin watcher detects file change | `hooks/vectorize.ts` spawns `sync-hook.ts` (debounced, event-driven) |
 | Full re-index needed | Delete `.opencode/state/vector/*.db` — auto-rebuilds on next query |
 
 The embedding model is **only called when there's actual work to do** (files changed). If everything is up to date, `ensureIndexed()` returns instantly with no embedding calls.
@@ -53,7 +53,7 @@ The embedding model is **only called when there's actual work to do** (files cha
 | `scripts/veclib.ts` | Shared library — exported programmatic API for all integrations |
 | `scripts/vectorize.ts` | CLI: manual re-index (`--all` default, `--context`, `--code`) |
 | `scripts/query.ts` | CLI: semantic search (`--code` for the code store) |
-| `scripts/sync-hook.ts` | **Child-process** maintenance sync — spawned by `vectorize-hook.ts`; only syncs stores that already exist (builds are manual via `vectorize.ts`) |
+| `scripts/sync-hook.ts` | **Child-process** maintenance sync, spawned by `hooks/vectorize.ts`; only syncs stores that already exist (builds are manual via `vectorize.ts`) |
 | `scripts/query-hook.ts` | **Child-process** store query — spawned by the transform hook in `hooks.ts`; outputs `{context, code}` JSON |
 
 ## Programmatic API (veclib.ts)
@@ -155,7 +155,7 @@ Test env overrides (also useful in production): `OLLAMA_URL` (mock server), `EMB
 
 ### Automatic Injection (hooks plugin) — child-process isolated
 
-The plugin (`plugins/hooks/hooks.ts` + `vectorize-hook.ts`) provides automatic context + code injection. **Crash hardening: the plugin process never loads veclib or native modules** (better-sqlite3, sqlite-vec, ONNX). All indexing and querying happens in short-lived child processes:
+The user hook (`hooks/vectorize.ts`, loaded by the hooks plugin) provides automatic context + code injection. **Crash hardening: the plugin process never loads veclib or native modules** (better-sqlite3, sqlite-vec, ONNX). All indexing and querying happens in short-lived child processes:
 
 1. `chat.message` captures the user's latest prompt (per session, 2000-char slice)
 2. `experimental.chat.system.transform` runs on the next turn:
@@ -165,7 +165,7 @@ The plugin (`plugins/hooks/hooks.ts` + `vectorize-hook.ts`) provides automatic c
    - 5-min session cache per store on prompt hash — repeat queries hit cache, no child spawn
    - Clears the stored prompt after use (no stale injection)
    - Any failure → silent skip (try/catch), zero impact on the turn
-3. `vectorize-hook.ts` keeps stores fresh: every 10s spawns `sync-hook.ts` (maintenance mode — **skips stores that don't exist yet**; the full build is `/hubs-08-remember recall --mode reindex`), one child at a time, SIGKILL after 90s. A fresh install can never trigger a first-run index storm.
+3. `hooks/vectorize.ts` keeps stores fresh: on file changes (debounced) spawns `sync-hook.ts` (maintenance mode — **skips stores that don't exist yet**; the full build is `/hubs-08-remember recall --mode reindex`), one child at a time, SIGKILL after 90s. A fresh install can never trigger a first-run index storm.
 
 ### Manual Trigger (`/hubs-08-remember recall --mode search`)
 

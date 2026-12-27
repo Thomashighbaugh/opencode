@@ -25,7 +25,7 @@ export default {
           name,
           description,
           input,
-          options: { codemode: false },
+          options: { codemode: true },
           execute: async (args: any) => execute(args),
         })
       })

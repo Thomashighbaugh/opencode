@@ -48,7 +48,7 @@ export default {
         name: "db-migrate",
         description: "Run Prisma migration and generate client — dev mode with interactive guard",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const results: string[] = []
 

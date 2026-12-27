@@ -59,6 +59,10 @@ describe("knowledge plane: leaf edges", () => {
 
   it("every file with a declaration has a defines edge (invariant 2)", () => {
     if (!hasGraph || !hasCode) return
+    // Build the code layer from the current code.db state before checking,
+    // so concurrent vectorize indexing in another test file can't leave
+    // graph.db out of sync with code.db's symbols table.
+    graphlib.backfillFromCode(CONFIG_DIR)
     const g = sql(GRAPH)
     const c = sql(CODE_DB)
     const files = c.prepare("SELECT DISTINCT file_path FROM symbols").all() as Array<{ file_path: string }>

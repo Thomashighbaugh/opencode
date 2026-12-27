@@ -43,7 +43,7 @@ export default {
         name: "type-check",
         description: "Run TypeScript type checking (tsc --noEmit) with error count and summary",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const configFlag = args.project ? ["--project", args.project] : []
 

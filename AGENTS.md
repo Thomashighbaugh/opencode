@@ -7,6 +7,7 @@
 - **1 primary agent** (`hubs`), the only entry point, plus **31 subagents** (`mode: subagent`).
 - **55 global skills** in `skills/`, **91 bundled by plugins**, **30 registered tools**, **57 hub subcommands** across **11 menus**.
 - Hooks own modes, state, caching, and per-turn context injection. Durable knowledge lives in `.opencode/context/`.
+- **Code Mode (programmatic tool calling):** custom plugin tools and MCP tools are registered into the Code Mode catalog and called inside `execute` as `tools.<name>(...)` (bracket notation for hyphenated names, `tools["json-edit"](...)`). Built-in tools stay native direct calls. `codemode: { pinned: true }` keeps a tool's signature in the catalog on every request; `codemode: true` leaves it searchable with `search(...)`; `codemode: false` opts a tool back onto the native tool list.
 
 **No model is pinned anywhere**, not in this config, agent frontmatter, or profiles. Never choose, pin, or fail over between models. If a subagent fails, escalate to the user.
 

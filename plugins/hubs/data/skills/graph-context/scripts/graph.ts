@@ -4,6 +4,7 @@
  *
  * Subcommands:
  *   build            — backfill graph from wiki + rules + learnings + registry
+ *                      (also ensures code.db via the bundled vectorize index)
  *   query "text"     — hybrid retrieval: vector recall → graph refine → ranked list
  *   node <id>        — show a node (id like pattern:xyz or "pattern:xyz")
  *   neighbors <id>   — traverse edges (depth 1-2)
@@ -77,6 +78,10 @@ async function main() {
     case "build": {
       const wikiStats = await g.backfillFromWiki(dir)
       const regStats = await g.backfillFromRegistry(dir)
+      // Code layer first in effect: the vectorize code indexing is bundled
+      // into the build, so code.db exists (populated if missing) before the
+      // backfill reads it. Idempotent, non-interactive.
+      if (typeof g.ensureCodeIndexed === "function") await g.ensureCodeIndexed(dir)
       // Code layer last, and it also prunes: it applies the part_of / defines
       // invariants that guarantee no leaf is edgeless, then deletes whatever is
       // still edgeless. Running it after the other two means the prune sees the

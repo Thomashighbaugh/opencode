@@ -4,20 +4,22 @@ import * as os from "node:os"
 import * as path from "node:path"
 import {
   addTodo,
-  archiveFile,
   completeTodo,
   deleteTodo,
   readArchive,
+  readmeFile,
   readTodos,
   renderItem,
   renderOpen,
-  todoFile
+  templateFile,
+  todoDir,
 } from "../../plugins/todo/todo-store"
 
 /**
  * The `/todo` store is pure fs + strings, so it is tested directly — the TUI
  * menu that drives it is not exercised here, only the durable behaviour the
- * human relies on: save, complete (archive), delete, and read back.
+ * human relies on: save, complete (archive), delete, read back, and the
+ * mechanical read of markdown-with-YAML item files.
  */
 
 let dir: string
@@ -36,10 +38,19 @@ describe("todo store", () => {
     expect(readArchive(dir)).toEqual([])
   })
 
-  it("saves an item and reads it back", () => {
+  it("seeds README.md and TEMPLATE.md, excluded from the item list", () => {
+    readTodos(dir)
+    expect(fs.existsSync(readmeFile(dir))).toBe(true)
+    expect(fs.existsSync(templateFile(dir))).toBe(true)
+    expect(readTodos(dir).items).toHaveLength(0)
+  })
+
+  it("saves an item as a markdown file and reads it back", () => {
     const item = addTodo(dir, "  ship the todo plugin  ")
     expect(item).not.toBeNull()
     expect(item!.text).toBe("ship the todo plugin")
+    expect(item!.file.endsWith(".md")).toBe(true)
+    expect(fs.existsSync(item!.file)).toBe(true)
 
     const store = readTodos(dir)
     expect(store.items).toHaveLength(1)
@@ -58,7 +69,7 @@ describe("todo store", () => {
     expect(ids.size).toBe(3)
   })
 
-  it("completes an item: removes it from the active list, appends to the archive", () => {
+  it("completes an item: removes it from the active list, writes it into the archive", () => {
     const a = addTodo(dir, "first")!
     addTodo(dir, "second")
 
@@ -66,6 +77,7 @@ describe("todo store", () => {
     expect(entry).not.toBeNull()
     expect(entry!.text).toBe("first")
     expect(entry!.completedAt).toBeTruthy()
+    expect(fs.existsSync(a.file)).toBe(false)
 
     expect(readTodos(dir).items.map((i) => i.text)).toEqual(["second"])
     const archive = readArchive(dir)
@@ -84,18 +96,51 @@ describe("todo store", () => {
     expect(deleteTodo(dir, item.id)).toBe(false)
   })
 
-  it("tolerates a truncated archive line without losing the rest", () => {
-    const a = addTodo(dir, "one")!
-    completeTodo(dir, a.id)
-    // Simulate a torn append (crash mid-write) by hand.
-    fs.appendFileSync(archiveFile(dir), '{"text":"two","completedAt":"2026-01-01T00:00:00Z"}\n{bad json\n')
-    const archive = readArchive(dir)
-    expect(archive.map((e) => e.text)).toEqual(["one", "two"])
+  it("reads a hand-dropped markdown item with title, then description, then first-line fallback", () => {
+    const d = todoDir(dir)
+    fs.mkdirSync(d, { recursive: true })
+    fs.writeFileSync(path.join(d, "a.md"), "---\ntitle: Has Title\n---\nbody text\n")
+    fs.writeFileSync(path.join(d, "b.md"), "---\ndescription: Only Description\n---\nbody text\n")
+    fs.writeFileSync(path.join(d, "c.md"), "---\nstatus: open\n---\nFirst body line\nsecond line\n")
+    const texts = readTodos(dir).items.map((i) => i.text).sort()
+    expect(texts).toContain("Has Title")
+    expect(texts).toContain("Only Description")
+    expect(texts).toContain("First body line")
   })
 
-  it("writes the store atomically (no leftover temp file)", () => {
+  it("migrates a legacy todos.json / archive.jsonl on first read", () => {
+    const d = todoDir(dir)
+    fs.mkdirSync(d, { recursive: true })
+    fs.writeFileSync(
+      path.join(d, "todos.json"),
+      JSON.stringify({
+        version: 1,
+        items: [
+          { id: "abc-123", text: "legacy one", createdAt: "2026-01-01T00:00:00.000Z" },
+          { id: "def-456", text: "legacy two", createdAt: "2026-01-02T00:00:00.000Z" },
+        ],
+      }),
+    )
+    fs.writeFileSync(
+      path.join(d, "archive.jsonl"),
+      JSON.stringify({ id: "old-9", text: "done long ago", createdAt: "2025-12-01T00:00:00.000Z", completedAt: "2025-12-02T00:00:00.000Z" }) + "\n",
+    )
+
+    const store = readTodos(dir)
+    expect(store.items.map((i) => i.text)).toEqual(["legacy one", "legacy two"])
+    expect(store.items.map((i) => i.id)).toEqual(["abc-123", "def-456"])
+    expect(readArchive(dir).map((e) => e.text)).toEqual(["done long ago"])
+
+    // Legacy files are moved aside so the migration never re-runs.
+    expect(fs.existsSync(path.join(d, "todos.json"))).toBe(false)
+    expect(fs.existsSync(path.join(d, "todos.json.bak"))).toBe(true)
+    expect(fs.existsSync(path.join(d, "archive.jsonl"))).toBe(false)
+    expect(fs.existsSync(path.join(d, "archive.jsonl.bak"))).toBe(true)
+  })
+
+  it("writes the item atomically (no leftover temp file)", () => {
     addTodo(dir, "atomic")
-    const stray = fs.readdirSync(path.dirname(todoFile(dir))).filter((f) => f.endsWith(".tmp"))
+    const stray = fs.readdirSync(todoDir(dir)).filter((f) => f.endsWith(".tmp"))
     expect(stray).toEqual([])
   })
 

@@ -174,7 +174,9 @@
   },
   "experimental": {
     "client-mcp": true,
-    "new-designs": true
+    "new-designs": true,
+    "session-find": true,
+    "rich_media": true
   },
   "highlights": false,
   "attention": {

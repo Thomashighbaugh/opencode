@@ -7,7 +7,7 @@
  * Registers, once:
  *   - the skills only hubs uses (data/skills) via ctx.skill.transform
  *   - the agents only hubs uses (data/agents) via ctx.agent.transform
- *   - the `hubMenu` tool via ctx.tool.transform (native tool list, as in V1)
+ *   - the `hubMenu` tool via ctx.tool.transform (Code Mode, pinned in the catalog)
  */
 
 import fs from "node:fs"
@@ -148,7 +148,7 @@ export default {
     await ctx.tool.transform((editor: any) => {
       editor.add({
         name: "hubMenu",
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         description:
           "Hub menu router — 'route' returns the full subcommand spec (detailedDescription, inlined rules, related skills); 'list'/'menu' return identity slices; 'status'/'resume' read hub state.",
         input: HUBMENU_INPUT,
@@ -195,7 +195,7 @@ export default {
             // agent source the hubs already enumerate.
             editor.add({
               name: "listSubagents",
-              options: { codemode: false },
+              options: { codemode: true },
               description: `List the dispatchable subagents.${roster}`,
               input: { type: "object", properties: {}, additionalProperties: false },
               async execute() {

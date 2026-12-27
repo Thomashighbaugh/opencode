@@ -220,7 +220,7 @@ describe("request efficiency: children are reused and reaped, never leaked", () 
 })
 
 describe("request efficiency: the hook source has no silent no-ops left", () => {
-  const src = fs.readFileSync(path.join(CONFIG_DIR, "plugins", "hooks", "hooks.ts"), "utf-8")
+  const src = fs.readFileSync(path.join(CONFIG_DIR, "hooks", "hubs.ts"), "utf-8")
 
   it("no cache probe discards its result", () => {
     // The original shape: `if (cached) { /* nothing */ }`. Counted a hit,

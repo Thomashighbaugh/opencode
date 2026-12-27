@@ -27,7 +27,7 @@ export default {
         name: "project-info",
         description: "Show {{PROJECT_NAME}} project metadata, version, and build status",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (_args: Args) => {
           const projectName = "{{PROJECT_NAME}}"
           const language = "{{LANGUAGE}}"

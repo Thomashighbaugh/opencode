@@ -82,8 +82,9 @@ describe("todo ops", () => {
     const dir = temp()
     add(dir, "keep me")
     const id = open(dir)[0]!.id
-    // A directory where the archive file belongs makes the append throw.
-    fs.mkdirSync(path.join(dir, ".opencode", "todo", "archive.jsonl"), { recursive: true })
+    // A regular file where the archive directory belongs makes the archive
+    // write throw (mkdir on an existing file fails).
+    fs.writeFileSync(path.join(dir, ".opencode", "todo", "archive"), "x")
     const result = archiveItem(dir, id)
     expect(result.ok).toBe(false)
     expect(result.message).toContain("still on the list")

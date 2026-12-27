@@ -32,6 +32,9 @@ The same operations are available through the \`graphQuery\` tool when the sessi
 
 - Run \`build\` after setup, refresh, a large file move, or a context rewrite. The build is
   incremental by mtime, so an unchanged tree is cheap.
+- The build also ensures the code store: it runs the vectorize-context code indexing
+  (bundled, non-interactive) so \`code.db\` is populated before the code backfill reads it.
+  No separate vectorize step is needed.
 - Then run \`stats\` and report nodes and edges. A graph with zero nodes after a non-empty context
   means the build did not run, not that the project is empty.
 - Never run the build inside a test that asserts on graph contents; rebuild first, assert second.

@@ -43,7 +43,7 @@ export default {
         name: "cargo-check",
         description: "Run cargo check plus clippy with warning count summary",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const workspaceFlag = args.all === false ? ["-p", "{{CRATE_NAME}}"] : []
           const results: string[] = []

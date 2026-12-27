@@ -111,7 +111,7 @@ await ctx.tool.transform((editor: any) => {
     name: "my-tool",
     description: "What it does",
     input: { type: "object", properties: {} },
-    options: { codemode: false },
+    options: { codemode: { pinned: true } },
     execute: async () => ({ content: "ok" }),
   })
 })
@@ -272,7 +272,7 @@ The working example in this repo is `plugins/hubs/tui.tsx` (hub picker, skill br
 | Registering a tool as a file under `.opencode/tools/` | Make it a plugin directory under `.opencode/plugins/` |
 | Returning a bare string from `execute` | Return `{ content: "..." }` |
 | Assuming `context.directory` exists in a tool | Use `ctx.location.directory` (the tool context has no path) |
-| Omitting `options: { codemode: false }` | The tool stays out of the provider's native tool list |
+| Expecting a tool on the native tool list | Code Mode is the default. Omit `options` or use `codemode: true`; `{ pinned: true }` keeps the signature listed; `codemode: false` opts back into the native tool list |
 | Duplicate plugin `id` | V2 keeps the first occurrence and reports the rest as failures — ids must be unique |
 
 ## Modular Structure (Complex Plugins)

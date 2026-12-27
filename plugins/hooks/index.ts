@@ -21,9 +21,9 @@ import { join } from "node:path"
 
 import { createHooksRuntime } from "./hooks.ts"
 import { queueContextMessage } from "./session.ts"
-import { sanitizeContextEvent, sanitizeEntries, stripWrapperTags } from "./sanitize.ts"
-import { blockGoal, clearGoal, completeGoal, formatGoalStatus, pauseGoal, resumeGoal, setGoal } from "./goal.ts"
-import { maybeContinueGoal } from "./goal-wire.ts"
+import { sanitizeContextEvent, sanitizeEntries, stripWrapperTags } from "../../hooks/lib/sanitize.ts"
+import { blockGoal, clearGoal, completeGoal, formatGoalStatus, pauseGoal, resumeGoal, setGoal } from "../../hooks/lib/goal.ts"
+import { maybeContinueGoal } from "../../hooks/lib/goal-wire.ts"
 
 
 /** V2 events carry fields under `data`; the V1 modules read `properties`. */

@@ -37,7 +37,7 @@ export default {
         name: "run-checks",
         description: "Run all project checks in sequence: lint → type-check → test, with aggregated summary",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const skip = new Set(args.skip || [])
           const results: Record<string, { status: string; output: string }> = {}

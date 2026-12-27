@@ -2,8 +2,9 @@
  * todo — TUI entrypoint (OpenCode 2).
  *
  * `/todo` and the command palette open a hub-style menu over the human's
- * project list (`.opencode/todo/todos.json`, committed; archived items append
- * to `archive.jsonl`).
+ * project list: a folder of markdown files at `.opencode/todo/` (committed),
+ * each with YAML frontmatter, read mechanically. Archiving moves a file into
+ * `.opencode/todo/archive/`.
  *
  * Pressing Enter on an item hands it to the agent and leaves it in the list —
  * the human's list only shrinks when they archive or delete something. The
@@ -177,7 +178,7 @@ export default definePlugin({
       if (!choice) return
       const item = refresh().find((entry) => entry.id === (resolveId(directory(), choice) ?? choice))
       if (!item) return
-      await sendToAgent(item.text)
+      await sendToAgent(item.body || item.text)
     }
 
     async function addFlow(prefill = ""): Promise<void> {

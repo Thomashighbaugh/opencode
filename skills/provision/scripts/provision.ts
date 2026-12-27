@@ -1280,7 +1280,7 @@ export default {
         name: "project-info",
         description: "Returns project metadata including language, framework, build/test/lint commands, and conventions.",
         input: { type: "object", properties: {} },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async () => ({
           content: JSON.stringify({
             language: "${detection.language}",
@@ -1343,7 +1343,7 @@ export default {
         name: "deploy",
         description: "Deploy the project to ${detection.deployment}.",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const environment = args.environment || "preview"
           try {
@@ -1447,7 +1447,7 @@ export default {
         name: "db-migrate",
         description: "Run database migrations for ${orm} — create, apply, rollback, status.",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           let commandArgs: string[]
 

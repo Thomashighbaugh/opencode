@@ -188,14 +188,14 @@ describe("migrate", () => {
 })
 
 describe("tool registration", () => {
-  test("registers hubDocs with codemode off and dispatches actions", async () => {
+  test("registers hubDocs in Code Mode and dispatches actions", async () => {
     const dir = temp()
     const added: any[] = []
     const editor = { add: (tool: any) => added.push(tool) }
     registerLibraryTool(editor, dir)
     expect(added).toHaveLength(1)
     expect(added[0].name).toBe("hubDocs")
-    expect(added[0].options.codemode).toBe(false)
+    expect(added[0].options.codemode).toBe(true)
 
     const result = await added[0].execute({ action: "list" })
     expect(JSON.parse(result.content)).toEqual([])

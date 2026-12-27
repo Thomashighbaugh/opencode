@@ -35,7 +35,7 @@ export default {
         name: "go-check",
         description: "Run go vet and golangci-lint with error summary",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const results: string[] = []
 

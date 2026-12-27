@@ -55,7 +55,7 @@ export default {
         name: "docker-utils",
         description: "Docker Compose lifecycle utilities — up, down, logs, rebuild",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           // Arguments are passed as an array, never interpolated into a shell
           // string: a service name is caller-supplied and must not be able to

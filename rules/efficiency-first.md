@@ -54,13 +54,15 @@ Run top-down; stop at the first hit.
 | 1 | Is the answer already in my context from this session? | Use it. Re-read only what you have not read. |
 | 2 | Is this deterministic and cacheable (`Glob`, `Grep`, `hubMenu`, `loadSkill`, MCP docs)? | Use the cache tier before calling. |
 | 3 | Is this the same task a subagent already performed on unchanged files? | `agent-cache` / `semantic-cache` load, then move on. |
-| 4 | Am I about to make N independent tool calls? | Batch all N into **one** message. This is the single largest saving available. |
+| 4 | Am I about to make N independent tool calls? | Batch all N into **one** message — or, for Code Mode tools, into **one** `execute` script with `Promise.allSettled`. This is the single largest saving available. |
 | 5 | Will this subagent need a follow-up turn to understand its task? | Make the prompt self-contained — full file contents, rules, output format, verification command. |
 | 6 | Is a subagent warranted at all, or is this one tool call? | Do it yourself. A subagent is a request; you are free. |
 | 7 | Am I about to run a verification that the same evidence already established? | Skip. Verify once, not twice. |
 | 8 | Would a second independent reviewer change what I'd do? | Dispatch `@verifier` only when self-verification failed. |
 
 **Never dispatch N subagents serially.** Independent dispatches go in one message.
+
+**Code Mode batching.** Custom plugin tools and MCP tools are Code Mode-only: call them inside `execute` as `tools.<name>(...)` (bracket notation for hyphenated names, `tools["json-edit"](...)`). One script that awaits several calls replaces that many tool-call round-trips. Built-in tools (`read`, `write`, `edit`, `shell`, `grep`, `glob`, `skill`, `subagent`, `question`) stay direct calls.
 
 ## Decision Order — Token Efficiency
 

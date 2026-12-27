@@ -20,6 +20,8 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_HOOKS_DIR = path.resolve(__dirname, '..', '..', '..', 'plugins', 'hooks');
+// Specific hooks live in the user hooks directory, not in the hooks plugin.
+const USER_HOOKS_DIR = path.resolve(__dirname, '..', '..', '..', 'hooks');
 // __dirname is skills/vectorize-context/tests, so skills/ is two levels up.
 const GRAPH_SCRIPTS_DIR = path.resolve(__dirname, '..', '..', 'graph-context', 'scripts');
 
@@ -159,7 +161,7 @@ test('query-hook.ts: missing stores → empty payload, exit 0 (never crashes the
 // assertions fail, the panic architecture is back.
 
 test('vectorize-hook.ts: child-process supervisor, no in-process veclib', async () => {
-  const src = fs.readFileSync(path.join(PLUGIN_HOOKS_DIR, 'vectorize-hook.ts'), 'utf-8');
+  const src = fs.readFileSync(path.join(USER_HOOKS_DIR, 'vectorize.ts'), 'utf-8');
   assert.ok(!src.includes('veclib.ts'), 'hook must not import veclib (native deps in plugin process)');
   assert.ok(src.includes('child_process') || src.includes('spawn'), 'hook must spawn children');
   assert.ok(src.includes('SIGKILL'), 'hook must SIGKILL runaway children');
@@ -190,7 +192,7 @@ test('runtime.ts: resolves a script-capable interpreter, not process.execPath', 
   // The hook must resolve bun/node from PATH instead.
   const src = fs.readFileSync(path.join(PLUGIN_HOOKS_DIR, 'runtime.ts'), 'utf-8');
   assert.ok(src.includes('resolveRuntime'), 'module must export resolveRuntime');
-  const vecSrc = fs.readFileSync(path.join(PLUGIN_HOOKS_DIR, 'vectorize-hook.ts'), 'utf-8');
+  const vecSrc = fs.readFileSync(path.join(USER_HOOKS_DIR, 'vectorize.ts'), 'utf-8');
   assert.ok(vecSrc.includes('resolveRuntime'), 'vectorize hook must resolve its runtime');
   assert.ok(
     !/spawn\(\s*process\.execPath/.test(vecSrc),
@@ -256,19 +258,32 @@ test('graphlib.ts: seeds are weighted by relevance, not result position', async 
   assert.ok(src.includes('graphRecall'), 'graphlib must export a graph-only recall for the hot path');
 });
 
-test('hooks.ts: guarded dynamic hook load + child-process query injection', async () => {
+test('hooks plugin: dispatcher only - specific hooks live in the hooks directory', async () => {
   const src = fs.readFileSync(path.join(PLUGIN_HOOKS_DIR, 'hooks.ts'), 'utf-8');
   assert.ok(!src.includes('veclib'), 'plugin must never import veclib');
-  assert.ok(src.includes('query-hook.ts'), 'plugin must spawn query-hook.ts for injection');
-  assert.ok(src.includes('await import'), 'hook load must be dynamic');
-  assert.ok(src.includes('vectorize-hook'), 'hook must be loaded by name');
+  // The plugin is the mechanism. Defining the vectorize hook inside it is the
+  // boundary violation this guards against: a plugin that contains specific
+  // implementations would have to anticipate every consumer's needs.
+  assert.ok(!src.includes('query-hook.ts'), 'query injection must not be wired in the plugin');
+  assert.ok(!src.includes('vectorize-hook'), 'the plugin must not import a specific hook module');
+  assert.ok(!src.includes('notifyFileChanged'), 'file-change indexing must not be wired in the plugin');
+  assert.ok(src.includes('loadHookModules'), 'the plugin must load hook modules from the hooks directories');
+  assert.ok(src.includes('hookDirectories'), 'the plugin must resolve user and project hook directories');
+  assert.ok(src.includes('.opencode'), 'the plugin must resolve the project hooks directory');
+
+  const loader = fs.readFileSync(path.join(PLUGIN_HOOKS_DIR, 'hook-system.ts'), 'utf-8');
+  assert.ok(loader.includes('await import'), 'hook load must be dynamic');
+
   // The query child must be bounded. This used to be a bare 25s SIGKILL on a
   // per-turn spawn; it is now a warm persistent child with named budgets
   // (4s steady-state, 12s for the first query which also loads the model).
+  const mod = fs.readFileSync(path.join(USER_HOOKS_DIR, 'vectorize.ts'), 'utf-8');
+  assert.ok(mod.includes('query-hook.ts'), 'the vectorize hook must spawn query-hook.ts for injection');
   assert.ok(
-    src.includes('VECTOR_QUERY_TIMEOUT_MS') && src.includes('VECTOR_FIRST_QUERY_TIMEOUT_MS'),
+    mod.includes('VECTOR_QUERY_TIMEOUT_MS') && mod.includes('VECTOR_FIRST_QUERY_TIMEOUT_MS'),
     'query child must have a bounded timeout budget',
   );
+  assert.ok(!mod.includes('veclib.ts'), 'hook module must not import veclib');
 });
 
 test('graphlib.ts: seeds are weighted by relevance, not result position', async () => {

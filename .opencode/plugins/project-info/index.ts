@@ -22,7 +22,7 @@ export default {
         name: "project-info",
         description: "Returns project metadata including language, framework, build/test/lint commands, and conventions.",
         input,
-        options: { codemode: false },
+        options: { codemode: true },
         execute: async (_args: Args) => ({
           content: JSON.stringify(
             {

@@ -18,6 +18,7 @@
  *   upsertTag(inputDir, nodeId, tag)
  *   backfillFromWiki(inputDir?)    — wiki frontmatter + learnings → nodes/edges
  *   backfillFromRegistry(inputDir?)— spec-registry.json → nodes/edges (config hubs)
+ *   ensureCodeIndexed(inputDir?)   — ensure code.db exists (bundled vectorize index)
  *   queryHybrid(inputDir, queryText, topK?, opts?) — vector recall → graph refine
  *   getNode(inputDir, nodeId)
  *   getNeighbors(inputDir, nodeId, depth?, direction?)
@@ -1058,6 +1059,23 @@ export function adoptOrphanKnowledgeNodes(inputDir: string): number {
   }
 }
 
+/**
+ * Ensure the code store (code.db) exists by running the vectorize-context
+ * code indexing (veclib.ensureCodeIndexed). Bundled into the graph build:
+ * a bare `graph build` populates code.db, so the code layer is never
+ * silently skipped. Idempotent (unchanged files are skipped by mtime),
+ * non-interactive, and never throws — if vectorize-context is unavailable
+ * the backfill reports the skip.
+ */
+export async function ensureCodeIndexed(inputDir?: string): Promise<void> {
+  try {
+    const veclib = await import(vectorizeScript("veclib.ts"))
+    await veclib.ensureCodeIndexed(inputDir)
+  } catch {
+    // vectorize-context unavailable; backfillFromCode reports the skip.
+  }
+}
+
 export function backfillFromCode(inputDir: string | undefined): CodeBackfillResult {
   const paths = resolvePaths(inputDir)
   const result: CodeBackfillResult = {
@@ -1078,7 +1096,7 @@ export function backfillFromCode(inputDir: string | undefined): CodeBackfillResu
     signature: null
   }
   if (!fs.existsSync(paths.codeDbPath)) {
-    result.skipped = "no code.db (build via /knowledge-hub vectorize)"
+    result.skipped = "no code.db (graph build runs the bundled vectorize indexing)"
     return result
   }
 

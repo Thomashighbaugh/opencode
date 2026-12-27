@@ -525,7 +525,7 @@ export default {
         name: "project-info",
         description: "Returns project metadata including language, framework, build/test/lint commands, and key conventions.",
         input: { type: "object", properties: {} },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async () => ({
           content: JSON.stringify({
             language: "[language]",
@@ -570,7 +570,7 @@ export default {
             },
           },
         },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: any) => {
           const environment = args.environment || "preview"
           // Implementation: run build then deploy
@@ -607,7 +607,7 @@ export default {
           },
           required: ["action"],
         },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: any) => {
           // Implementation based on detected ORM (Prisma, TypeORM, Alembic, etc.)
           return { content: JSON.stringify({ action: args.action, status: "executed" }) }

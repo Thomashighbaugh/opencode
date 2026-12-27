@@ -48,8 +48,12 @@ export interface StandardSchemaLike {
 export type ToolInput = JsonSchema | StandardSchemaLike
 
 export interface ToolOptions {
-  /** `false` keeps the tool on the provider's native tool list (V1 behaviour). */
-  readonly codemode?: boolean
+  /**
+   * `false` keeps the tool on the provider's native tool list. `true` (the
+   * default) exposes it through Code Mode; `{ pinned: true }` also keeps its
+   * signature in the Code Mode catalog on every request.
+   */
+  readonly codemode?: boolean | { readonly pinned?: boolean; readonly idempotent?: boolean }
   readonly namespace?: string
   readonly permission?: string
 }

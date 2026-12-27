@@ -1,0 +1,8 @@
+---
+title: "the skills in the skills directory (this is a user scoped configuration remembe…"
+status: "open"
+created: "2026-12-22T22:00:37.589Z"
+id: "mxz8zis5-2l4qg"
+---
+
+the skills in the skills directory (this is a user scoped configuration remember) are still a grab bag of skills that belong nested in the various plugins (which can be linked back to the main skills directory during plugin install, which since that isn't set up can be symlinked or a minimal pointer put in place without worrying about the install infrastructure) but there is no way that it doesn't make more since for the ax skill to be in the ax-guard plugin (the same with the rules/ax-first.md) because otherwise there would be no conceivable way to effectively SET UP THE PLUGIN FOR EXTERNAL CONSUMPTION IN ITS OWN REPO WITHOUT FUCKING BREAKING THIS CONFIGURATION, and if multiple plugins require a plugin skill, they depend on each other and that is both not ideal and something you could solve by marking the dependent one as depending on the source plugin for the skill (or generalize the dependent plugin's specific requirement so that if the dependency were present it uses it before whatever default it would use). Critically though, this clean-up must not break any functionality or create additional inference requests or token usage once complete and the system is being used. Where you think this might cause functionality loss you must identify, clearly list as a table the skill, plugin(s) involved and assumed functionality loss using a number column to make annotations possible and do this as a first step now.

@@ -7,8 +7,8 @@
  */
 import { existsSync, readdirSync, unlinkSync } from "fs"
 import { join } from "path"
-import { readJsonFile, writeJsonFile, getStatePath, getStateDir, isValidSessionId, getHeartbeatPath, STALL_CONFIG, type HeartbeatEntry } from "./session"
-import type { StallStatus } from "./session"
+import { readJsonFile, writeJsonFile, getStatePath, getStateDir, isValidSessionId, getHeartbeatPath, STALL_CONFIG, type HeartbeatEntry } from "../../plugins/hooks/session"
+import type { StallStatus } from "../../plugins/hooks/session"
 
 // ============================================================================
 // Types and Interfaces

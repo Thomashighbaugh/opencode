@@ -39,7 +39,7 @@ Node id convention: `{type}:{slug-or-path}` (e.g. `pattern:context-strategy`, `h
 
 ### The code layer, and why leaves always have edges
 
-The code layer is **derived** from `code.db`, not authored. `graph build` reads every chunk's declaration heading and emits:
+The code layer is **derived** from `code.db`, not authored. `graph build` ensures `code.db` exists by running the vectorize-context code indexing (bundled, non-interactive) before the backfill reads it. `graph build` reads every chunk's declaration heading and emits:
 
 | Edge | Meaning | Source |
 |------|---------|--------|

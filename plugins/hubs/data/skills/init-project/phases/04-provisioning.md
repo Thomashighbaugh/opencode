@@ -148,7 +148,7 @@ export default {
         name: "{tool-name}",
         description: "{description of what this tool does}",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           // Implementation
           return { content: "done" }

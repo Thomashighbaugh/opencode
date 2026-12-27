@@ -22,8 +22,12 @@
  *      zod schemas straight through throws "Schema vendor \"zod\" does not
  *      support JSON Schema conversion". Converting here with our own zod copy
  *      sidesteps the module-registry split entirely.
- *   2. **`codemode: false`** keeps each tool on the provider's native tool
- *      list, the V1 behaviour.
+ *   2. **Code Mode by default.** Each tool is registered into the Code Mode
+ *      catalog (callable inside `execute` as `tools.<name>(...)`), not the
+ *      provider's native tool list. Core tools are pinned so their signatures
+ *      stay in the catalog on every request; the rest are listed by name and
+ *      found with `search(...)`. Pass `codemode: false` only when a tool must
+ *      stay a direct native call.
  *   3. **`directory` is injected.** V2's tool context carries no filesystem
  *      path (`{sessionID, agent, messageID, id, signal, progress}`); the
  *      project root comes from the plugin's `ctx.location.directory`.
@@ -95,6 +99,30 @@ const TOOLS: ToolDefinition<any>[] = [
 ]
 
 /**
+ * Tools whose signature stays in the Code Mode catalog on every request.
+ * The rest are still callable inside `execute`; their signature is fetched on
+ * demand with `search(...)`. Pinning is reserved for tools referenced by the
+ * always-on rules and agent prompts, where a missing signature would cost a
+ * search round-trip.
+ */
+const PINNED = new Set([
+  "agentContext",
+  "artifacts",
+  "codeSearch",
+  "conf-edit",
+  "graphQuery",
+  "json-edit",
+  "listAgents",
+  "loadSkill",
+  "modeState",
+  "multi-edit",
+  "regex-edit",
+  "runSkillScript",
+  "taskTodos",
+  "yaml-edit",
+])
+
+/**
  * Convert a tool input to the JSON Schema V2 consumes.
  *
  * `unrepresentable: "any"` keeps a single exotic field type from failing the
@@ -124,7 +152,7 @@ export default {
           name: tool.name,
           description: tool.description,
           input: toJsonSchema(tool.input),
-          options: { codemode: false },
+          options: { codemode: PINNED.has(tool.name) ? { pinned: true } : true },
           execute: async (args: any, context: any) =>
             tool.execute(args, {
               ...context,

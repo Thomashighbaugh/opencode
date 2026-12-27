@@ -56,7 +56,7 @@ const json = (value: unknown, replacer?: (key: string, value: unknown) => unknow
 export default {
   name: "graphQuery",
   description:
-    "Per-project knowledge graph — hybrid retrieval (vector recall → graph refine) plus structural navigation. Actions: query (hybrid search), neighbors (traverse edges), impact (what depends on a node), path (shortest connection), build (backfill from wiki+rules+learnings+registry), stats, node.",
+    "Per-project knowledge graph — hybrid retrieval (vector recall → graph refine) plus structural navigation. Actions: query (hybrid search), neighbors (traverse edges), impact (what depends on a node), path (shortest connection), build (backfill from wiki+rules+learnings+registry; also indexes the code store via the bundled vectorize), stats, node.",
   input,
   async execute(args, context) {
     const dir = args.dir || context?.directory || process.cwd()
@@ -72,6 +72,9 @@ export default {
           const wiki = await g.backfillFromWiki(dir)
           const registry = await g.backfillFromRegistry(dir)
           const decisions = g.backfillFromDecisions ? await g.backfillFromDecisions(dir) : { skipped: "unavailable" }
+          // Code layer: the vectorize code indexing is bundled into build,
+          // so code.db is populated (if missing) before backfill reads it.
+          if (typeof g.ensureCodeIndexed === "function") await g.ensureCodeIndexed(dir)
           const code = g.backfillFromCode ? await g.backfillFromCode(dir) : { skipped: "unavailable" }
           return json({ ok: true, action: "build", wiki, registry, decisions, code, stats: g.getGraphStats(dir) })
         }

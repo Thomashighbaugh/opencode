@@ -49,7 +49,7 @@ export default {
         name: "db-migrate",
         description: "Run Drizzle Kit push and generate — sync schema with database",
         input,
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async (args: Args) => {
           const results: string[] = []
 

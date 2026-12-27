@@ -43,7 +43,7 @@ export default {
           },
           required: ["paramName"],
         },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         async execute(args: any, context: any) {
           return { content: "Result string returned to the AI" }
         },
@@ -132,7 +132,7 @@ export default {
           },
           required: ["pattern"],
         },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         async execute(args: any) {
           const { stdout } = await exec("find", [args.directory ?? ".", "-name", args.pattern])
           return { content: stdout || "No files found" }
@@ -256,7 +256,7 @@ A plugin directory may register several tools; one tool per directory is the con
 1. **Clear descriptions** — concise, action-oriented, for the tool and each property
 2. **Plain JSON Schema** — no zod dependency in a project plugin
 3. **Return `{ content }`** — that is the result contract
-4. **`options: { codemode: false }`** — keeps the tool on the provider's native tool list
+4. **`options: { codemode: { pinned: true } }`** — Code Mode is the default; `pinned: true` keeps the signature in the catalog, `codemode: false` opts back into the provider's native tool list
 5. **Inject the directory** — `ctx.location.directory`, because the tool context has no path
 6. **Array arguments, not shell strings** — never let caller input become a command
 7. **Abort signal** — check `context.signal` for long-running operations
@@ -284,7 +284,7 @@ execute: async (_args: any, context: any) => ({
 **Tool not appearing:**
 - The file must live in a plugin directory (`plugins/<name>/index.ts`), not in a `tools/` directory
 - The plugin must call `ctx.tool.transform` and `editor.add`
-- `options: { codemode: false }` is required for the provider's native tool list
+- Code Mode tools are called inside `execute` as `tools.<name>(...)`; `options: { codemode: false }` is required only for the provider's native tool list
 - Check the server log for `loading plugin` and registration errors
 - Confirm the plugin `id` is unique — a duplicate id is dropped
 

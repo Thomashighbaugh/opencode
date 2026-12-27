@@ -146,8 +146,9 @@ export default {
         name: "my-tool",
         description: "What this tool does",
         input,
-        // codemode: false keeps the tool on the provider's native tool list.
-        options: { codemode: false },
+        // Code Mode is the default. pinned keeps the signature in the catalog;
+        // use { codemode: false } only to stay on the native tool list.
+        options: { codemode: { pinned: true } },
         execute: async (args: Args, context: any) => {
           const projectRoot = context?.directory ?? directory
           // TODO: implement tool logic
@@ -166,7 +167,7 @@ export default {
 | No `import { tool } from "@opencode-ai/plugin"` | That runtime import loads `@opencode/schema` against the host's embedded effect and breaks plugin loading. Type-only imports are safe. |
 | Input is plain JSON Schema | A project plugin should not acquire a zod dependency to describe four arguments. |
 | Result is `{ content }` | V2 tool results carry `content` (string or content parts), not a bare string. |
-| `options: { codemode: false }` | Without it the tool only appears inside Code Mode, not on the provider's native tool list. |
+| `options: { codemode: { pinned: true } }` | Code Mode is the default. `pinned: true` lists the signature in the Code Mode catalog every request; `codemode: true` leaves it searchable with `search(...)`; `codemode: false` keeps it on the provider's native tool list. |
 | Tool names are `[A-Za-z0-9_-]+` | Anything else is rejected at registration. |
 | The project root comes from `ctx.location.directory` | The V2 tool context carries no filesystem path. |
 

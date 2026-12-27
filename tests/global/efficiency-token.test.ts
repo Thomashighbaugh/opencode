@@ -20,7 +20,12 @@ import { loadConfig } from "../helpers/load-config"
 const CONFIG_DIR = path.resolve(__dirname, "..", "..")
 const { config } = loadConfig(CONFIG_DIR)!
 const RULES = path.join(CONFIG_DIR, "rules")
-const HOOKS = fs.readFileSync(path.join(CONFIG_DIR, "plugins", "hooks", "hooks.ts"), "utf-8")
+const HOOKS = fs.readFileSync(path.join(CONFIG_DIR, "hooks", "hubs.ts"), "utf-8")
+// Specific hooks (vectorize context injection) live in the user hooks
+// directory, not in the hooks plugin, so assertions about their implementation
+// read both sources.
+const HOOK_SOURCES =
+  HOOKS + "\n" + fs.readFileSync(path.join(CONFIG_DIR, "hooks", "vectorize.ts"), "utf-8")
 
 const readRule = (name: string) => fs.readFileSync(path.join(RULES, name), "utf-8")
 
@@ -84,7 +89,7 @@ describe("token efficiency: the per-turn reminder is present and small", () => {
 
 describe("token efficiency: injected context is budgeted", () => {
   const budgetOf = (name: string) => {
-    const m = HOOKS.match(new RegExp(`const ${name} = (\\d+)`))
+    const m = HOOK_SOURCES.match(new RegExp(`const ${name} = (\\d+)`))
     return m ? parseInt(m[1], 10) : null
   }
 
@@ -97,9 +102,9 @@ describe("token efficiency: injected context is budgeted", () => {
   it("injection is truncated to its budget, not merely hoped to fit", () => {
     // truncateToTokens is what actually enforces the budget; without the call
     // the constant is decorative.
-    const truncations = HOOKS.match(/truncateToTokens\(/g) ?? []
+    const truncations = HOOK_SOURCES.match(/truncateToTokens\(/g) ?? []
     expect(truncations.length, "injection budgets are declared but never applied").toBeGreaterThanOrEqual(3)
-    expect(HOOKS).toMatch(/function truncateToTokens/)
+    expect(HOOK_SOURCES).toMatch(/function truncateToTokens/)
   })
 
   it("the graph block is the smallest — it carries structure, not prose", () => {
@@ -168,8 +173,8 @@ describe("token efficiency: expensive lookups are cached or fingerprinted", () =
 
   it("negative results are cached too, so a repeat query is free", () => {
     // Only caching a hit means a query that returns nothing is re-run forever.
-    expect(HOOKS).toMatch(/graphRelevant\.length > 0 \? 300_000 : 60_000/)
-    expect(HOOKS).toMatch(/ctxRelevant\.length > 0 \? 300_000 : 60_000/)
+    expect(HOOK_SOURCES).toMatch(/graphRelevant\.length > 0 \? 300_000 : 60_000/)
+    expect(HOOK_SOURCES).toMatch(/ctxRelevant\.length > 0 \? 300_000 : 60_000/)
   })
 
   it("read results are mtime-validated rather than trusted on a TTL alone", () => {

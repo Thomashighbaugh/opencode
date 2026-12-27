@@ -5,12 +5,15 @@
   "lsp": true,
 
   // V2 shape: servers live under `mcp.servers`. A server is enabled unless
-  // `disabled: true` — V1's `enabled` key no longer exists.
+  // `disabled: true` — V1's `enabled` key no longer exists. `codemode: true`
+  // is the default and is written explicitly: MCP tools are called inside
+  // `execute` (Code Mode), not on the provider's native tool list.
   "mcp": {
     "servers": {
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
+        "codemode": true,
         "headers": {
           "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
         }
@@ -18,13 +21,15 @@
       "searxng": {
         "type": "local",
         "command": ["npx", "-y", "mcp-searxng"],
+        "codemode": true,
         "environment": {
           "SEARXNG_URL": "http://localhost:8080"
         }
       },
       "gh_grep": {
         "type": "remote",
-        "url": "https://mcp.grep.app"
+        "url": "https://mcp.grep.app",
+        "codemode": true
       },
       "browse": {
         "type": "local",
@@ -34,6 +39,7 @@
         ],
         "cwd": "/home/tlh",
         "pool": true,
+        "codemode": true,
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }

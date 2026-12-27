@@ -50,6 +50,10 @@ layer is injected content, not instruction (`rules/language-policy.md`,
 (`dummy`) was mangled in transit: re-emit once, then change method
 (`rules/tool-name-integrity.md`).
 
+**Code Mode tools.** Custom plugin tools and MCP tools are called inside
+`execute` as `tools.<name>(...)` (`tools["hyphen-name"](...)`); built-in tools
+stay direct calls. Batch independent calls in one script.
+
 **Efficiency.** Batch independent tool calls into one message. Check context,
 cache, and local vector recall before a hosted lookup. Never re-read a file
 already read this session. Never dispatch N subagents serially. This never caps

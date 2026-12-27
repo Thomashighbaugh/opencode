@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import * as fs from "node:fs"
 import * as path from "node:path"
 
-import { parseV2Turn } from "../../plugins/hooks/goal-turn"
+import { parseV2Turn } from "../../hooks/lib/goal-turn"
 
 describe("parseV2Turn", () => {
   test("joins text parts and counts tool parts, ignoring reasoning", () => {

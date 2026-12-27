@@ -319,7 +319,7 @@ let _readState: ((directory: string, stateName: string, sessionId?: string) => R
 function getReadState() {
   if (!_readState) {
     // Dynamic require to break circular deps
-    _readState = require('./modes').readState
+    _readState = require('../../hooks/lib/modes').readState
   }
   return _readState!
 }

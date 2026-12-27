@@ -203,7 +203,7 @@ export default {
         name: "type-check",
         description: "Run TypeScript type checking for my-app",
         input: { type: "object", properties: {} },
-        options: { codemode: false },
+        options: { codemode: { pinned: true } },
         execute: async () => {
           await exec("npx", ["tsc", "--noEmit"], { cwd: directory })
           return { content: "Type check passed" }
